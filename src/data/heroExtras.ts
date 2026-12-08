@@ -140,6 +140,15 @@ const EXACT: Record<string, HeroExtras> = {
       '99.99% uptime SLA on Enterprise plans',
     ],
   },
+  '/ama': {
+    points: [
+      'Ask about product, pricing, security, roadmap or careers',
+      'Use your name or ask completely anonymously',
+      'Answered by founders, engineers and specialists',
+      'Selected questions and answers published for everyone',
+    ],
+    facts: [['1 min', 'To ask'], ['5 days', 'Typical answer'], ['100%', 'Read by our team']],
+  },
   '/recognition': {
     points: [
       'SOC 2 Type II and ISO/IEC 27001 certified by accredited auditors',

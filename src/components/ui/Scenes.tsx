@@ -33,7 +33,7 @@ const PATH_SCENES: Record<string, [SceneName, number]> = {
   '/features': ['wave', 0], '/solutions': ['cards', 2], '/integrations': ['helix', 4], '/docs': ['discs', 0],
   '/case-studies': ['bars', 1], '/pricing': ['torus', 2], '/about': ['galaxy', 2], '/careers': ['blob', 3],
   '/security': ['dome', 1], '/architecture': ['lattice', 0], '/how-it-works': ['funnel', 4], '/demo': ['cubes', 2],
-  '/contact-us': ['globe', 0], '/partners': ['knot', 3], '/status': ['gyro', 1], '/sitemap': ['lattice', 5], '/recognition': ['dome', 3], '/deals': ['knot', 1],
+  '/contact-us': ['globe', 0], '/partners': ['knot', 3], '/status': ['gyro', 1], '/sitemap': ['lattice', 5], '/recognition': ['dome', 3], '/deals': ['knot', 1], '/ama': ['globe', 2],
 };
 
 export function sceneFor(key: string, offset = 0): { scene: SceneName; palette: number } {

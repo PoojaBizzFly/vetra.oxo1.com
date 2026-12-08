@@ -1,7 +1,7 @@
 import { lazy, Suspense, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { m as motion, type Variants } from 'framer-motion';
-import { Activity, ArrowRight, BrainCircuit, CheckCircle2, MousePointerClick, PlayCircle, ShieldCheck, Sparkles, Timer, Zap, Quote } from 'lucide-react';
+import { Activity, ArrowRight, BrainCircuit, CheckCircle2, EyeOff, MessageCircleQuestion, MousePointerClick, PlayCircle, ShieldCheck, Sparkles, Timer, Zap, Quote } from 'lucide-react';
 import { Button, ButtonLink } from '../components/ui/Button';
 import { SectionHeading } from '../components/ui/SectionHeading';
 import { Reveal, Stagger, StaggerItem } from '../components/ui/Reveal';
@@ -184,6 +184,7 @@ export default function HomePage() {
             <motion.div variants={heroItem} className="mt-8 flex flex-col gap-3 sm:flex-row">
               <Button size="lg" onClick={() => openAuth('signup')}>Start free trial <ArrowRight className="h-4 w-4" /></Button>
               <ButtonLink to="/demo" size="lg" variant="secondary"><PlayCircle className="h-4 w-4" /> Explore live demo</ButtonLink>
+              <ButtonLink to="/ama" size="lg" variant="secondary" className="border-amber-400/60 text-amber-600 hover:border-amber-400 dark:text-amber-300"><MessageCircleQuestion className="h-4 w-4" /> Ask Me Anything</ButtonLink>
             </motion.div>
             <motion.ul variants={heroItem} className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted">
               {['10M events free', 'No credit card', 'SOC 2 Type II', '5-minute setup'].map((t) => (
@@ -209,6 +210,25 @@ export default function HomePage() {
               </span>
             ))}
           </motion.div>
+        </div>
+      </section>
+
+      {/* ASK ME ANYTHING */}
+      <section className="container-x mt-16" aria-labelledby="home-ama">
+        <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#0b132b] via-[#0e1d4a] to-[#1d4ed8] px-6 py-10 text-white sm:px-10 lg:px-14">
+          <div className="grid-bg pointer-events-none absolute inset-0 opacity-20" aria-hidden="true" />
+          <div className="relative grid items-center gap-8 lg:grid-cols-[1.4fr_1fr]">
+            <div>
+              <p className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.16em] text-amber-200"><MessageCircleQuestion className="h-3.5 w-3.5" /> Ask Me Anything (AMA)</p>
+              <h2 id="home-ama" className="mt-4 text-3xl font-bold leading-tight sm:text-4xl">Got a question? Ask our team anything.</h2>
+              <p className="mt-3 max-w-xl leading-7 text-blue-100/90">Product, pricing, security, roadmap or careers: our founders and engineers answer in public. Ask with your name or completely anonymously.</p>
+            </div>
+            <div className="flex flex-col gap-3 sm:flex-row lg:flex-col lg:items-end">
+              <Link to="/ama#ask" className="focus-ring inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-amber-400 px-6 text-sm font-bold text-slate-950 shadow-lg shadow-amber-500/30 transition hover:-translate-y-0.5 hover:bg-amber-300"><MessageCircleQuestion className="h-4 w-4" /> Ask a question</Link>
+              <Link to="/ama#answers" className="focus-ring inline-flex h-12 items-center justify-center gap-2 rounded-xl border border-white/30 px-6 text-sm font-semibold text-white transition hover:bg-white/10">Read answers <ArrowRight className="h-4 w-4" /></Link>
+              <p className="flex items-center justify-center gap-1.5 text-xs text-blue-100/80 lg:justify-end"><EyeOff className="h-3.5 w-3.5" /> Anonymous questions welcome</p>
+            </div>
+          </div>
         </div>
       </section>
 

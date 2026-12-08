@@ -37,7 +37,7 @@ export function ExitIntent() {
     return () => window.removeEventListener('keydown', onKey);
   }, [open]);
 
-  const show = open && !authMode && !lead && !searchOpen && pathname !== '/deals';
+  const show = open && !authMode && !lead && !searchOpen && pathname !== '/deals' && !pathname.startsWith('/ama/admin');
 
   return (
     <AnimatePresence>

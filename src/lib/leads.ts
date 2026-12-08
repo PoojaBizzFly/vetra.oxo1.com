@@ -4,7 +4,7 @@
  * JSON) and every form on the site posts there. Without it, submissions are simulated locally so the
  * site still works in development and previews.
  */
-export type LeadType = 'contact' | 'demo-call' | 'meeting' | 'app-demo' | 'career' | 'signup' | 'deal';
+export type LeadType = 'contact' | 'demo-call' | 'meeting' | 'app-demo' | 'career' | 'signup' | 'deal' | 'ama';
 
 export async function submitLead(type: LeadType, data: Record<string, string | undefined>): Promise<void> {
   const url = import.meta.env.VITE_LEAD_WEBHOOK_URL as string | undefined;

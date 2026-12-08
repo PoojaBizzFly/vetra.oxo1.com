@@ -241,6 +241,21 @@ const EXACT: Record<string, PageStory> = {
       { title: 'Uptime SLA', text: '99.99% uptime commitment with service credits on Enterprise plans.' },
     ],
   },
+  '/ama': {
+    eyebrow: 'Why we answer in public',
+    title: ['Open answers build ', 'trust'],
+    paras: [
+      'Buying analytics software is a big decision, and the most useful answers often come from the people who build it. Ask Me Anything gives every visitor, customer and job seeker a direct line to our founders, engineers and specialists, without sales calls or forms full of fields.',
+      'Questions that help many people are answered on this page, so the next person with the same doubt finds the answer straight away. Anonymous questions are welcome: what matters is the question, not who asked it.',
+    ],
+    link: { label: 'Talk to our team directly', to: '/contact-us' },
+    items: [
+      { title: 'No sign-up', text: 'Ask without creating an account or sharing a phone number.' },
+      { title: 'Anonymous option', text: 'Switch on anonymous mode and your name is never collected.' },
+      { title: 'Expert answers', text: 'Every answer is written by the team responsible for that area.' },
+      { title: 'Public by design', text: 'Selected answers stay on this page for everyone to read.' },
+    ],
+  },
   '/recognition': {
     eyebrow: 'Trust you can verify',
     title: ['Recognition backed by ', 'evidence'],

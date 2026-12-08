@@ -29,6 +29,7 @@ export const CORE_PAGES: CorePage[] = [
   { path: '/sitemap', title: 'Sitemap', description: 'Every page on vetra.oxo1.com in one place.' },
   { path: '/recognition', title: 'Awards & Recognition', description: 'SOC 2 Type II, ISO 27001, DPDP and GDPR ready, rated 4.8/5 by customers.' },
   { path: '/deals', title: 'Deals & Offers', description: '20% off annual plans, free migration, startup and education pricing.' },
+  { path: '/ama', title: 'Ask Me Anything (AMA)', description: 'Ask our team anything, with your name or anonymously, and read published answers.' },
 ];
 
 export interface LegalPage { slug: string; title: string; updated: string; sections: { heading: string; body: string }[] }

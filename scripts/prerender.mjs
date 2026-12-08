@@ -9,7 +9,7 @@ import { dirname, join } from 'node:path';
 const DIST = 'dist';
 const template = readFileSync(join(DIST, 'index.html'), 'utf8');
 const urls = [...readFileSync('public/sitemap.xml', 'utf8').matchAll(/<loc>https?:\/\/[^/<]+([^<]*)<\/loc>/g)].map((m) => m[1] || '/');
-urls.push('/login', '/signup');
+urls.push('/login', '/signup', '/ama/admin');
 
 // Strip the shell's generic per-page tags; the rendered page supplies its own.
 const shell = template

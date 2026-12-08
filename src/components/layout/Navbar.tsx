@@ -33,12 +33,13 @@ const sdk = (slug: string): MenuLink => {
 
 const MENUS: Record<string, MenuDef> = {
   About: {
-    label: 'About', to: '/about', match: ['/about', '/careers', '/partners', '/case-studies', '/security', '/status'],
+    label: 'About', to: '/about', match: ['/about', '/careers', '/partners', '/case-studies', '/security', '/status', '/ama'],
     columns: [
       { title: 'Company', links: [
         { label: 'About Vetra', to: '/about', icon: 'building', desc: 'Our mission and team' },
         { label: 'Careers', to: '/careers', icon: 'briefcase', desc: 'We are hiring worldwide' },
         { label: 'Partners', to: '/partners', icon: 'handshake', desc: 'Agencies & technology partners' },
+        { label: 'Ask Me Anything', to: '/ama', icon: 'chat', desc: 'Ask our team a question' },
       ] },
       { title: 'Trust', links: [
         { label: 'Customer stories', to: '/case-studies', icon: 'award', desc: 'Results from real teams' },

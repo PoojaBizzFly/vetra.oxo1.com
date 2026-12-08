@@ -31,6 +31,8 @@ const CaseStudiesPage = lazy(() => import('./pages/CaseStudiesPage'));
 const CaseStudyDetailPage = lazy(() => import('./pages/CaseStudyDetailPage'));
 const RecognitionPage = lazy(() => import('./pages/RecognitionPage'));
 const DealsPage = lazy(() => import('./pages/DealsPage'));
+const AmaPage = lazy(() => import('./pages/AmaPage'));
+const AmaAdminPage = lazy(() => import('./pages/AmaAdminPage'));
 
 export const routes: RouteObject[] = [
   {
@@ -49,6 +51,8 @@ export const routes: RouteObject[] = [
       { path: 'contact', element: <Navigate to="/contact-us" replace /> },
       { path: 'recognition', element: <RecognitionPage /> },
       { path: 'deals', element: <DealsPage /> },
+      { path: 'ama', element: <AmaPage /> },
+      { path: 'ama/admin', element: <AmaAdminPage /> },
       { path: 'login', element: <AuthPage initial="login" /> },
       { path: 'signup', element: <AuthPage initial="signup" /> },
       { path: 'status', element: <StatusPage /> },

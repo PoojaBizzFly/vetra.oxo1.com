@@ -64,6 +64,7 @@ const COMPANY = [
   { label: 'Security & Trust', to: '/security' },
   { label: 'Awards & Recognition', to: '/recognition' },
   { label: 'Deals & Offers', to: '/deals' },
+  { label: 'Ask Me Anything (AMA)', to: '/ama' },
   { label: 'Contact Us', to: '/contact-us' },
   { label: 'Sitemap', to: '/sitemap' },
 ];
