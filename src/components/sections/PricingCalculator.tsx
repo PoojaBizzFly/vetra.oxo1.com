@@ -3,7 +3,8 @@ import { m as motion } from 'framer-motion';
 import { Check, Sparkles } from 'lucide-react';
 import { Button } from '../ui/Button';
 import { useModals } from '../../hooks/useModals';
-import { cn, formatCurrency, formatNumber } from '../../lib/utils';
+import { cn, formatNumber } from '../../lib/utils';
+import { formatMoney, useCurrency } from '../../lib/currency';
 
 const MIN = 100_000;
 const MAX = 50_000_000;
@@ -48,6 +49,8 @@ const PRESETS = [250_000, 1_000_000, 5_000_000, 20_000_000, 50_000_000];
 
 export function PricingCalculator() {
   const { openAuth } = useModals();
+  const currency = useCurrency();
+  const formatCurrency = (n: number) => formatMoney(n, currency);
   const [pos, setPos] = useState(toPos(5_000_000));
   const [seats, setSeats] = useState(10);
   const [annual, setAnnual] = useState(true);
@@ -119,7 +122,7 @@ export function PricingCalculator() {
                   </tr>
                 ))}
                 <tr className="border-b border-line"><td className="px-4 py-2 text-muted">Platform fee</td><td /><td className="px-4 py-2 text-right font-mono text-fg">{price.platform ? formatCurrency(price.platform) : 'Free'}</td></tr>
-                <tr><td className="px-4 py-2 text-muted">Extra seats</td><td className="px-4 py-2 text-right font-mono text-xs text-subtle">{Math.max(0, seats - 5)} × $12</td><td className="px-4 py-2 text-right font-mono text-fg">{formatCurrency(price.seatCost)}</td></tr>
+                <tr><td className="px-4 py-2 text-muted">Extra seats</td><td className="px-4 py-2 text-right font-mono text-xs text-subtle">{Math.max(0, seats - 5)} × {formatCurrency(12)}</td><td className="px-4 py-2 text-right font-mono text-fg">{formatCurrency(price.seatCost)}</td></tr>
               </tbody>
             </table>
           </div>

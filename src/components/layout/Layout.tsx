@@ -12,7 +12,6 @@ import { ScrollControls } from './ScrollControls';
 import { PageStory } from '../sections/PageStory';
 import { scrollToY, startSmoothScroll } from '../../lib/smoothScroll';
 import { isFirstPage, markFirstPageDone } from '../../lib/hydration';
-import { resumeTranslation } from '../../lib/translate';
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -22,7 +21,7 @@ function ScrollToTop() {
 
 /** Rendered inside the route's Suspense boundary, so its effect fires once the first page has hydrated. */
 function FirstPageDone() {
-  useEffect(() => { markFirstPageDone(); resumeTranslation(); }, []);
+  useEffect(() => { markFirstPageDone(); }, []);
   return null;
 }
 

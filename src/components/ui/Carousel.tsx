@@ -4,10 +4,12 @@ import { cn } from '../../lib/utils';
 
 /**
  * Accessible, touch-swipeable carousel built on native scroll-snap (momentum scrolling on
- * phones for free). Arrows, pagination dots, arrow-key support and optional auto-advance
- * that pauses on hover, focus, touch, hidden tabs and for reduced-motion users.
+ * phones for free). Arrows, pagination dots, arrow-key support and optional auto-advance.
+ * Auto-advance keeps running under the mouse and after arrow/dot clicks (a click just restarts
+ * the timer). It pauses while a keyboard user is inside, for a few seconds after a swipe, on
+ * hidden tabs, for reduced-motion users, and whenever the visitor presses the pause button.
  */
-export function Carousel({ children, label, autoPlay = false, interval = 5500, itemClassName = 'basis-[86%] sm:basis-[48%] lg:basis-[32%]', className }: {
+export function Carousel({ children, label, autoPlay = false, interval = 4500, itemClassName = 'basis-[86%] sm:basis-[48%] lg:basis-[32%]', className }: {
   children: ReactNode; label: string; autoPlay?: boolean; interval?: number; itemClassName?: string; className?: string;
 }) {
   const items = Children.toArray(children);
@@ -17,6 +19,13 @@ export function Carousel({ children, label, autoPlay = false, interval = 5500, i
   const [paused, setPaused] = useState(false);
   const [userPaused, setUserPaused] = useState(false);
   const [reduce, setReduce] = useState(false);
+  const resumeTimer = useRef(0);
+  useEffect(() => () => window.clearTimeout(resumeTimer.current), []);
+  const pauseBriefly = () => {
+    setPaused(true);
+    window.clearTimeout(resumeTimer.current);
+    resumeTimer.current = window.setTimeout(() => setPaused(false), 5000);
+  };
 
   useEffect(() => {
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -75,11 +84,10 @@ export function Carousel({ children, label, autoPlay = false, interval = 5500, i
       className={cn('relative', className)}
       aria-roledescription="carousel"
       aria-label={label}
-      onPointerEnter={() => setPaused(true)}
-      onPointerLeave={() => setPaused(false)}
-      onFocusCapture={() => setPaused(true)}
+      // Only keyboard focus pauses; a mouse click on an arrow or dot must not stop the slides.
+      onFocusCapture={(e) => { if ((e.target as HTMLElement).matches(':focus-visible')) setPaused(true); }}
       onBlurCapture={() => setPaused(false)}
-      onTouchStart={() => setPaused(true)}
+      onTouchStart={pauseBriefly}
     >
       <div
         ref={track}

@@ -168,14 +168,7 @@ export default function HomePage() {
         <div className="pointer-events-none absolute right-0 top-40 h-80 w-80 rounded-full bg-pulse/20 blur-[120px]" aria-hidden="true" />
         <div className="container-x relative grid items-center gap-12 lg:grid-cols-[1.15fr_1fr]">
           <motion.div variants={heroContainer} initial={first ? false : 'hidden'} animate="show">
-            <motion.div variants={heroItem}>
-              <Link to="/docs/release-v3-4-0" className="eyebrow group hover:border-brand/50">
-                <span className="rounded-full bg-brand px-1.5 py-0.5 text-[10px] font-bold text-white">NEW</span>
-                Natural-language analytics is GA
-                <ArrowRight className="h-3 w-3 transition-transform group-hover:translate-x-0.5" />
-              </Link>
-            </motion.div>
-            <motion.h1 variants={heroItem} className="mt-6 text-4xl font-bold leading-[1.05] tracking-tight text-fg sm:text-6xl lg:text-[4.2rem]">
+            <motion.h1 variants={heroItem} className="text-4xl font-bold leading-[1.05] tracking-tight text-fg sm:text-6xl lg:text-[4.2rem]">
               Understand every user action. <span className="text-gradient">Automate what comes next.</span>
             </motion.h1>
             <motion.p variants={heroItem} className="mt-6 max-w-xl text-lg leading-relaxed text-muted">

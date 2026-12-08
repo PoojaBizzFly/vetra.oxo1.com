@@ -34,7 +34,7 @@ export function Logo({ className, tagline = true }: { className?: string; taglin
     <Link to="/" className={cn('focus-ring group flex shrink-0 items-center gap-2.5 rounded-lg', className)} aria-label="Activity Analytics — home">
       <LogoMark className="shadow-lg shadow-blue-600/30 transition-transform duration-300 group-hover:scale-105 rounded-[14px]" animated />
       <span className="flex flex-col leading-none">
-        {tagline && <span className="hidden text-[10px] font-semibold uppercase tracking-[0.14em] text-blue-600 dark:text-blue-400 min-[380px]:block" translate="no">Activity Analytics</span>}
+        {tagline && <span className="hidden text-[10px] font-semibold uppercase tracking-[0.14em] text-blue-600 dark:text-blue-400 min-[380px]:block">Activity Analytics</span>}
       </span>
     </Link>
   );

@@ -42,7 +42,7 @@ const EXACT: Record<string, HeroExtras> = {
       'Auto-capture, funnels and dashboards on every plan',
       'Annual billing saves 20% on Growth and Enterprise',
     ],
-    facts: [['$0', 'Starter plan'], ['14 days', 'Growth trial'], ['20%', 'Annual saving']],
+    facts: [['Free', 'Starter plan'], ['14 days', 'Growth trial'], ['20%', 'Annual saving']],
   },
   '/features': {
     points: [

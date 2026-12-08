@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { AnimatePresence, m as motion, useScroll, useSpring } from 'framer-motion';
-import { ArrowRight, ChevronDown, Menu, Moon, Search, Sun, X } from 'lucide-react';
+import { ArrowRight, ChevronDown, LogIn, Menu, Moon, Phone, Search, Sun, X } from 'lucide-react';
 import { Logo } from '../ui/Logo';
 import { Icon, type IconName } from '../ui/Icon';
 import { useTheme } from '../../hooks/useTheme';
@@ -12,11 +12,11 @@ import { featuresData, FEATURE_CATEGORIES, CATEGORY_META } from '../../data/feat
 import { solutionsData } from '../../data/solutionsData';
 import { integrationsData } from '../../data/integrationsData';
 import { lockScroll } from '../../lib/smoothScroll';
-import { LanguageGrid, LanguageSwitcher } from './LanguageSwitcher';
 
 interface MenuLink { label: string; to: string; icon: IconName; desc?: string }
 interface MenuDef { label: string; to: string; match: string[]; columns: { title: string; links: MenuLink[] }[]; footer: MenuLink }
-interface NavItem { label: string; to: string; match: string[]; menu?: MenuDef }
+/** `wide`: shown in the desktop bar only on wide screens (it is always in the mobile menu). */
+interface NavItem { label: string; to: string; match: string[]; menu?: MenuDef; wide?: boolean }
 
 const feature = (slug: string, desc?: string): MenuLink => {
   const f = featuresData.find((x) => x.slug === slug)!;
@@ -107,9 +107,17 @@ const NAV: NavItem[] = [
   { label: 'Home', to: '/', match: [] },
   ...['About', 'Features', 'Solutions', 'SDKs', 'Analytics', 'Docs'].map((k) => ({ label: k, to: MENUS[k].to, match: MENUS[k].match, menu: MENUS[k] })),
   { label: 'Pricing', to: '/pricing', match: ['/pricing'] },
+  { label: 'Customers', to: '/case-studies', match: ['/case-studies'], wide: true },
+  { label: 'Offers', to: '/deals', match: ['/deals'], wide: true },
+  { label: 'AMA', to: '/ama', match: ['/ama'], wide: true },
 ];
 
-const isActive = (item: NavItem, path: string) => (item.to === '/' ? path === '/' : item.match.some((m) => path === m || path.startsWith(m + '/')));
+const matches = (item: NavItem, path: string) => (item.to === '/' ? path === '/' : item.match.some((m) => path === m || path.startsWith(m + '/')));
+/** A direct link (e.g. Customers) wins over the menu that also lists its page (About). */
+const isActive = (item: NavItem, path: string) => {
+  if (!matches(item, path)) return false;
+  return item.menu ? !NAV.some((n) => !n.menu && n !== item && matches(n, path)) : true;
+};
 
 function Underline() {
   return <motion.span layoutId="nav-underline" className="absolute inset-x-2 -bottom-[3px] h-0.5 rounded-full bg-gradient-to-r from-blue-400 to-sky-400" transition={{ type: 'spring', damping: 30, stiffness: 380 }} />;
@@ -163,7 +171,7 @@ export function Navbar() {
 
   return (
     <header className={cn('sticky top-0 z-50 border-b transition-colors duration-300',
-      scrolled ? 'border-line bg-bg/85 shadow-[0_10px_30px_-20px_rgba(0,0,0,.6)] backdrop-blur-xl' : 'border-line/60 bg-bg/70 backdrop-blur-md')}>
+      scrolled ? 'border-line bg-bg/[0.97] shadow-[0_10px_30px_-20px_rgba(0,0,0,.6)] backdrop-blur-xl' : 'border-line/60 bg-bg/95 backdrop-blur-md')}>
       <motion.div aria-hidden="true" className="absolute inset-x-0 -bottom-px h-[2px] origin-left bg-gradient-to-r from-blue-500 via-sky-400 to-blue-400" style={{ scaleX: progress }} />
       <div ref={barRef} className="container-x relative flex h-16 items-center gap-3 lg:h-[72px]">
         <Logo />
@@ -174,7 +182,7 @@ export function Navbar() {
               const active = isActive(item, location.pathname);
               const isOpen = open === item.label;
               return (
-                <li key={item.label} ref={(el) => { itemRefs.current[item.label] = el; }} className="relative" onMouseEnter={() => enter(item.menu ? item.label : null)} onMouseLeave={leave}>
+                <li key={item.label} ref={(el) => { itemRefs.current[item.label] = el; }} className={cn('relative', item.wide && 'hidden min-[1780px]:block')} onMouseEnter={() => enter(item.menu ? item.label : null)} onMouseLeave={leave}>
                   {item.menu ? (
                     <button
                       onClick={() => setOpen(isOpen ? null : item.label)}
@@ -251,24 +259,28 @@ export function Navbar() {
             className="focus-ring flex h-10 w-10 items-center justify-center rounded-full border border-line bg-card/60 text-fg/80 transition hover:border-blue-500/50 hover:text-fg">
             <Search className="h-4 w-4" />
           </button>
-          <LanguageSwitcher />
           {/* Both icons are always rendered and swapped by the .dark class, so server and client markup match. */}
           <button onClick={toggle} aria-label="Toggle light and dark theme" title="Toggle theme"
             className="focus-ring relative flex h-10 w-10 items-center justify-center overflow-hidden rounded-full border border-line bg-card/60 text-fg/80 transition hover:border-blue-500/50 hover:text-fg">
             <Sun className="absolute h-4 w-4 translate-y-4 -rotate-90 opacity-0 transition-all duration-300 dark:translate-y-0 dark:rotate-0 dark:opacity-100" />
             <Moon className="absolute h-4 w-4 translate-y-0 rotate-0 opacity-100 transition-all duration-300 dark:-translate-y-4 dark:rotate-90 dark:opacity-0" />
           </button>
-          <NavLink to="/contact-us" className={({ isActive: a }) => cn('focus-ring hidden whitespace-nowrap rounded-lg px-1.5 py-2 text-[14px] font-medium transition xl:block 2xl:px-2', a ? 'text-blue-600 dark:text-blue-400' : 'text-fg/80 hover:text-fg')}>
-            Contact Us
+          <NavLink to="/contact-us" className={({ isActive: a }) => cn('focus-ring hidden h-10 items-center gap-2 whitespace-nowrap rounded-full border px-3 text-sm font-semibold transition xl:flex min-[1440px]:px-4',
+            a ? 'border-blue-500 bg-blue-100 text-blue-800 dark:border-blue-400 dark:bg-blue-500/25 dark:text-white'
+              : 'border-blue-200 bg-blue-50 text-blue-700 hover:-translate-y-px hover:border-blue-400 hover:bg-blue-100 hover:shadow-md hover:shadow-blue-500/15 dark:border-blue-400/40 dark:bg-blue-500/15 dark:text-blue-100 dark:hover:border-blue-400 dark:hover:bg-blue-500/25')}>
+            <Phone className="h-4 w-4" />
+            {/* Icon only on smaller desktops, where the full label would crowd the menu. */}
+            <span className="sr-only min-[1440px]:not-sr-only">Contact Us</span>
           </NavLink>
           <button onClick={() => openAuth('login')}
-            className="focus-ring hidden h-10 items-center whitespace-nowrap rounded-full border border-line px-5 text-sm font-semibold text-fg transition hover:border-fg/40 hover:bg-fg/5 lg:flex">
+            className="focus-ring hidden h-10 items-center gap-2 whitespace-nowrap rounded-full border border-slate-300 bg-white px-5 text-sm font-semibold text-slate-900 shadow-sm transition hover:-translate-y-px hover:border-slate-400 hover:shadow-md dark:border-white/25 dark:bg-white/10 dark:text-white dark:hover:border-white/50 dark:hover:bg-white/15 sm:flex">
+            <LogIn className="hidden h-4 w-4 min-[1440px]:block" />
             Log In
           </button>
           <button onClick={() => openAuth('signup')}
-            className="focus-ring group hidden h-10 items-center gap-2 whitespace-nowrap rounded-full bg-gradient-to-r from-blue-400 to-sky-400 pl-5 pr-1.5 text-sm font-bold text-slate-950 shadow-lg shadow-blue-500/25 transition hover:shadow-blue-500/40 hover:brightness-105 sm:flex">
+            className="focus-ring group hidden h-10 items-center gap-2 whitespace-nowrap rounded-full bg-gradient-to-r from-blue-600 to-sky-500 pl-5 pr-1.5 text-sm font-bold text-white shadow-lg shadow-blue-600/30 ring-1 ring-inset ring-white/20 transition hover:-translate-y-px hover:shadow-xl hover:shadow-blue-600/40 hover:brightness-110 sm:flex">
             Start Free Trial
-            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-slate-950/15 transition group-hover:translate-x-0.5"><ArrowRight className="h-4 w-4" /></span>
+            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-white/20 transition group-hover:translate-x-0.5"><ArrowRight className="h-4 w-4" /></span>
           </button>
           <button onClick={() => setMobile(true)} aria-label="Open menu"
             className="focus-ring flex h-10 w-10 items-center justify-center rounded-full border border-line text-fg xl:hidden">
@@ -324,10 +336,9 @@ export function Navbar() {
                 })}
                 <Link to="/contact-us" className="block border-b border-line py-3.5 font-medium text-fg">Contact Us</Link>
               </nav>
-              <LanguageGrid onPick={() => setMobile(false)} />
               <div className="grid grid-cols-2 gap-2 border-t border-line p-4">
-                <button onClick={() => { setMobile(false); openAuth('login'); }} className="h-11 rounded-full border border-line text-sm font-semibold text-fg">Log In</button>
-                <button onClick={() => { setMobile(false); openAuth('signup'); }} className="h-11 rounded-full bg-gradient-to-r from-blue-400 to-sky-400 text-sm font-bold text-slate-950">Start Free Trial</button>
+                <button onClick={() => { setMobile(false); openAuth('login'); }} className="h-11 rounded-full border border-slate-300 bg-white text-sm font-semibold text-slate-900 shadow-sm dark:border-white/25 dark:bg-white/10 dark:text-white">Log In</button>
+                <button onClick={() => { setMobile(false); openAuth('signup'); }} className="h-11 rounded-full bg-gradient-to-r from-blue-600 to-sky-500 text-sm font-bold text-white shadow-lg shadow-blue-600/30">Start Free Trial</button>
               </div>
             </motion.aside>
           </>

@@ -211,18 +211,3 @@ html.lenis, html.lenis body { height: auto; }
   .logo-pulse { stroke-dasharray: none; }
 }
 
-/* Google Website Translator (src/lib/translate.ts): keep its engine, hide its UI.
-   The site's own language switcher replaces the banner, tooltip and hover highlights. */
-#google_translate_element,
-iframe.skiptranslate,
-.goog-te-banner-frame,
-.goog-te-balloon-frame,
-#goog-gt-tt,
-.goog-te-spinner-pos,
-.VIpgJd-ZVi9od-ORHb-OEVmcd,
-.VIpgJd-ZVi9od-aZ2wEe-wOHMyf,
-.VIpgJd-yAWNEb-L7lbkb { display: none !important; }
-body { top: 0 !important; }
-.goog-text-highlight,
-.VIpgJd-yAWNEb-VIpgJd-fmcmS-sn54Q { background: none !important; box-shadow: none !important; }
-html.translated-rtl body { direction: ltr; }
