@@ -1,0 +1,48 @@
+// Prerenders every route in public/sitemap.xml (plus auth pages and a 404) into dist/<route>/index.html.
+// Each file carries the page's real markup and its own title, description, canonical, Open Graph,
+// Twitter and JSON-LD tags, so search engines and link-preview bots see the content without JavaScript.
+// The browser bundle hydrates the markup (src/main.tsx). Usage: node scripts/prerender.mjs (after vite build).
+import { createServer } from 'vite';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+
+const DIST = 'dist';
+const template = readFileSync(join(DIST, 'index.html'), 'utf8');
+const urls = [...readFileSync('public/sitemap.xml', 'utf8').matchAll(/<loc>https?:\/\/[^/<]+([^<]*)<\/loc>/g)].map((m) => m[1] || '/');
+urls.push('/login', '/signup');
+
+// Strip the shell's generic per-page tags; the rendered page supplies its own.
+const shell = template
+  .replace(/\s*<title>[\s\S]*?<\/title>/, '')
+  .replace(/\s*<link rel="canonical"[^>]*>/, '')
+  .replace(/\s*<meta (?:name|property)="(?:description|keywords|robots|og:(?!image:width|image:height)[^"]*|twitter:[^"]*)"[^>]*>/g, '');
+if (!shell.includes('<div id="root"></div>')) throw new Error('dist/index.html has no empty #root to fill');
+
+const server = await createServer({ server: { middlewareMode: true }, appType: 'custom', logLevel: 'error' });
+const { render } = await server.ssrLoadModule('/src/entry-server.tsx');
+
+const page = (head, html) => shell.replace('</head>', `    ${head}\n  </head>`).replace('<div id="root"></div>', `<div id="root">${html}</div>`);
+
+let ok = 0;
+const failed = [];
+const started = Date.now();
+for (const url of urls) {
+  try {
+    const { html, head } = await render(url);
+    const file = url === '/' ? join(DIST, 'index.html') : join(DIST, url.slice(1), 'index.html');
+    mkdirSync(dirname(file), { recursive: true });
+    writeFileSync(file, page(head, html));
+    ok++;
+  } catch (err) {
+    failed.push(url);
+    console.error(`prerender failed for ${url}:`, err instanceof Error ? err.stack?.split('\n').slice(0, 4).join('\n') : err);
+  }
+}
+try {
+  const { html, head } = await render('/__not-found__');
+  writeFileSync(join(DIST, '404.html'), page(head, html));
+} catch (err) { console.error('404 page failed:', err); failed.push('404'); }
+
+await server.close();
+console.log(`Prerendered ${ok}/${urls.length} routes + 404.html in ${((Date.now() - started) / 1000).toFixed(1)}s`);
+if (failed.length) { console.error('Failed:', failed.join(', ')); process.exit(1); }
