@@ -256,6 +256,21 @@ const EXACT: Record<string, PageStory> = {
       { title: 'Honest ratings', text: 'The 4.8 / 5 score averages every survey response, not a selection.' },
     ],
   },
+  '/deals': {
+    eyebrow: 'Offers made for Indian teams',
+    title: ['Save more as you ', 'grow'],
+    paras: [
+      'Our offers are designed for the way Indian companies buy software: annual budgets approved once a year, GST invoices in rupees and a clear migration plan before anyone signs. Every offer on this page can be combined with a free 14-day trial, so your team can test the platform on real data first.',
+      'Switching tools is usually the biggest hidden cost, so our engineers move your existing events, dashboards and funnels for you at no charge. Startups and educational institutions also get extra free events while they grow.',
+    ],
+    link: { label: 'Compare plans and pricing', to: '/pricing' },
+    items: [
+      { title: 'Annual saving', text: '20% off Growth and Enterprise when you pay yearly, invoiced in INR with GST.' },
+      { title: 'Free migration', text: 'Our engineers move your events, dashboards and funnels from your current tool.' },
+      { title: 'Startup programme', text: 'Extra free events and founder-friendly pricing for early-stage teams.' },
+      { title: 'Education pricing', text: 'Special rates for schools, colleges and ed-tech research teams.' },
+    ],
+  },
   '/sitemap': {
     eyebrow: 'Finding your way',
     title: ['Every page, ', 'one place'],

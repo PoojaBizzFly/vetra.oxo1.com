@@ -149,6 +149,15 @@ const EXACT: Record<string, HeroExtras> = {
     ],
     facts: [['4.8/5', 'Customer rating'], ['2,400+', 'Teams'], ['6', 'Frameworks']],
   },
+  '/deals': {
+    points: [
+      '20% off every annual Growth and Enterprise plan',
+      'Free migration from your current analytics tool, done by our engineers',
+      'Startup and education programmes with extra free events',
+      'Onboarding in IST working hours from our team in India',
+    ],
+    facts: [['20%', 'Annual saving'], ['₹0', 'Migration fee'], ['14 days', 'Free trial']],
+  },
   '/sitemap': {
     points: [
       'Every page on the site, grouped by section',

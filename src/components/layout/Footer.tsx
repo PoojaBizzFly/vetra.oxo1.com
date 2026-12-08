@@ -325,7 +325,7 @@ export function Footer() {
             Copyright © 2026 vetra.oxo1.com. All rights reserved.
             <span className="mt-1 block font-semibold text-slate-200 sm:ml-2 sm:mt-0 sm:inline">
               Made with{' '}
-              <a href="https://mengo.si/" target="_blank" rel="noopener noreferrer" className="font-bold lowercase text-blue-400 underline underline-offset-2 transition-colors hover:text-blue-300">mango engine</a>
+              <a href="https://mengo.si/" target="_blank" rel="noopener noreferrer" translate="no" className="notranslate font-bold lowercase text-blue-400 underline underline-offset-2 transition-colors hover:text-blue-300">mengo.si</a>
             </span>
           </p>
           <nav aria-label="Legal" className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-[12.5px]">

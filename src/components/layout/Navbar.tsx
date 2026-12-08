@@ -12,6 +12,7 @@ import { featuresData, FEATURE_CATEGORIES, CATEGORY_META } from '../../data/feat
 import { solutionsData } from '../../data/solutionsData';
 import { integrationsData } from '../../data/integrationsData';
 import { lockScroll } from '../../lib/smoothScroll';
+import { LanguageGrid, LanguageSwitcher } from './LanguageSwitcher';
 
 interface MenuLink { label: string; to: string; icon: IconName; desc?: string }
 interface MenuDef { label: string; to: string; match: string[]; columns: { title: string; links: MenuLink[] }[]; footer: MenuLink }
@@ -145,20 +146,34 @@ export function Navbar() {
   const enter = (label: string | null) => { window.clearTimeout(closeTimer.current); setOpen(label); };
   const leave = () => { closeTimer.current = window.setTimeout(() => setOpen(null), 140); };
 
+  const barRef = useRef<HTMLDivElement>(null);
+  const itemRefs = useRef<Record<string, HTMLLIElement | null>>({});
+  const openIdx = NAV.findIndex((n) => n.label === open);
+  const openItem = openIdx >= 0 ? NAV[openIdx] : undefined;
+  const [menuPos, setMenuPos] = useState<{ top: number; left?: number; right?: number } | null>(null);
+  // Place the panel under its menu item: left-aligned for the first items, right-aligned for the rest.
+  useEffect(() => {
+    const li = open ? itemRefs.current[open] : null;
+    const bar = barRef.current;
+    if (!li || !bar) { setMenuPos(null); return; }
+    const b = bar.getBoundingClientRect(); const r = li.getBoundingClientRect();
+    setMenuPos(openIdx < 4 ? { top: r.bottom - b.top, left: r.left - b.left } : { top: r.bottom - b.top, right: b.right - r.right });
+  }, [open, openIdx]);
+
   return (
     <header className={cn('sticky top-0 z-50 border-b transition-colors duration-300',
       scrolled ? 'border-line bg-bg/85 shadow-[0_10px_30px_-20px_rgba(0,0,0,.6)] backdrop-blur-xl' : 'border-line/60 bg-bg/70 backdrop-blur-md')}>
       <motion.div aria-hidden="true" className="absolute inset-x-0 -bottom-px h-[2px] origin-left bg-gradient-to-r from-blue-500 via-sky-400 to-blue-400" style={{ scaleX: progress }} />
-      <div className="container-x flex h-16 items-center gap-3 lg:h-[72px]">
+      <div ref={barRef} className="container-x relative flex h-16 items-center gap-3 lg:h-[72px]">
         <Logo />
 
         <nav className="ml-1 hidden min-w-0 flex-1 items-center justify-center xl:flex 2xl:ml-4" aria-label="Primary">
           <ul className="flex items-center whitespace-nowrap 2xl:gap-0.5">
-            {NAV.map((item, idx) => {
+            {NAV.map((item) => {
               const active = isActive(item, location.pathname);
               const isOpen = open === item.label;
               return (
-                <li key={item.label} className="relative" onMouseEnter={() => enter(item.menu ? item.label : null)} onMouseLeave={leave}>
+                <li key={item.label} ref={(el) => { itemRefs.current[item.label] = el; }} className="relative" onMouseEnter={() => enter(item.menu ? item.label : null)} onMouseLeave={leave}>
                   {item.menu ? (
                     <button
                       onClick={() => setOpen(isOpen ? null : item.label)}
@@ -180,55 +195,62 @@ export function Navbar() {
                     </NavLink>
                   )}
 
-                  <AnimatePresence>
-                    {item.menu && isOpen && (
-                      <motion.div
-                        initial={{ opacity: 0, y: 8, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 6, scale: 0.98 }}
-                        transition={{ duration: 0.16 }}
-                        className={cn('absolute top-full pt-3', idx < 4 ? 'left-0' : 'right-0')}
-                      >
-                        <div className="w-[560px] overflow-hidden rounded-2xl border border-line bg-card shadow-2xl shadow-black/30">
-                          <div className="grid grid-cols-2 gap-x-4 p-4">
-                            {item.menu.columns.map((col) => (
-                              <div key={col.title}>
-                                <p className="px-2 pb-2 text-[11px] font-semibold uppercase tracking-wider text-subtle">{col.title}</p>
-                                <ul>
-                                  {col.links.map((l) => (
-                                    <li key={l.to}>
-                                      <Link to={l.to} className="group flex items-center gap-3 rounded-xl p-2 transition hover:bg-fg/5">
-                                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-line bg-card-2 text-blue-500 transition group-hover:border-blue-500/50 dark:text-blue-400">
-                                          <Icon name={l.icon} className="h-4 w-4" />
-                                        </span>
-                                        <span className="min-w-0">
-                                          <span className="block truncate text-sm font-medium text-fg">{l.label}</span>
-                                          {l.desc && <span className="block truncate text-xs text-subtle">{l.desc}</span>}
-                                        </span>
-                                      </Link>
-                                    </li>
-                                  ))}
-                                </ul>
-                              </div>
-                            ))}
-                          </div>
-                          <Link to={item.menu.footer.to} className="flex items-center justify-between border-t border-line bg-gradient-to-r from-blue-500/10 via-transparent to-brand/10 px-5 py-3 text-sm font-semibold text-fg transition hover:text-blue-600 dark:hover:text-blue-400">
-                            <span className="flex items-center gap-2"><Icon name={item.menu.footer.icon} className="h-4 w-4" />{item.menu.footer.label}</span>
-                            <ArrowRight className="h-4 w-4" />
-                          </Link>
-                        </div>
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
                 </li>
               );
             })}
           </ul>
         </nav>
 
+        {/* Dropdown panel lives at header level, not inside the <li>: Google Translate ignores text added
+            inside an item it has already translated, so a panel mounted there would stay in English. */}
+          <AnimatePresence>
+            {openItem?.menu && menuPos && (
+              <motion.div
+                key={openItem.label}
+                onMouseEnter={() => enter(openItem.label)} onMouseLeave={leave}
+                style={menuPos}
+                initial={{ opacity: 0, y: 8, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 6, scale: 0.98 }}
+                transition={{ duration: 0.16 }}
+                className="absolute z-50 hidden pt-3 xl:block"
+              >
+                <div className="w-[560px] overflow-hidden rounded-2xl border border-line bg-card shadow-2xl shadow-black/30">
+                  <div className="grid grid-cols-2 gap-x-4 p-4">
+                    {openItem.menu.columns.map((col) => (
+                      <div key={col.title}>
+                        <p className="px-2 pb-2 text-[11px] font-semibold uppercase tracking-wider text-subtle">{col.title}</p>
+                        <ul>
+                          {col.links.map((l) => (
+                            <li key={l.to}>
+                              <Link to={l.to} className="group flex items-center gap-3 rounded-xl p-2 transition hover:bg-fg/5">
+                                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-line bg-card-2 text-blue-500 transition group-hover:border-blue-500/50 dark:text-blue-400">
+                                  <Icon name={l.icon} className="h-4 w-4" />
+                                </span>
+                                <span className="min-w-0">
+                                  <span className="block truncate text-sm font-medium text-fg">{l.label}</span>
+                                  {l.desc && <span className="block truncate text-xs text-subtle">{l.desc}</span>}
+                                </span>
+                              </Link>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    ))}
+                  </div>
+                  <Link to={openItem.menu.footer.to} className="flex items-center justify-between border-t border-line bg-gradient-to-r from-blue-500/10 via-transparent to-brand/10 px-5 py-3 text-sm font-semibold text-fg transition hover:text-blue-600 dark:hover:text-blue-400">
+                    <span className="flex items-center gap-2"><Icon name={openItem.menu.footer.icon} className="h-4 w-4" />{openItem.menu.footer.label}</span>
+                    <ArrowRight className="h-4 w-4" />
+                  </Link>
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+
         <div className="ml-auto flex shrink-0 items-center gap-1.5 xl:ml-0 2xl:gap-2">
           <button onClick={openSearch} aria-label="Search all pages (Ctrl+K)" title="Search (Ctrl+K)"
             className="focus-ring flex h-10 w-10 items-center justify-center rounded-full border border-line bg-card/60 text-fg/80 transition hover:border-blue-500/50 hover:text-fg">
             <Search className="h-4 w-4" />
           </button>
+          <LanguageSwitcher />
           {/* Both icons are always rendered and swapped by the .dark class, so server and client markup match. */}
           <button onClick={toggle} aria-label="Toggle light and dark theme" title="Toggle theme"
             className="focus-ring relative flex h-10 w-10 items-center justify-center overflow-hidden rounded-full border border-line bg-card/60 text-fg/80 transition hover:border-blue-500/50 hover:text-fg">
@@ -239,7 +261,7 @@ export function Navbar() {
             Contact Us
           </NavLink>
           <button onClick={() => openAuth('login')}
-            className="focus-ring hidden h-10 items-center whitespace-nowrap rounded-full border border-line px-5 text-sm font-semibold text-fg transition hover:border-fg/40 hover:bg-fg/5 sm:flex">
+            className="focus-ring hidden h-10 items-center whitespace-nowrap rounded-full border border-line px-5 text-sm font-semibold text-fg transition hover:border-fg/40 hover:bg-fg/5 lg:flex">
             Log In
           </button>
           <button onClick={() => openAuth('signup')}
@@ -301,6 +323,7 @@ export function Navbar() {
                 })}
                 <Link to="/contact-us" className="block border-b border-line py-3.5 font-medium text-fg">Contact Us</Link>
               </nav>
+              <LanguageGrid onPick={() => setMobile(false)} />
               <div className="grid grid-cols-2 gap-2 border-t border-line p-4">
                 <button onClick={() => { setMobile(false); openAuth('login'); }} className="h-11 rounded-full border border-line text-sm font-semibold text-fg">Log In</button>
                 <button onClick={() => { setMobile(false); openAuth('signup'); }} className="h-11 rounded-full bg-gradient-to-r from-blue-400 to-sky-400 text-sm font-bold text-slate-950">Start Free Trial</button>

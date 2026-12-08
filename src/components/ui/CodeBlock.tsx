@@ -77,7 +77,7 @@ export function CodeBlock({ tabs, className, title }: { tabs: CodeTab[]; classNa
           {copied ? 'Copied' : 'Copy'}
         </button>
       </div>
-      <pre className="scrollbar-thin overflow-x-auto p-4 text-[13px] leading-relaxed text-slate-200">
+      <pre translate="no" className="notranslate scrollbar-thin overflow-x-auto p-4 text-[13px] leading-relaxed text-slate-200">
         <code className="font-mono">{highlight(current.code, current.language)}</code>
       </pre>
     </div>

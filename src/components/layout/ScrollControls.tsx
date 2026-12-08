@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { useLocation } from 'react-router-dom';
-import { ChevronDown, ChevronUp } from 'lucide-react';
+import { Link, useLocation } from 'react-router-dom';
+import { ChevronDown, ChevronUp, Gift } from 'lucide-react';
 import { cn } from '../../lib/utils';
 import { scrollToY } from '../../lib/smoothScroll';
 
@@ -45,7 +45,10 @@ function useSmoothScroll() {
   }, [cancel]);
 }
 
-/** Desktop-only scroll pair pinned bottom-right: up glides to the very top, down glides to the very bottom. */
+/**
+ * Floating controls pinned bottom-right on every page: an always-visible Offers button that opens
+ * /deals, with the desktop-only scroll pair below it (up glides to the top, down to the bottom).
+ */
 export function ScrollControls() {
   const { pathname } = useLocation();
   const scrollTo = useSmoothScroll();
@@ -75,7 +78,20 @@ export function ScrollControls() {
   const btn = 'focus-ring group relative flex h-12 w-12 items-center justify-center rounded-full border border-line bg-card/90 text-fg shadow-lg shadow-black/20 backdrop-blur-xl transition-[transform,border-color,color,opacity,box-shadow] duration-300 ease-[cubic-bezier(.22,1,.36,1)] hover:-translate-y-1 hover:border-blue-500/60 hover:text-blue-500 hover:shadow-blue-500/25 active:scale-90 disabled:pointer-events-none disabled:opacity-35';
 
   return (
-    <div className={cn('fixed bottom-6 right-6 z-[60] hidden flex-col gap-2 transition-[opacity,transform] duration-500 ease-[cubic-bezier(.22,1,.36,1)] md:flex', state.scrollable ? 'translate-y-0 opacity-100' : 'pointer-events-none translate-y-4 opacity-0')} aria-label="Page scroll controls" role="group">
+    <div className="pointer-events-none fixed bottom-4 right-4 z-[60] flex flex-col items-end gap-2 md:bottom-6 md:right-6">
+      {pathname !== '/deals' && (
+      <Link
+        to="/deals"
+        aria-label="View offers and deals"
+        title="Offers"
+        className="focus-ring group pointer-events-auto relative flex h-12 items-center gap-2 rounded-full bg-gradient-to-r from-blue-600 to-blue-500 pl-3.5 pr-4 text-sm font-semibold text-white shadow-lg shadow-blue-600/30 transition-[transform,box-shadow] duration-300 ease-[cubic-bezier(.22,1,.36,1)] hover:-translate-y-1 hover:shadow-blue-500/50 active:scale-95"
+      >
+        <span className="absolute inset-0 rounded-full bg-blue-500/40 motion-safe:animate-[ping_2.4s_cubic-bezier(0,0,.2,1)_3]" aria-hidden="true" />
+        <Gift className="relative h-5 w-5 transition-transform duration-300 group-hover:-rotate-12 group-hover:scale-110" aria-hidden="true" />
+        <span className="relative">Offers</span>
+      </Link>
+      )}
+    <div className={cn('hidden flex-col gap-2 transition-[opacity,transform] duration-500 ease-[cubic-bezier(.22,1,.36,1)] md:flex', state.scrollable ? 'pointer-events-auto translate-y-0 opacity-100' : 'pointer-events-none translate-y-4 opacity-0')} aria-label="Page scroll controls" role="group">
       <button
         className={btn}
         disabled={state.atTop}
@@ -98,6 +114,7 @@ export function ScrollControls() {
       >
         <ChevronDown className={cn('h-5 w-5 transition-transform duration-300 group-hover:translate-y-0.5', pressed === 'down' && 'translate-y-1.5')} />
       </button>
+    </div>
     </div>
   );
 }

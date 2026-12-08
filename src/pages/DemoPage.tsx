@@ -82,7 +82,7 @@ function NLQuery() {
           <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="grid gap-5 lg:grid-cols-2">
             <div>
               <p className="text-sm leading-relaxed text-fg">{result.answer}</p>
-              <pre className="scrollbar-thin mt-4 overflow-x-auto rounded-xl border border-white/10 bg-[#0A0F1F] p-3 font-mono text-[11.5px] text-sky-200">{result.sql}</pre>
+              <pre translate="no" className="notranslate scrollbar-thin mt-4 overflow-x-auto rounded-xl border border-white/10 bg-[#0A0F1F] p-3 font-mono text-[11.5px] text-sky-200">{result.sql}</pre>
             </div>
             <div className="h-56">
               <ResponsiveContainer width="100%" height="100%">

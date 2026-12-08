@@ -2,13 +2,11 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AnimatePresence, m as motion } from 'framer-motion';
 import { ArrowRight, BadgePercent, CalendarClock, ExternalLink, Gift, GraduationCap, Rocket, ShieldCheck, Sparkles, Truck, X, type LucideIcon } from 'lucide-react';
-import { BrandLockup } from '../components/ui/Logo';
+import { PageHero } from '../components/sections/PageHero';
 import { PageFaq } from '../components/sections/PageContent';
 import { PaymentIcons } from '../components/ui/PaymentIcons';
-import { LeadModal } from '../components/layout/LeadModal';
 import { useModals, type LeadKind } from '../hooks/useModals';
 import { usePageMeta } from '../hooks/usePageMeta';
-import { markFirstPageDone } from '../lib/hydration';
 
 type Offer = {
   icon: LucideIcon; tag: string; title: string; text: string; terms: string;
@@ -51,8 +49,8 @@ function OfferCard({ o, onLead }: { o: Offer; onLead: (k: LeadKind) => void }) {
 }
 
 /**
- * Dedicated deals landing page. It has no site header or footer on purpose (campaign traffic lands
- * here), and shows the current offers in a pop-up as soon as it opens.
+ * Deals & Offers page, inside the normal site layout (header, footer, floating Offers button).
+ * It shows the current offers in a pop-up as soon as it opens.
  */
 export default function DealsPage() {
   usePageMeta('Deals & Offers — 20% Off Annual Plans, Free Migration', 'Current Activity Analytics offers: 20% off annual plans, free migration from your current analytics tool, startup programme and education pricing.', { keywords: ['analytics software offers', 'activity analytics discount', 'analytics free migration'] });
@@ -60,8 +58,6 @@ export default function DealsPage() {
   const [popup, setPopup] = useState(false);
 
   useEffect(() => {
-    markFirstPageDone();
-    window.scrollTo(0, 0);
     const t = window.setTimeout(() => setPopup(true), 600);
     return () => window.clearTimeout(t);
   }, []);
@@ -77,23 +73,24 @@ export default function DealsPage() {
   const lead = (k: LeadKind) => { setPopup(false); openLead(k); };
 
   return (
-    <div className="min-h-screen bg-bg">
-      <main id="main">
-        <section className="relative overflow-hidden bg-gradient-to-br from-[#0b132b] via-[#0e1d4a] to-[#1d4ed8] text-white">
-          <div className="grid-bg pointer-events-none absolute inset-0 opacity-25" aria-hidden="true" />
-          <div className="container-x relative py-8">
-            <Link to="/" className="focus-ring inline-flex rounded-lg" aria-label="Activity Analytics home"><BrandLockup onDark /></Link>
-            <div className="mx-auto max-w-3xl py-14 text-center sm:py-20">
-              <p className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.16em] text-blue-100"><Sparkles className="h-3.5 w-3.5" /> Limited-time offers</p>
-              <h1 className="mt-6 text-4xl font-bold leading-tight sm:text-5xl">Deals and offers on Activity Analytics</h1>
-              <p className="mx-auto mt-5 max-w-2xl text-base leading-8 text-blue-100/90 sm:text-lg">Save on annual plans, move from your current analytics tool for free, or join our startup and education programmes. Every offer includes onboarding from our team in India.</p>
-              <div className="mt-8 flex flex-wrap justify-center gap-3">
-                <button type="button" onClick={() => setPopup(true)} className="focus-ring inline-flex h-12 items-center gap-2 rounded-xl bg-white px-6 text-sm font-bold text-blue-700 transition hover:bg-blue-50"><Gift className="h-4 w-4" /> View all offers</button>
-                <button type="button" onClick={() => openLead('demo-call')} className="focus-ring inline-flex h-12 items-center gap-2 rounded-xl border border-white/30 px-6 text-sm font-semibold text-white transition hover:bg-white/10"><CalendarClock className="h-4 w-4" /> Request a demo call</button>
-              </div>
+    <>
+      <PageHero crumbs={[{ label: 'Deals & Offers' }]} eyebrow={<><Sparkles className="h-3.5 w-3.5 text-amber-500" /> Limited-time offers</>}
+        title={<>Deals and offers on <span className="text-gradient">Activity Analytics</span></>}
+        subtitle="Save on annual plans, move from your current analytics tool for free, or join our startup and education programmes. Every offer includes onboarding from our team in India."
+        aside={
+          <div className="flex h-64 items-center justify-center rounded-2xl border border-line bg-gradient-to-br from-[#0b132b] via-[#0e1d4a] to-[#1d4ed8] sm:h-80">
+            <div className="text-center text-white">
+              <span className="mx-auto flex h-28 w-28 items-center justify-center rounded-full bg-gradient-to-br from-blue-400 to-sky-300 text-[#0b132b] shadow-2xl shadow-blue-500/30 ring-8 ring-white/10"><Gift className="h-14 w-14" /></span>
+              <p className="mt-5 text-lg font-bold">Up to 20% off</p>
+              <p className="mt-1 text-sm text-blue-100/80">Annual plans · Free migration · Startups</p>
             </div>
           </div>
-        </section>
+        }>
+        <div className="flex flex-wrap gap-3">
+          <button type="button" onClick={() => setPopup(true)} className="focus-ring inline-flex h-12 items-center gap-2 rounded-xl bg-brand px-6 text-sm font-bold text-white shadow-lg shadow-blue-600/25 transition hover:brightness-110"><Gift className="h-4 w-4" /> View all offers</button>
+          <button type="button" onClick={() => openLead('demo-call')} className="focus-ring inline-flex h-12 items-center gap-2 rounded-xl border border-line px-6 text-sm font-semibold text-fg transition hover:border-fg/40 hover:bg-fg/5"><CalendarClock className="h-4 w-4" /> Request a demo call</button>
+        </div>
+      </PageHero>
 
         <section className="container-x py-16" aria-labelledby="offers-title">
           <h2 id="offers-title" className="text-center text-3xl font-bold text-fg">Current offers</h2>
@@ -115,11 +112,6 @@ export default function DealsPage() {
 
         <PageFaq faqs={FAQS} title="Questions about our offers" className="mt-0 pb-20" />
 
-        <p className="container-x pb-10 text-center text-xs text-subtle">
-          © 2026 vetra.oxo1.com · <Link to="/" className="hover:text-brand">Back to the website</Link> · <Link to="/legal/terms" className="hover:text-brand">Terms</Link> · <Link to="/legal/privacy" className="hover:text-brand">Privacy</Link>
-        </p>
-      </main>
-
       <AnimatePresence>
         {popup && (
           <motion.div className="fixed inset-0 z-[90] flex items-end justify-center p-0 sm:items-center sm:p-4" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
@@ -138,7 +130,6 @@ export default function DealsPage() {
           </motion.div>
         )}
       </AnimatePresence>
-      <LeadModal />
-    </div>
+    </>
   );
 }

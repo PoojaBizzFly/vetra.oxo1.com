@@ -1,4 +1,4 @@
-import { lazy, Suspense } from 'react';
+import { lazy } from 'react';
 import { Navigate, type RouteObject } from 'react-router-dom';
 import { Layout } from './components/layout/Layout';
 import HomePage from './pages/HomePage';
@@ -33,8 +33,6 @@ const RecognitionPage = lazy(() => import('./pages/RecognitionPage'));
 const DealsPage = lazy(() => import('./pages/DealsPage'));
 
 export const routes: RouteObject[] = [
-  // Campaign landing page: deliberately rendered without the site header and footer.
-  { path: '/deals', element: <Suspense fallback={null}><DealsPage /></Suspense> },
   {
     path: '/',
     element: <Layout />,
@@ -50,6 +48,7 @@ export const routes: RouteObject[] = [
       { path: 'contact-us', element: <ContactPage /> },
       { path: 'contact', element: <Navigate to="/contact-us" replace /> },
       { path: 'recognition', element: <RecognitionPage /> },
+      { path: 'deals', element: <DealsPage /> },
       { path: 'login', element: <AuthPage initial="login" /> },
       { path: 'signup', element: <AuthPage initial="signup" /> },
       { path: 'status', element: <StatusPage /> },
