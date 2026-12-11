@@ -3,8 +3,8 @@
  * (fixed order, never cycled). Dark steps validated against #0B1120, light against #FFFFFF.
  */
 export const SERIES = {
-  dark: ['#60A5FA', '#BFDBFE', '#2563EB', '#38BDF8'],
-  light: ['#2563EB', '#93C5FD', '#1E3A8A', '#0EA5E9'],
+  dark: ['#818cf8', '#BFDBFE', '#4f46e5', '#a78bfa'],
+  light: ['#4f46e5', '#a5b4fc', '#1E3A8A', '#3b82f6'],
 } as const;
 
 export function chartTokens(theme: 'dark' | 'light') {

@@ -1,57 +1,175 @@
-import { useEffect, useMemo, useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { AnimatePresence, m as motion } from 'framer-motion';
-import { ArrowRight, Check, CircleCheck, CircleX, ShieldCheck } from 'lucide-react';
+import { ArrowRight, Braces, Check, CircleCheck, CircleX, Fingerprint, LayoutDashboard, PackagePlus, RefreshCcw, ShieldCheck, Target, TrendingUp, Wrench, Zap, type LucideIcon } from 'lucide-react';
 import { getDeepDive, type DeepKind } from '../../data/deepDive';
+import { SectionHeading } from '../ui/SectionHeading';
 import { FaqList } from './FaqList';
 import { CodeBlock } from '../ui/CodeBlock';
 import { Icon, type IconName } from '../ui/Icon';
-import { SmartImage } from '../ui/Media';
+import { TopicScene, type SceneKind } from '../ui/TopicScene';
 import { Reveal, Stagger, StaggerItem } from '../ui/Reveal';
-import { AnimatedValue, DataStreams, IsoStack } from '../ui/Motion3D';
-import { MotionPlayer } from '../ui/Scenes3D';
-import { Scene3D, SCENE_LABEL, sceneFor } from '../ui/Scenes';
-import { cn, hash } from '../../lib/utils';
+import { AnimatedValue, IsoStack } from '../ui/Motion3D';
+import { BehaviourPipelinePanel } from './BehaviourPipelinePanel';
+import { cn } from '../../lib/utils';
+import { Accent, TC } from '../../lib/titleCase';
 
-/** A framed, live 3D model with floating KPI chips and a cycling stage indicator. Varies per page. */
-function ScenePanel({ seedKey, heroKey, title, kpis, stages }: { seedKey: string; heroKey: string; title: string; kpis: { label: string; value: string }[]; stages: string[] }) {
-  // Pick a scene that differs from the one already used in this page's hero.
-  const hero = sceneFor(heroKey).scene;
-  let pick = sceneFor(seedKey, 1);
-  for (let k = 2; pick.scene === hero && k < 6; k++) pick = sceneFor(seedKey, k);
-  const [stage, setStage] = useState(0);
-  useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const id = window.setInterval(() => setStage((v) => (v + 1) % stages.length), 2600);
-    return () => window.clearInterval(id);
-  }, [stages.length]);
-  const chips = kpis.slice(0, 3);
-  const spots = ['left-3 top-14 sm:left-5', 'right-3 top-1/3 sm:right-5', 'bottom-16 left-1/4'];
+/* ── In-depth guide: implementation timeline and business-benefit cards ── */
+const STEP_ICONS: LucideIcon[] = [Target, PackagePlus, Braces, Fingerprint, LayoutDashboard, RefreshCcw];
+const PHASES = [
+  { name: 'Plan', hint: 'Outcomes & setup' },
+  { name: 'Build', hint: 'Schemas & identity' },
+  { name: 'Scale', hint: 'Automate & review' },
+];
+
+function ImplementationSteps({ steps }: { steps: { title: string; text: string }[] }) {
+  // Full-width, one column per phase (Plan / Build / Scale), so the section has no empty side column.
+  const per = Math.ceil(steps.length / PHASES.length);
+  const bars = ['from-indigo-500 to-violet-500', 'from-violet-500 to-sky-500', 'from-sky-500 to-emerald-500'];
   return (
-    <div className="shine-border overflow-hidden rounded-2xl border border-line bg-card/60 shadow-2xl shadow-black/10 backdrop-blur">
-      <div className="flex items-center gap-2 border-b border-line px-4 py-2.5">
-        {[0, 1, 2].map((i) => <span key={i} className="h-2.5 w-2.5 rounded-full bg-fg/15" />)}
-        <span className="ml-2 truncate text-xs font-medium text-muted">{title} · {SCENE_LABEL[pick.scene]}</span>
-        <span className="ml-auto flex shrink-0 items-center gap-1.5 rounded-full bg-blue-500/15 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-blue-600 dark:text-blue-300"><span className="pulse-dot h-1.5 w-1.5 rounded-full bg-blue-500 text-blue-500" />Live 3D</span>
-      </div>
-      <div className="relative grid-bg">
-        <div className="mx-auto w-full max-w-[480px] p-4 sm:p-6"><Scene3D scene={pick.scene} palette={pick.palette} /></div>
-        {chips.map((k, i) => (
-          <div key={k.label} className={cn('float-chip glass absolute hidden px-3 py-2 sm:block', spots[i])} style={{ animationDelay: `${i * -1.6}s` }}>
-            <p className="text-[10px] text-subtle">{k.label}</p>
-            <p className="font-mono text-sm font-bold text-fg">{k.value}</p>
-          </div>
+    <div className="mt-14">
+      <h3 className="text-xl font-semibold text-fg"><TC>Step-by-step implementation</TC></h3>
+      <Stagger className="mt-6 grid gap-6 lg:grid-cols-3">
+        {PHASES.map((ph, pi) => (
+          <StaggerItem key={ph.name} className="min-w-0">
+            <div className="flex items-center gap-3">
+              <span className={cn('h-1.5 flex-1 rounded-full bg-gradient-to-r', bars[pi])} aria-hidden="true" />
+              <span className="shrink-0 text-xs font-semibold uppercase tracking-wider text-fg">{ph.name}</span>
+            </div>
+            <p className="mt-1 text-xs text-subtle">{ph.hint}</p>
+            <div className="mt-4 space-y-4" role="list" aria-label={`${ph.name} steps`}>
+              {steps.slice(pi * per, pi * per + per).map((st, j) => {
+                const i = pi * per + j;
+                const StepIcon = STEP_ICONS[i % STEP_ICONS.length];
+                return (
+                  <div key={st.title} role="listitem" className="group rounded-2xl border border-line bg-card/70 p-5 transition-[border-color,box-shadow] duration-300 hover:border-brand/40 hover:shadow-[0_16px_36px_-24px_rgb(79_70_229/0.55)] dark:border-white/10 dark:bg-white/[0.025] dark:hover:border-indigo-400/35">
+                    <div className="flex items-center gap-3">
+                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-brand to-cobalt font-mono text-sm font-bold text-white shadow-[0_8px_20px_-8px_rgb(79_70_229/0.8)]">{i + 1}</span>
+                      <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand/10 text-brand dark:bg-indigo-500/15 dark:text-indigo-300"><StepIcon className="h-4 w-4" aria-hidden="true" /></span>
+                      <span className="ml-auto font-mono text-[11px] text-subtle">Step {String(i + 1).padStart(2, '0')}</span>
+                    </div>
+                    <h4 className="mt-4 font-semibold text-fg"><TC>{st.title}</TC></h4>
+                    <p className="mt-1.5 text-sm leading-7 text-muted">{st.text}</p>
+                  </div>
+                );
+              })}
+            </div>
+          </StaggerItem>
         ))}
-      </div>
-      <div className="grid grid-cols-2 gap-px border-t border-line bg-line sm:grid-cols-4">
-        {stages.map((st, i) => (
-          <button key={st} type="button" onClick={() => setStage(i)} className={cn('relative bg-card px-3 py-2.5 text-left text-xs transition-colors', i === stage ? 'text-fg' : 'text-subtle hover:text-muted')}>
-            <span className="font-mono text-[10px] opacity-60">0{i + 1}</span> <span className="font-medium">{st}</span>
-            {i === stage && <motion.span layoutId={`stage-${seedKey}`} className="absolute inset-x-0 bottom-0 h-0.5 bg-gradient-to-r from-blue-500 to-sky-400" />}
-          </button>
-        ))}
-      </div>
+      </Stagger>
     </div>
+  );
+}
+
+const BENEFIT_STYLES: { icon: LucideIcon; bar: string; tile: string }[] = [
+  { icon: Zap, bar: 'from-indigo-500 to-violet-500', tile: 'bg-indigo-500/10 text-indigo-600 dark:bg-indigo-500/15 dark:text-indigo-300' },
+  { icon: TrendingUp, bar: 'from-emerald-500 to-teal-400', tile: 'bg-emerald-500/10 text-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-300' },
+  { icon: Wrench, bar: 'from-sky-500 to-cyan-400', tile: 'bg-sky-500/10 text-sky-600 dark:bg-sky-500/15 dark:text-sky-300' },
+  { icon: ShieldCheck, bar: 'from-violet-500 to-fuchsia-500', tile: 'bg-violet-500/10 text-violet-600 dark:bg-violet-500/15 dark:text-violet-300' },
+];
+
+function BenefitCards({ benefits }: { benefits: { title: string; text: string }[] }) {
+  return (
+    <div className="mt-14">
+      <h3 className="text-xl font-semibold text-fg"><TC>Business benefits</TC></h3>
+      <p className="mt-2 max-w-2xl text-sm leading-7 text-muted">What teams typically gain once the rollout is live.</p>
+      <Stagger className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {benefits.map((b, i) => {
+          const st = BENEFIT_STYLES[i % BENEFIT_STYLES.length];
+          const BIcon = st.icon;
+          return (
+            <StaggerItem key={b.title} className="h-full">
+              <div className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-card/70 p-5 transition-[transform,border-color,box-shadow] duration-300 hover:-translate-y-1 hover:border-brand/35 hover:shadow-[0_22px_44px_-26px_rgb(79_70_229/0.55)] motion-reduce:hover:translate-y-0 dark:border-white/10 dark:bg-white/[0.025]">
+                <span aria-hidden="true" className={cn('absolute inset-x-0 top-0 h-1 bg-gradient-to-r', st.bar)} />
+                <span aria-hidden="true" className="pointer-events-none absolute -right-1 -top-3 select-none font-mono text-6xl font-bold text-fg/[0.04] dark:text-white/[0.05]">{String(i + 1).padStart(2, '0')}</span>
+                <span className={cn('flex h-11 w-11 items-center justify-center rounded-xl transition-transform duration-300 group-hover:scale-105', st.tile)}><BIcon className="h-5 w-5" aria-hidden="true" /></span>
+                <h4 className="mt-4 font-semibold text-fg"><TC>{b.title}</TC></h4>
+                <p className="mt-2 flex-1 text-sm leading-7 text-muted">{b.text}</p>
+              </div>
+            </StaggerItem>
+          );
+        })}
+      </Stagger>
+    </div>
+  );
+}
+
+/** Interactive 4-stage "How it works" cards synced with the BehaviourPipelinePanel below. */
+function HowItWorksBlock({
+  id,
+  seedKey,
+  title,
+  how,
+  kpis,
+  surfaces,
+  actors,
+}: {
+  id: string;
+  seedKey: string;
+  title: string;
+  how: { icon: IconName; title: string; text: string }[];
+  kpis: { label: string; value: string }[];
+  surfaces: string;
+  actors: string;
+}) {
+  const [stage, setStage] = useState(0);
+  return (
+    <section className="container-x">
+      <Heading id={id} eyebrow="How It Works" title="From raw interaction to automated action" subtitle="Four stages run continuously in the background, so insight is always seconds old." />
+      <Stagger className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {how.map((h, i) => {
+          const isActive = stage === i;
+          return (
+            <StaggerItem key={h.title} className="h-full">
+              <button
+                type="button"
+                onClick={() => setStage(i)}
+                onMouseEnter={() => setStage(i)}
+                aria-pressed={isActive}
+                className={cn(
+                  'glass focus-ring group relative flex h-full w-full flex-col overflow-hidden p-5 text-left transition-[transform,border-color,box-shadow] duration-300 hover:-translate-y-0.5 motion-reduce:transition-none motion-reduce:hover:translate-y-0',
+                  isActive
+                    ? 'border-brand/55 shadow-[0_18px_40px_-22px_rgba(79,70,229,0.42)] ring-1 ring-brand/20 dark:border-indigo-400/55 dark:ring-indigo-400/20'
+                    : 'hover:border-brand/40 dark:hover:border-indigo-400/40',
+                )}
+              >
+                <div
+                  className={cn(
+                    'pointer-events-none absolute inset-x-0 top-0 h-[3px] origin-left bg-gradient-to-r from-[#7c3aed] via-[#4f46e5] to-[#3b82f6] transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none',
+                    isActive ? 'scale-x-100' : 'scale-x-[0.25] group-hover:scale-x-100',
+                  )}
+                  aria-hidden="true"
+                />
+                <div className="flex w-full items-center justify-between">
+                  <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-brand to-pulse text-white shadow-sm">
+                    <Icon name={h.icon} className="h-5 w-5" />
+                  </span>
+                  <span className={cn('font-mono text-3xl font-bold transition-colors', isActive ? 'text-brand/25 dark:text-indigo-400/30' : 'text-fg/10')}>
+                    0{i + 1}
+                  </span>
+                </div>
+                <h3 className={cn('mt-5 font-semibold transition-colors', isActive ? 'text-brand dark:text-indigo-300' : 'text-fg group-hover:text-brand dark:group-hover:text-indigo-300')}>
+                  <TC>{h.title}</TC>
+                </h3>
+                <p className="mt-2 text-sm leading-relaxed text-muted">{h.text}</p>
+              </button>
+            </StaggerItem>
+          );
+        })}
+      </Stagger>
+      <Reveal className="mx-auto mt-10 max-w-4xl">
+        <BehaviourPipelinePanel
+          seedKey={seedKey}
+          title={title}
+          kpis={kpis}
+          stageNames={how.map((h) => h.title)}
+          surfaces={surfaces}
+          actors={actors}
+          stage={stage}
+          onStageChange={setStage}
+        />
+      </Reveal>
+    </section>
   );
 }
 
@@ -67,26 +185,24 @@ const DEFAULT_NEXT: NextLink[] = [
   { label: 'Quickstart in 5 minutes', to: '/docs/quickstart-in-5-minutes', desc: 'Install the SDK and send your first event.', icon: 'rocket' },
   { label: 'Explore the live demo', to: '/demo', desc: 'Click through a real Vetra workspace.', icon: 'dashboard' },
   { label: 'Browse 70+ integrations', to: '/integrations', desc: 'Connect your stack in minutes.', icon: 'plug' },
-  { label: 'Estimate your price', to: '/pricing', desc: 'Usage-based pricing with a free tier.', icon: 'banknote' },
+  { label: 'Find your plan', to: '/pricing', desc: 'Monthly plans with a free trial.', icon: 'banknote' },
 ];
 
 function Heading({ id, eyebrow, title, subtitle }: { id: string; eyebrow: string; title: string; subtitle?: string }) {
   return (
     <div id={id} className="max-w-3xl scroll-mt-36">
-      <p className="text-xs font-semibold uppercase tracking-wider text-pulse">{eyebrow}</p>
-      <h2 className="mt-2 text-2xl font-bold tracking-tight text-fg sm:text-3xl">{title}</h2>
+      <p className="text-xs font-semibold uppercase tracking-wider text-pulse"><TC>{eyebrow}</TC></p>
+      <h2 className="mt-2 text-2xl font-bold tracking-tight text-fg sm:text-3xl"><Accent>{title}</Accent></h2>
       {subtitle && <p className="mt-3 text-muted">{subtitle}</p>}
     </div>
   );
 }
 
-export function DeepDive({ kind, name, topic, slug, image, sections = ALL, omit = [], next = [], extraFaqs = [], className }: {
-  kind: DeepKind; name: string; topic: string; slug: string; image?: string;
+export function DeepDive({ kind, name, topic, slug, scene, sections = ALL, omit = [], next = [], extraFaqs = [], className }: {
+  kind: DeepKind; name: string; topic: string; slug: string; scene?: SceneKind;
   sections?: DeepSection[]; omit?: DeepSection[]; next?: NextLink[]; extraFaqs?: { q: string; a: string }[]; className?: string;
 }) {
   const d = useMemo(() => getDeepDive(kind, name, topic, slug), [kind, name, topic, slug]);
-  const { pathname } = useLocation();
-  const usePlayer = hash(slug + kind) % 4 === 0;
   const [tab, setTab] = useState(0);
   const show = sections.filter((s) => !omit.includes(s));
   const has = (s: DeepSection) => show.includes(s);
@@ -110,7 +226,7 @@ export function DeepDive({ kind, name, topic, slug, image, sections = ALL, omit 
         {has('overview') && (
           <section className="container-x grid gap-10 lg:grid-cols-[1.5fr_1fr]">
             <Reveal>
-              <Heading id={sid('overview')} eyebrow="Overview" title={kind === 'doc' ? 'What this covers' : `Why ${name} matters`} />
+              <Heading id={sid('overview')} eyebrow="Overview" title={kind === 'doc' ? 'What this covers' : 'Why it matters'} />
               <p className="mt-4 text-lg leading-relaxed text-fg/90">{d.overview.lead}</p>
               <p className="mt-4 leading-relaxed text-muted">{d.overview.body}</p>
               <div className="mt-8 grid grid-cols-2 gap-3">
@@ -124,16 +240,16 @@ export function DeepDive({ kind, name, topic, slug, image, sections = ALL, omit 
               <p className="mt-3 text-xs text-subtle">Typical results reported by {d.profileLabel} customers in their first two quarters.</p>
             </Reveal>
             <Reveal delay={0.1} className="space-y-4 lg:self-start">
-              {image && (
-                <SmartImage src={image} alt={`${name}: ${d.profileLabel} in practice`} className="h-60 w-full rounded-2xl border border-line sm:h-72" sizes="(min-width: 1024px) 24rem, 100vw" />
+              {scene && (
+                <TopicScene kind={scene} className="h-60 w-full rounded-2xl border border-line sm:h-72" />
               )}
               <div className="flat">
-                <h3 className="font-semibold text-fg">At a glance</h3>
+                <h3 className="font-semibold text-fg"><TC>At a glance</TC></h3>
                 <dl className="mt-4 space-y-4 text-sm leading-7">
                   <div><dt className="font-medium text-fg">Where it is used</dt><dd className="text-muted">Across the {d.surfaces}, with one shared event schema so every team reads the same numbers.</dd></div>
                   <div><dt className="font-medium text-fg">Who relies on it</dt><dd className="text-muted">{d.actors.charAt(0).toUpperCase() + d.actors.slice(1)}, plus engineering and data teams who own the tracking plan.</dd></div>
                   <div><dt className="font-medium text-fg">Time to value</dt><dd className="text-muted">First events in about ten minutes, production dashboards within a day, and automated workflows within two to four weeks.</dd></div>
-                  <div><dt className="font-medium text-fg">Compliance</dt><dd className="text-muted">{d.compliance.join(' · ')}, with on-device masking and immutable audit logs.</dd></div>
+                  <div><dt className="font-medium text-fg">Compliance</dt><dd className="text-muted">{d.compliance.join(' · ')}, with on-device masking and tamper-proof audit logs.</dd></div>
                 </dl>
               </div>
             </Reveal>
@@ -144,39 +260,23 @@ export function DeepDive({ kind, name, topic, slug, image, sections = ALL, omit 
           <section className="container-x">
             <div className="grid gap-10 lg:grid-cols-[1.35fr_1fr]">
               <Reveal>
-                <Heading id={sid('guide')} eyebrow="In-depth guide" title={d.guide.title} />
+                <Heading id={sid('guide')} eyebrow="In-Depth Guide" title={d.guide.title} />
                 <div className="mt-6 space-y-5 text-[15px] leading-8 text-muted sm:text-base">
                   {d.guide.intro.map((para, i) => <p key={i} className={i === 0 ? 'text-fg/90' : undefined}>{para}</p>)}
                 </div>
-                <h3 className="mt-10 text-xl font-semibold text-fg">Step-by-step implementation</h3>
-                <ol className="mt-5 space-y-5">
-                  {d.guide.steps.map((st, i) => (
-                    <li key={st.title} className="flex gap-4">
-                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-brand to-cobalt font-mono text-xs font-bold text-white">{i + 1}</span>
-                      <div><h4 className="font-semibold text-fg">{st.title}</h4><p className="mt-1 text-sm leading-7 text-muted">{st.text}</p></div>
-                    </li>
-                  ))}
-                </ol>
               </Reveal>
-              <Reveal delay={0.1} className="space-y-4 self-start lg:sticky lg:top-36">
+              <Reveal delay={0.1} className="space-y-4 self-start">
                 <div className="flat">
-                  <h3 className="font-semibold text-fg">Go-live checklist</h3>
+                  <h3 className="font-semibold text-fg"><TC>Go-live checklist</TC></h3>
                   <ul className="mt-4 space-y-2.5">
                     {d.guide.checklist.map((c) => <li key={c} className="flex gap-2 text-sm leading-6 text-muted"><Check className="mt-1 h-4 w-4 shrink-0 text-brand" />{c}</li>)}
                   </ul>
                 </div>
               </Reveal>
             </div>
-            <h3 className="mt-14 text-xl font-semibold text-fg">Business benefits</h3>
-            <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              {d.guide.benefits.map((b) => (
-                <div key={b.title} className="flat h-full">
-                  <h4 className="font-semibold text-fg">{b.title}</h4>
-                  <p className="mt-2 text-sm leading-7 text-muted">{b.text}</p>
-                </div>
-              ))}
-            </div>
-            <h3 className="mt-14 text-xl font-semibold text-fg">What each team gets</h3>
+            <ImplementationSteps steps={d.guide.steps} />
+            <BenefitCards benefits={d.guide.benefits} />
+            <h3 className="mt-14 text-xl font-semibold text-fg"><TC>What each team gets</TC></h3>
             <div className="mt-5 overflow-x-auto rounded-2xl border border-line">
               <table className="w-full min-w-[620px] text-sm">
                 <caption className="sr-only">What each role gets from {name}</caption>
@@ -199,36 +299,25 @@ export function DeepDive({ kind, name, topic, slug, image, sections = ALL, omit 
         )}
 
         {has('how') && (
-          <section className="container-x">
-            <Heading id={sid('how')} eyebrow="How it works" title="From raw interaction to automated action" subtitle="Four stages run continuously in the background, so insight is always seconds old." />
-            <Stagger className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              {d.how.map((h, i) => (
-                <StaggerItem key={h.title} className="h-full"><div className="flat relative h-full">
-                  <div className="flex items-center justify-between">
-                    <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-brand to-pulse text-white"><Icon name={h.icon} className="h-5 w-5" /></span>
-                    <span className="font-mono text-3xl font-bold text-fg/10">0{i + 1}</span>
-                  </div>
-                  <h3 className="mt-5 font-semibold text-fg">{h.title}</h3>
-                  <p className="mt-2 text-sm leading-relaxed text-muted">{h.text}</p>
-                </div></StaggerItem>
-              ))}
-            </Stagger>
-            <Reveal className="mx-auto mt-10 max-w-4xl">
-              {usePlayer
-                ? <div className="shine-border rounded-2xl"><MotionPlayer title={`${name} · walkthrough`} /></div>
-                : <ScenePanel seedKey={`${kind}:${slug}`} heroKey={pathname.replace(/\/+$/, '') || '/'} title={name} kpis={d.overview.kpis} stages={d.how.map((h) => h.title)} />}
-            </Reveal>
-          </section>
+          <HowItWorksBlock
+            id={sid('how')}
+            seedKey={`${kind}:${slug}`}
+            title={name}
+            how={d.how}
+            kpis={d.overview.kpis}
+            surfaces={d.surfaces}
+            actors={d.actors}
+          />
         )}
 
         {has('capabilities') && (
           <section className="container-x">
-            <Heading id={sid('capabilities')} eyebrow="Core capabilities" title={`Everything ${d.profileLabel} teams need`} />
+            <Heading id={sid('capabilities')} eyebrow="Core Capabilities" title="Everything your team needs" />
             <Stagger className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {d.capabilities.map((c) => (
                 <StaggerItem key={c.title} className="h-full"><div className="flat group h-full transition-colors hover:border-brand/40">
                   <span className="flex h-10 w-10 items-center justify-center rounded-lg border border-line bg-card-2 text-pulse transition group-hover:border-brand/50"><Icon name={c.icon} className="h-5 w-5" /></span>
-                  <h3 className="mt-4 font-semibold text-fg">{c.title}</h3>
+                  <h3 className="mt-4 font-semibold text-fg"><TC>{c.title}</TC></h3>
                   <p className="mt-1.5 text-sm leading-relaxed text-muted">{c.text}</p>
                 </div></StaggerItem>
               ))}
@@ -238,7 +327,7 @@ export function DeepDive({ kind, name, topic, slug, image, sections = ALL, omit 
 
         {has('workflows') && (
           <section className="container-x">
-            <Heading id={sid('workflows')} eyebrow="Real-world workflows" title="Workflows and event examples" subtitle="Three workflows teams run every day, with the exact event payload each one produces." />
+            <Heading id={sid('workflows')} eyebrow="Real-World Workflows" title="Workflows and event examples" subtitle="Three workflows teams run every day, with the exact event payload each one produces." />
             <div className="mt-8 flex flex-wrap gap-2" role="tablist" aria-label="Workflows">
               {d.workflows.map((w, i) => (
                 <button key={w.title} role="tab" aria-selected={tab === i} onClick={() => setTab(i)}
@@ -272,10 +361,9 @@ export function DeepDive({ kind, name, topic, slug, image, sections = ALL, omit 
 
         {has('architecture') && (
           <section className="container-x">
-            <Heading id={sid('architecture')} eyebrow="Architecture & data flow" title="Built for billions of events a day" subtitle="Each stage scales independently and is observable end to end." />
+            <Heading id={sid('architecture')} eyebrow="Architecture & Data Flow" title="Built for billions of events" subtitle="Each stage scales on its own and can be monitored end to end." />
             <div className="mt-10 grid items-center gap-8 lg:grid-cols-[1fr_1.1fr]">
-              <Reveal className="relative overflow-hidden rounded-3xl border border-line bg-gradient-to-br from-[#0a1430] via-[#070c1d] to-[#04121f]">
-                <DataStreams className="text-white opacity-60" count={5} />
+              <Reveal className="ink relative overflow-hidden rounded-3xl border border-line bg-gradient-to-br from-[#0a1430] via-[#070c1d] to-[#04121f]">
                 <IsoStack layers={d.architecture.map((a) => ({ name: a.name, icon: a.icon, latency: a.latency }))} />
                 <p className="absolute bottom-3 left-4 text-[11px] font-medium uppercase tracking-wider text-blue-200/70">Hover to expand the stack</p>
               </Reveal>
@@ -286,7 +374,7 @@ export function DeepDive({ kind, name, topic, slug, image, sections = ALL, omit 
                     <span className="relative z-10 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-blue-500 to-sky-500 text-white shadow-lg shadow-blue-500/30"><Icon name={a.icon} className="h-4 w-4" /></span>
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-                        <h3 className="text-sm font-semibold text-fg"><span className="mr-1.5 font-mono text-xs text-subtle">0{i + 1}</span>{a.name}</h3>
+                        <h3 className="text-sm font-semibold text-fg"><TC><span className="mr-1.5 font-mono text-xs text-subtle">0{i + 1}</span>{a.name}</TC></h3>
                         <span className="rounded-md bg-growth/15 px-2 py-0.5 font-mono text-[11px] font-semibold text-blue-700 dark:text-blue-300">{a.latency}</span>
                       </div>
                       <p className="mt-1 text-xs leading-relaxed text-muted">{a.detail}</p>
@@ -304,7 +392,7 @@ export function DeepDive({ kind, name, topic, slug, image, sections = ALL, omit 
         {has('benchmarks') && (
           <section className="container-x grid gap-8 lg:grid-cols-[1.5fr_1fr]">
             <Reveal>
-              <Heading id={sid('benchmarks')} eyebrow="Performance & security" title="Benchmarks you can hold us to" />
+              <Heading id={sid('benchmarks')} eyebrow="Performance & Security" title="Benchmarks you can hold us to" />
               <div className="mt-6 overflow-x-auto rounded-2xl border border-line">
                 <table className="w-full min-w-[460px] text-sm">
                   <caption className="sr-only">Performance benchmarks compared with an industry baseline</caption>
@@ -337,7 +425,7 @@ export function DeepDive({ kind, name, topic, slug, image, sections = ALL, omit 
 
         {has('comparison') && (
           <section className="container-x">
-            <Heading id={sid('comparison')} eyebrow="Comparison & best practices" title="How Vetra compares, and how to get the most from it" />
+            <Heading id={sid('comparison')} eyebrow="Comparison & Best Practices" title="How Vetra compares" />
             <div className="mt-8 overflow-x-auto rounded-2xl border border-line">
               <table className="w-full min-w-[620px] text-sm">
                 <caption className="sr-only">Vetra compared with manual tagging and legacy analytics</caption>
@@ -370,15 +458,18 @@ export function DeepDive({ kind, name, topic, slug, image, sections = ALL, omit 
         )}
 
         {has('faq') && (
-          <section className="container-x">
-            <Heading id={sid('faq')} eyebrow="FAQ" title="Frequently asked questions" subtitle={`Answers to the questions ${d.profileLabel} teams ask most often.`} />
-            <FaqList className="mt-8" items={[...extraFaqs, ...d.faqs]} />
+          <section className="container-x" aria-labelledby={`${sid('faq')}-h`}>
+            {/* Same centred FAQ layout as every other page (components/sections/PageContent.tsx PageFaq). */}
+            <div id={sid('faq')} className="scroll-mt-36">
+              <SectionHeading eyebrow="FAQ" title={<span id={`${sid('faq')}-h`}>Frequently asked questions</span>} subtitle={`Answers to the questions ${d.profileLabel} teams ask most often. Can’t find yours? Our team is one message away.`} />
+            </div>
+            <FaqList className="mt-10" items={[...extraFaqs, ...d.faqs]} />
           </section>
         )}
 
         {has('next') && (
           <section className="container-x">
-            <Heading id={sid('next')} eyebrow="Next steps" title="Keep exploring" />
+            <Heading id={sid('next')} eyebrow="Next Steps" title="Keep exploring" />
             <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {nextLinks.map((l) => (
                 <Link key={l.to} to={l.to} className="flat group flex items-start gap-4 transition hover:border-brand/40">

@@ -9,7 +9,6 @@ import { dirname, join } from 'node:path';
 const DIST = 'dist';
 const template = readFileSync(join(DIST, 'index.html'), 'utf8');
 const urls = [...readFileSync('public/sitemap.xml', 'utf8').matchAll(/<loc>https?:\/\/[^/<]+([^<]*)<\/loc>/g)].map((m) => m[1] || '/');
-urls.push('/login', '/signup', '/ama/admin');
 
 // Strip the shell's generic per-page tags; the rendered page supplies its own.
 const shell = template
@@ -21,7 +20,8 @@ if (!shell.includes('<div id="root"></div>')) throw new Error('dist/index.html h
 const server = await createServer({ server: { middlewareMode: true }, appType: 'custom', logLevel: 'error' });
 const { render } = await server.ssrLoadModule('/src/entry-server.tsx');
 
-const page = (head, html) => shell.replace('</head>', `    ${head}\n  </head>`).replace('<div id="root"></div>', `<div id="root">${html}</div>`);
+// data-path records which URL the markup was rendered for; main.tsx only hydrates when it matches.
+const page = (head, html, path) => shell.replace('</head>', `    ${head}\n  </head>`).replace('<div id="root"></div>', `<div id="root" data-path="${path}">${html}</div>`);
 
 let ok = 0;
 const failed = [];
@@ -31,7 +31,7 @@ for (const url of urls) {
     const { html, head } = await render(url);
     const file = url === '/' ? join(DIST, 'index.html') : join(DIST, url.slice(1), 'index.html');
     mkdirSync(dirname(file), { recursive: true });
-    writeFileSync(file, page(head, html));
+    writeFileSync(file, page(head, html, url));
     ok++;
   } catch (err) {
     failed.push(url);
@@ -40,7 +40,7 @@ for (const url of urls) {
 }
 try {
   const { html, head } = await render('/__not-found__');
-  writeFileSync(join(DIST, '404.html'), page(head, html));
+  writeFileSync(join(DIST, '404.html'), page(head, html, '*'));
 } catch (err) { console.error('404 page failed:', err); failed.push('404'); }
 
 await server.close();

@@ -18,10 +18,10 @@ const RAW: Record<IntegrationCategory, Row[]> = {
     ['Gatsby', 'react', 'code', '#663399', 'Gatsby plugin with page-view tracking and preloading support.'],
     ['Vanilla JavaScript', 'js', 'braces', '#EAB308', 'A single script tag for any website, CMS or legacy app.'],
     ['SolidJS', 'js', 'code', '#446B9E', 'Fine-grained reactive bindings for Solid and SolidStart.'],
-    ['Ember.js', 'js', 'code', '#E04E39', 'Ember addon with service injection and route instrumentation.'],
+    ['Ember.js', 'js', 'code', '#E04E39', 'Ember addon with service injection and route tracking.'],
   ],
   'Backend SDK': [
-    ['Node.js', 'node', 'server', '#5FA04E', 'Batched, typed server SDK with graceful shutdown flushing.'],
+    ['Node.js', 'node', 'server', '#5FA04E', 'Batched, typed server SDK that flushes events on graceful shutdown.'],
     ['NestJS', 'node', 'server', '#E0234E', 'Nest module with interceptors that auto-track controller actions.'],
     ['Express', 'node', 'server', '#94A3B8', 'Middleware that tracks requests, users and errors in one line.'],
     ['Python', 'python', 'terminal', '#3776AB', 'Async-ready Python SDK for Django, FastAPI, Flask and workers.'],
@@ -43,7 +43,7 @@ const RAW: Record<IntegrationCategory, Row[]> = {
     ['React Native', 'rn', 'smartphone', '#61DAFB', 'Native modules for iOS and Android with offline queues.'],
     ['iOS (Swift)', 'swift', 'smartphone', '#F05138', 'Swift Package with SwiftUI modifiers and UIKit swizzling.'],
     ['Android (Kotlin)', 'kotlin', 'smartphone', '#3DDC84', 'Lifecycle-aware SDK with Jetpack Compose support.'],
-    ['Ionic & Capacitor', 'js', 'smartphone', '#3880FF', 'Capacitor plugin bridging web and native tracking.'],
+    ['Ionic & Capacitor', 'js', 'smartphone', '#3880FF', 'Capacitor plugin that connects web and native tracking.'],
     ['Unity', 'dotnet', 'game', '#94A3B8', 'C# SDK for games with session and progression events.'],
   ],
   'Database & Warehouse': [
@@ -63,7 +63,7 @@ const RAW: Record<IntegrationCategory, Row[]> = {
     ['Google Cloud', 'cloud', 'cloud', '#4285F4', 'Pub/Sub, Cloud Storage and Cloud Run integrations.'],
     ['Microsoft Azure', 'cloud', 'cloud', '#0078D4', 'Event Hubs, Blob Storage and Azure Functions support.'],
     ['Cloudflare', 'cloud', 'globe', '#F38020', 'Workers-based edge proxy for first-party collection.'],
-    ['Vercel', 'cloud', 'rocket', '#94A3B8', 'One-click integration with preview-environment awareness.'],
+    ['Vercel', 'cloud', 'rocket', '#94A3B8', 'One-click integration that recognises preview environments.'],
     ['Kubernetes', 'cloud', 'container', '#326CE5', 'Helm chart for self-hosted collectors and relays.'],
     ['Docker', 'cloud', 'container', '#2496ED', 'Official images for the relay, debugger and local sandbox.'],
     ['Terraform', 'cloud', 'cloudCog', '#844FBA', 'Manage projects, alerts and keys as infrastructure code.'],
@@ -73,9 +73,9 @@ const RAW: Record<IntegrationCategory, Row[]> = {
     ['Microsoft Teams', 'webhook', 'chat', '#6264A7', 'Adaptive-card alerts and weekly insights in Teams.'],
     ['Jira', 'webhook', 'bug', '#2684FF', 'Create issues from anomalies with replay links attached.'],
     ['Linear', 'webhook', 'checklist', '#5E6AD2', 'Open Linear issues from funnels, errors and feedback.'],
-    ['PagerDuty', 'webhook', 'bell', '#06AC38', 'Route critical behavioural incidents to on-call.'],
+    ['PagerDuty', 'webhook', 'bell', '#06AC38', 'Route critical behavioural incidents to the on-call team.'],
     ['Notion', 'webhook', 'file', '#94A3B8', 'Embed live charts and auto-update report pages.'],
-    ['GitHub', 'webhook', 'branch', '#94A3B8', 'Annotate charts with deploys and link releases to impact.'],
+    ['GitHub', 'webhook', 'branch', '#94A3B8', 'Mark deploys on charts and link each release to its impact.'],
     ['Zapier', 'webhook', 'zap', '#FF4F00', 'Connect behavioural triggers to 6,000+ apps.'],
     ['n8n', 'webhook', 'zap', '#EA4B71', 'Trigger cloud or self-hosted n8n workflows from behavioural events and call our REST API from any n8n node.'],
     ['Make', 'webhook', 'zap', '#6D00CC', 'Send events and alerts into Make scenarios through instant webhooks.'],
@@ -83,7 +83,7 @@ const RAW: Record<IntegrationCategory, Row[]> = {
   'Auth & Identity': [
     ['Google OAuth', 'oauth', 'key', '#4285F4', 'Sign in with Google and map Workspace identities to users.'],
     ['Okta', 'oauth', 'userCheck', '#007DC1', 'SAML SSO and SCIM provisioning with Okta.'],
-    ['Auth0', 'oauth', 'lock', '#EB5424', 'Enrich events with Auth0 user metadata automatically.'],
+    ['Auth0', 'oauth', 'lock', '#EB5424', 'Add Auth0 user metadata to events automatically.'],
     ['Microsoft Entra ID', 'oauth', 'shield', '#0078D4', 'Azure AD / Entra SSO and group-based roles.'],
     ['Clerk', 'oauth', 'userCheck', '#6C47FF', 'Identify users from Clerk sessions in one line.'],
     ['Firebase Auth', 'oauth', 'fingerprint', '#F59E0B', 'Link Firebase users to analytics profiles.'],
@@ -96,7 +96,7 @@ const RAW: Record<IntegrationCategory, Row[]> = {
     ['Stripe', 'webhook', 'card', '#635BFF', 'Join billing events with behaviour for revenue analytics.'],
   ],
   'Data Pipelines': [
-    ['Apache Kafka', 'pipeline', 'network', '#94A3B8', 'Produce and consume enriched events on Kafka topics.'],
+    ['Apache Kafka', 'pipeline', 'network', '#94A3B8', 'Produce and consume context-rich events on Kafka topics.'],
     ['Airbyte', 'pipeline', 'blocks', '#615EFF', 'Open-source connector for ELT pipelines.'],
     ['dbt', 'sql', 'layers', '#FF694B', 'Pre-built dbt package with sessionisation and funnel models.'],
     ['Fivetran', 'pipeline', 'share', '#0073FF', 'Managed connector to land Vetra data in your warehouse.'],
@@ -546,9 +546,9 @@ export function getIntegrationDetail(i: Integration) {
     ? ['Automatic page/screen and route tracking', 'Typed track() and identify() APIs', 'Offline buffering with ordered replay', 'PII masking before transmission', 'Batched, compressed delivery', 'Debug mode with live console']
     : i.category === 'Database & Warehouse' || i.category === 'Data Pipelines'
       ? ['Managed schema evolution', 'Incremental, idempotent loads', 'Partitioned by event date', 'Backfills on demand', 'Column-level PII hashing', 'dbt models included']
-      : ['Connect in under a minute', 'Bi-directional sync where supported', 'Granular event and field mapping', 'Retries with exponential backoff', 'Full delivery logs', 'Role-scoped access'];
+      : ['Connect in under a minute', 'Two-way sync where supported', 'Detailed event and field mapping', 'Retries with exponential backoff', 'Full delivery logs', 'Role-scoped access'];
   const setup = i.category.includes('SDK')
     ? ['Install the package', 'Initialise with your project API key', 'Identify users after sign-in', 'Verify events in the Live Debugger']
-    : ['Open Settings → Integrations', `Authorise ${i.name}`, 'Map events and fields', 'Send a test payload and enable'];
+    : ['Open Settings → Integrations', `Authorise ${i.name}`, 'Map events and fields', 'Send a test payload, then turn it on'];
   return { related, capabilities, setup };
 }

@@ -59,3 +59,14 @@ export function formatMoney(usd: number, code: CurrencyCode): string {
     minimumFractionDigits: small ? 2 : 0, maximumFractionDigits: small ? 2 : 0,
   }).format(value);
 }
+
+/**
+ * Format a price set in `from` (the app bills plans in INR) for display in `code`. The plan's own currency
+ * is exact; any other currency is an estimate at the fixed rates above (label it as such).
+ */
+export function formatPlanMoney(amount: number, from: string, code: CurrencyCode): string {
+  const src = CURRENCIES.find((x) => x.code === from) ?? CURRENCIES[0];
+  const c = CURRENCIES.find((x) => x.code === code) ?? CURRENCIES[0];
+  const value = from === code ? amount : (amount / src.rate) * c.rate;
+  return new Intl.NumberFormat(c.locale, { style: 'currency', currency: c.code, maximumFractionDigits: 0 }).format(value);
+}

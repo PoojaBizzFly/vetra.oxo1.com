@@ -48,6 +48,12 @@ export default defineConfig({
             // framer-motion is not grouped: the core stays with the page, the full feature set (LazyMotion)
             // splits into its own lazy chunk.
             if (pkg === 'framer-motion' || pkg.startsWith('motion-')) return undefined;
+            // three.js + react-three-fiber (and their own dependencies) are only used by the WebGL scenes on
+            // the /vetra landing page: keep them out of the shared vendor chunk so no other page downloads them.
+            if (
+              pkg === 'three' || pkg === '@react-three' || pkg === 'its-fine' || pkg === 'suspend-react' || pkg === 'zustand' ||
+              pkg === 'react-use-measure' || pkg === 'base64-js' || pkg === 'buffer' || pkg === 'ieee754' || pkg === '@babel'
+            ) return undefined;
             return 'vendor';
           }
         },

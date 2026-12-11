@@ -15,10 +15,12 @@ import { useToast } from '../hooks/useToast';
 import { usePageMeta } from '../hooks/usePageMeta';
 import { getIntegration, getIntegrationDetail, getIntegrationSnippets } from '../data/integrationsData';
 import { docsData } from '../data/docsData';
+import { CATEGORIES } from '../data/integrations-directory';
 import { DeepDive } from '../components/sections/DeepDive';
 import { integrationImages } from '../data/media';
 import { hash } from '../lib/utils';
 import NotFoundPage from './NotFoundPage';
+import { TC } from '../lib/titleCase';
 
 export default function IntegrationDetailPage() {
   const { slug = '' } = useParams();
@@ -63,21 +65,21 @@ export default function IntegrationDetailPage() {
 
       <section className="container-x grid gap-10 lg:grid-cols-[1.3fr_1fr]">
         <Reveal>
-          <h2 className="text-2xl font-bold text-fg">Installation</h2>
+          <h2 className="text-2xl font-bold text-fg"><TC>Installation</TC></h2>
           <CopyCommand command={data.install.split('\n')[0]} className="mt-4" />
           {data.install.includes('\n') && <CodeBlock className="mt-3" tabs={[{ label: 'pom.xml', language: 'xml', code: data.install }]} title="pom.xml" />}
-          <h2 className="mt-10 text-2xl font-bold text-fg">Usage</h2>
+          <h2 className="mt-10 text-2xl font-bold text-fg"><TC>Usage</TC></h2>
           <CodeBlock className="mt-4" tabs={data.snippets} />
         </Reveal>
         <Reveal delay={0.1} className="space-y-4">
           <div className="flat">
-            <h3 className="font-semibold text-fg">Capabilities</h3>
+            <h3 className="font-semibold text-fg"><TC>Capabilities</TC></h3>
             <ul className="mt-4 space-y-2.5">
               {data.capabilities.map((c) => <li key={c} className="flex items-start gap-2 text-sm text-muted"><Check className="mt-0.5 h-4 w-4 shrink-0 text-growth" />{c}</li>)}
             </ul>
           </div>
           <div className="flat">
-            <h3 className="font-semibold text-fg">Setup in 4 steps</h3>
+            <h3 className="font-semibold text-fg"><TC>Setup in 4 steps</TC></h3>
             <ol className="mt-4 space-y-3">
               {data.setup.map((s, k) => (
                 <li key={s} className="flex items-center gap-3 text-sm text-muted">
@@ -104,11 +106,11 @@ export default function IntegrationDetailPage() {
 
       {data.related.length > 0 && (
         <section className="container-x mt-20">
-          <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-1"><h2 className="text-2xl font-bold text-fg">More {i.category} integrations</h2><Link to="/integrations" className="text-sm font-semibold text-brand hover:underline">All integrations →</Link></div>
+          <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-1"><h2 className="text-2xl font-bold text-fg"><TC>More {i.category} integrations</TC></h2><Link to={`/integrations?category=${CATEGORIES.find((c) => c.name === i.category)?.id ?? ''}`} className="text-sm font-semibold text-brand hover:underline">All {i.category} integrations →</Link></div>
           <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{data.related.map((r) => <IntegrationCard key={r.slug} i={r} />)}</div>
         </section>
       )}
-      <CTASection title={`Ship ${i.name} analytics in minutes`} />
+      <CTASection title="Ship in minutes" />
     </>
   );
 }

@@ -1,0 +1,147 @@
+{
+  "source": "https://vetra.oxo1.com/api/v1/public/packages",
+  "defaultPackageSlug": "starter",
+  "trialDays": 3,
+  "packages": [
+    {
+      "id": "6ad9ba738456236a2c23efbd",
+      "slug": "free-trial",
+      "name": "Free Trial",
+      "description": "Explore your analytics workspace before choosing a paid plan.",
+      "price": 0,
+      "priceMinor": 0,
+      "currency": "INR",
+      "billingCycle": "none",
+      "isTrial": true,
+      "trialDays": 3,
+      "recommended": false,
+      "limits": {
+        "maxUsers": 5,
+        "maxApplications": 2,
+        "maxEventsPerMonth": 250000,
+        "maxStorageMb": 1000,
+        "maxReports": 20,
+        "maxAiTokensPerMonth": 200000,
+        "maxApiCallsPerMonth": 250000,
+        "retentionDays": 30
+      },
+      "features": {
+        "aiAssistant": true,
+        "customRoles": false,
+        "webhooks": true,
+        "scheduledReports": true,
+        "dataExport": true,
+        "whiteLabel": false,
+        "customDomain": false,
+        "ssoSaml": false,
+        "prioritySupport": false,
+        "auditLogRetentionDays": 90
+      }
+    },
+    {
+      "id": "6ad9ba721a9fd2cf3cbb8891",
+      "slug": "starter",
+      "name": "Starter",
+      "description": "For a single product team getting started with behaviour analytics.",
+      "price": 1999,
+      "priceMinor": 199900,
+      "currency": "INR",
+      "billingCycle": "monthly",
+      "isTrial": false,
+      "trialDays": 0,
+      "recommended": true,
+      "limits": {
+        "maxUsers": 5,
+        "maxApplications": 2,
+        "maxEventsPerMonth": 250000,
+        "maxStorageMb": 1000,
+        "maxReports": 20,
+        "maxAiTokensPerMonth": 200000,
+        "maxApiCallsPerMonth": 250000,
+        "retentionDays": 30
+      },
+      "features": {
+        "aiAssistant": true,
+        "customRoles": false,
+        "webhooks": true,
+        "scheduledReports": true,
+        "dataExport": true,
+        "whiteLabel": false,
+        "customDomain": false,
+        "ssoSaml": false,
+        "prioritySupport": false,
+        "auditLogRetentionDays": 90
+      }
+    },
+    {
+      "id": "6ad9ba721a9fd2cf3cbb8895",
+      "slug": "professional",
+      "name": "Professional",
+      "description": "Multiple applications, custom roles and scheduled delivery.",
+      "price": 5999,
+      "priceMinor": 599900,
+      "currency": "INR",
+      "billingCycle": "monthly",
+      "isTrial": false,
+      "trialDays": 0,
+      "recommended": false,
+      "limits": {
+        "maxUsers": 25,
+        "maxApplications": 10,
+        "maxEventsPerMonth": 2000000,
+        "maxStorageMb": 10000,
+        "maxReports": 100,
+        "maxAiTokensPerMonth": 2000000,
+        "maxApiCallsPerMonth": 2000000,
+        "retentionDays": 90
+      },
+      "features": {
+        "aiAssistant": true,
+        "customRoles": true,
+        "webhooks": true,
+        "scheduledReports": true,
+        "dataExport": true,
+        "whiteLabel": false,
+        "customDomain": false,
+        "ssoSaml": false,
+        "prioritySupport": true,
+        "auditLogRetentionDays": 180
+      }
+    },
+    {
+      "id": "6ad9ba721a9fd2cf3cbb8899",
+      "slug": "business",
+      "name": "Business",
+      "description": "White-label branding and a custom domain for your own customers.",
+      "price": 14999,
+      "priceMinor": 1499900,
+      "currency": "INR",
+      "billingCycle": "monthly",
+      "isTrial": false,
+      "trialDays": 0,
+      "recommended": false,
+      "limits": {
+        "maxUsers": 100,
+        "maxApplications": 30,
+        "maxEventsPerMonth": 10000000,
+        "maxStorageMb": 50000,
+        "maxReports": 500,
+        "maxAiTokensPerMonth": 10000000,
+        "maxApiCallsPerMonth": 10000000,
+        "retentionDays": 180
+      },
+      "features": {
+        "aiAssistant": true,
+        "customRoles": true,
+        "webhooks": true,
+        "scheduledReports": true,
+        "dataExport": true,
+        "whiteLabel": true,
+        "customDomain": true,
+        "ssoSaml": false,
+        "prioritySupport": true,
+        "auditLogRetentionDays": 365
+      }
+    }
+  ]
+}

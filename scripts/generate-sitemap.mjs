@@ -4,11 +4,10 @@ import { createServer } from 'vite';
 import { writeFileSync } from 'node:fs';
 
 const SITE = 'https://vetra.oxo1.com';
-const NOINDEX = new Set(['/login', '/signup']);
 const server = await createServer({ server: { middlewareMode: true }, appType: 'custom', logLevel: 'error' });
 try {
   const { searchIndex } = await server.ssrLoadModule('/src/data/pagesRegistry.ts');
-  const paths = [...new Set(searchIndex.map((e) => e.path.split('?')[0]))].filter((p) => !NOINDEX.has(p));
+  const paths = [...new Set(searchIndex.map((e) => e.path.split('?')[0]))];
   const priority = (p) => (p === '/' ? '1.0' : p.split('/').length === 2 ? '0.8' : '0.6');
   const today = new Date().toISOString().slice(0, 10);
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
@@ -17,8 +16,6 @@ ${paths.map((p) => `  <url><loc>${SITE}${p === '/' ? '' : p}</loc><lastmod>${tod
 </urlset>
 `;
   writeFileSync('public/sitemap.xml', xml);
-  // /login and /signup stay crawlable on purpose: they carry <meta name="robots" content="noindex">,
-  // which crawlers can only honour if robots.txt lets them fetch the page.
   writeFileSync('public/robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`);
   console.log(`sitemap.xml: ${paths.length} URLs`);
 } finally {

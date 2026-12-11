@@ -15,7 +15,8 @@ const variants: Record<Variant, string> = {
 const sizes: Record<Size, string> = { sm: 'h-9 px-3.5 text-sm', md: 'h-11 px-5 text-sm', lg: 'h-12 px-6 text-base' };
 
 export function buttonClass(variant: Variant = 'primary', size: Size = 'md', className?: string) {
-  return cn(base, variants[variant], sizes[size], className);
+  // Large buttons are the page's main calls to action: they get the magnetic hover pull (see MotionEnhancers).
+  return cn(base, variants[variant], sizes[size], size === 'lg' && 'btn-magnetic', className);
 }
 
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> { variant?: Variant; size?: Size }

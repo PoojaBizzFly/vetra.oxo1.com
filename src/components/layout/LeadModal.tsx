@@ -7,6 +7,7 @@ import { PhoneField } from '../ui/PhoneField';
 import { DEFAULT_COUNTRY, countryByCode, formatPhone, validateEmail, validateName, validatePhone, validateUrl } from '../../lib/validation';
 import { submitLead } from '../../lib/leads';
 import { cn } from '../../lib/utils';
+import { TC } from '../../lib/titleCase';
 
 const KINDS: Record<LeadKind, { title: string; intro: string; icon: typeof PhoneCall; cta: string; done: string }> = {
   'demo-call': { title: 'Request a demo call', intro: 'A solutions engineer will call you at your preferred time and walk through the platform for your use case.', icon: PhoneCall, cta: 'Request demo call', done: 'We will call you at the time you chose. A confirmation is on its way to your inbox.' },
@@ -105,14 +106,14 @@ export function LeadModal() {
           {done ? (
             <div className="py-6 text-center">
               <CheckCircle2 className="mx-auto h-12 w-12 text-emerald-500" />
-              <h2 id="lead-title" className="mt-4 text-xl font-bold text-fg">Request received</h2>
+              <h2 id="lead-title" className="mt-4 text-xl font-bold text-fg"><TC>Request received</TC></h2>
               <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-muted">{k.done}</p>
               <button onClick={closeLead} className="focus-ring mt-6 rounded-xl bg-gradient-to-r from-brand to-cobalt px-5 py-2.5 text-sm font-semibold text-white">Close</button>
             </div>
           ) : (
             <>
               <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-brand/15 text-brand ring-1 ring-brand/30 dark:text-blue-300"><k.icon className="h-5 w-5" /></span>
-              <h2 id="lead-title" className="mt-4 text-2xl font-bold tracking-tight text-fg">{k.title}</h2>
+              <h2 id="lead-title" className="mt-4 text-2xl font-bold tracking-tight text-fg"><TC>{k.title}</TC></h2>
               <p className="mt-1.5 text-sm leading-relaxed text-muted">{k.intro}</p>
 
               <form onSubmit={submit} noValidate className="mt-6 grid gap-4 sm:grid-cols-2">

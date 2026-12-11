@@ -5,10 +5,22 @@ interface ThemeCtx { theme: Theme; toggle: () => void; setTheme: (t: Theme) => v
 
 const Ctx = createContext<ThemeCtx | null>(null);
 
+/** The one storage key for the theme (also read by the inline script in index.html before first paint). */
+export const THEME_KEY = 'vetra-theme';
+
+/** Apply a theme to the whole document: .dark class, data-theme, native color-scheme and the browser UI colour. */
+export function applyTheme(t: Theme) {
+  const root = document.documentElement;
+  root.classList.toggle('dark', t === 'dark');
+  root.dataset.theme = t;
+  root.style.colorScheme = t;
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', t === 'dark' ? '#07071a' : '#F8FAFC');
+}
+
 function initialTheme(): Theme {
   if (typeof window === 'undefined') return 'dark';
   try {
-    const stored = localStorage.getItem('vetra-theme');
+    const stored = localStorage.getItem(THEME_KEY);
     if (stored === 'light' || stored === 'dark') return stored;
   } catch { /* storage unavailable */ }
   return 'dark';
@@ -16,12 +28,17 @@ function initialTheme(): Theme {
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const [theme, setTheme] = useState<Theme>(initialTheme);
+  // Single global controller: every toggle (header, footers) calls setTheme/toggle on this one state.
   useEffect(() => {
-    const root = document.documentElement;
-    root.classList.toggle('dark', theme === 'dark');
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#060B19' : '#F8FAFC');
-    try { localStorage.setItem('vetra-theme', theme); } catch { /* ignore */ }
+    applyTheme(theme);
+    try { localStorage.setItem(THEME_KEY, theme); } catch { /* ignore */ }
   }, [theme]);
+  // Keep other open tabs and windows in step.
+  useEffect(() => {
+    const onStorage = (e: StorageEvent) => { if (e.key === THEME_KEY && (e.newValue === 'light' || e.newValue === 'dark')) setTheme(e.newValue); };
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
+  }, []);
   const toggle = useCallback(() => setTheme((t) => (t === 'dark' ? 'light' : 'dark')), []);
   const value = useMemo(() => ({ theme, toggle, setTheme }), [theme, toggle]);
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

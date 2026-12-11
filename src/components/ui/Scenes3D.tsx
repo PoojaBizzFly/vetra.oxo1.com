@@ -136,7 +136,7 @@ export function Globe3D({ className, label = 'Rotating globe of the Vetra edge n
         ctx.strokeStyle = `rgba(52,211,153,${0.6 * (1 - pulse)})`;
         ctx.lineWidth = 1.5;
         ctx.beginPath(); ctx.arc(q.x, q.y, 3 + pulse * 12, 0, Math.PI * 2); ctx.stroke();
-        ctx.fillStyle = '#60a5fa'; ctx.beginPath(); ctx.arc(q.x, q.y, 3, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#818cf8'; ctx.beginPath(); ctx.arc(q.x, q.y, 3, 0, Math.PI * 2); ctx.fill();
       });
       if (on && !reduce) raf = requestAnimationFrame(draw);
     };
@@ -201,8 +201,8 @@ export function Orbit3D({ className, size = 360 }: { className?: string; size?: 
 
 const SCENE_MS = 4800;
 const CHAPTERS = [
-  { title: 'Capture', caption: 'Auto-capture records every click and input — no tagging.' },
-  { title: 'Stream', caption: 'Events cross the edge in milliseconds, enriched and validated.' },
+  { title: 'Capture', caption: 'Auto-capture records every click and input, with no tagging.' },
+  { title: 'Stream', caption: 'Events cross the edge in milliseconds, checked and labelled.' },
   { title: 'Analyze', caption: 'AI turns raw events into funnels, trends and anomalies.' },
   { title: 'Act', caption: 'Alerts and playbooks fire automatically where your team works.' },
 ];
@@ -258,20 +258,20 @@ function SceneStream({ p }: { p: number }) {
         <div className="absolute inset-x-[6%] top-1/2 h-0.5 -translate-y-1/2 bg-gradient-to-r from-blue-500/50 via-sky-400/50 to-blue-400/50" />
         {Array.from({ length: 7 }, (_, i) => {
           const x = ((p * 2.2 + i / 7) % 1);
-          return <span key={i} className="absolute top-1/2 h-2 w-2 -translate-y-1/2 rounded-full bg-sky-300 shadow-[0_0_12px_3px_rgba(34,211,238,.7)]" style={{ left: `${6 + x * 88}%` }} />;
+          return <span key={i} className="absolute top-1/2 h-2 w-2 -translate-y-1/2 rounded-full bg-sky-300 shadow-[0_0_12px_3px_rgba(167, 139, 250,.7)]" style={{ left: `${6 + x * 88}%` }} />;
         })}
         {nodes.map((n, i) => {
           const lit = clamp(p * 4 - i * 0.7);
           return (
             <div key={n} className="relative z-10 flex flex-col items-center gap-1">
               <span className="flex h-10 w-10 items-center justify-center rounded-xl border bg-[#0b1226] font-mono text-[10px] font-bold text-white @md:h-14 @md:w-14 @md:text-xs"
-                style={{ borderColor: `rgba(34,211,238,${0.2 + lit * 0.7})`, boxShadow: `0 0 ${lit * 24}px rgba(34,211,238,${lit * 0.45})` }}>{n}</span>
+                style={{ borderColor: `rgba(167, 139, 250,${0.2 + lit * 0.7})`, boxShadow: `0 0 ${lit * 24}px rgba(167, 139, 250,${lit * 0.45})` }}>{n}</span>
             </div>
           );
         })}
       </div>
       <div className="grid grid-cols-3 gap-2 text-center">
-        {[['Ingest p50', (4.1 * clamp(p * 1.4)).toFixed(1) + 'ms'], ['Events / s', Math.round(12480 * clamp(p * 1.3)).toLocaleString('en-US')], ['Dropped', '0']].map(([l, v]) => (
+        {[['Median latency', (4.1 * clamp(p * 1.4)).toFixed(1) + 'ms'], ['Events / s', Math.round(12480 * clamp(p * 1.3)).toLocaleString('en-US')], ['Dropped', '0']].map(([l, v]) => (
           <div key={l} className="rounded-lg border border-white/10 bg-white/5 p-2">
             <p className="font-mono text-sm font-bold text-white @md:text-lg">{v}</p>
             <p className="text-[9px] text-slate-400 @md:text-[11px]">{l}</p>
@@ -294,7 +294,7 @@ function SceneAnalyze({ p }: { p: number }) {
           ))}
         </div>
         <svg className="absolute inset-x-3 bottom-3 top-8" viewBox="0 0 100 100" preserveAspectRatio="none" style={{ width: 'calc(100% - 1.5rem)', height: 'calc(100% - 2.75rem)' }}>
-          <path d="M0 70 C 15 60, 25 66, 38 50 S 60 40, 70 30 S 88 18, 100 10" fill="none" stroke="#60a5fa" strokeWidth="2" vectorEffect="non-scaling-stroke" pathLength={1} strokeDasharray={1} strokeDashoffset={1 - draw} />
+          <path d="M0 70 C 15 60, 25 66, 38 50 S 60 40, 70 30 S 88 18, 100 10" fill="none" stroke="#818cf8" strokeWidth="2" vectorEffect="non-scaling-stroke" pathLength={1} strokeDasharray={1} strokeDashoffset={1 - draw} />
         </svg>
         <p className="relative font-mono text-[9px] uppercase tracking-wider text-slate-400 @md:text-[10px]">Conversion · 8 weeks</p>
       </div>
@@ -363,8 +363,8 @@ export function MotionPlayer({ title = 'Vetra in 20 seconds', className }: { tit
   const Scene = [SceneCapture, SceneStream, SceneAnalyze, SceneAct][scene];
 
   return (
-    <div ref={ref} className={cn('@container overflow-hidden rounded-2xl border border-white/10 bg-[#060a17] shadow-2xl shadow-blue-950/50', className)}>
-      <div className="relative aspect-[4/3] overflow-hidden @md:aspect-video bg-[radial-gradient(ellipse_at_30%_0%,rgba(37,99,235,.35),transparent_60%),radial-gradient(ellipse_at_90%_100%,rgba(37,99,235,.18),transparent_55%)]">
+    <div ref={ref} className={cn('ink @container overflow-hidden rounded-2xl border border-white/10 bg-[#060a17] shadow-2xl shadow-blue-950/50', className)}>
+      <div className="relative aspect-[4/3] overflow-hidden @md:aspect-video bg-[radial-gradient(ellipse_at_30%_0%,rgba(79, 70, 229,.35),transparent_60%),radial-gradient(ellipse_at_90%_100%,rgba(79, 70, 229,.18),transparent_55%)]">
         <div className="grid-bg absolute inset-0 opacity-40" aria-hidden="true" />
         <div className="absolute left-3 top-3 z-10 flex items-center gap-2">
           <span className="flex items-center gap-1.5 rounded-full bg-rose-500/20 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-rose-200 @md:text-[10px]"><span className="pulse-dot h-1.5 w-1.5 rounded-full bg-rose-400" />{playing ? 'Playing' : 'Paused'}</span>
@@ -372,7 +372,7 @@ export function MotionPlayer({ title = 'Vetra in 20 seconds', className }: { tit
         </div>
         <div key={scene} className="scene-in absolute inset-x-0 bottom-10 top-8 @md:bottom-8 @md:top-6" aria-hidden="true"><Scene p={p} /></div>
         <p className="absolute inset-x-0 bottom-0 z-10 bg-gradient-to-t from-black/80 to-transparent px-4 pb-2.5 pt-6 text-center text-[11px] text-white @md:text-sm" aria-live="polite">
-          <b className="text-sky-300">{scene + 1}. {CHAPTERS[scene].title}</b> — {CHAPTERS[scene].caption}
+          <b className="text-sky-300">{scene + 1}. {CHAPTERS[scene].title}:</b> {CHAPTERS[scene].caption}
         </p>
         {!playing && (
           <button onClick={() => setPlaying(true)} className="absolute inset-0 z-20 flex items-center justify-center bg-black/30 backdrop-blur-[1px] transition hover:bg-black/20" aria-label="Play animation">

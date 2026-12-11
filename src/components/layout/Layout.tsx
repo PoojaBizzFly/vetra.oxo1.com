@@ -5,12 +5,14 @@ import { Navbar } from './Navbar';
 import { LogoMark } from '../ui/Logo';
 import { Footer } from './Footer';
 import { SearchModal } from './SearchModal';
-import { AuthModal } from './AuthModal';
 import { LeadModal } from './LeadModal';
-import { ExitIntent } from './ExitIntent';
 import { ScrollControls } from './ScrollControls';
+import { Preloader } from './Preloader';
+import { MotionEnhancers, RouteProgress, RouteReady } from './MotionEnhancers';
+import { FxEnhancer } from './FxEnhancer';
 import { PageStory } from '../sections/PageStory';
 import { scrollToY, startSmoothScroll } from '../../lib/smoothScroll';
+import { restoreAuthReturnScroll } from '../../lib/authLinks';
 import { isFirstPage, markFirstPageDone } from '../../lib/hydration';
 
 function ScrollToTop() {
@@ -40,10 +42,15 @@ export function PageLoader() {
 export function Layout() {
   const location = useLocation();
   useEffect(() => startSmoothScroll(), []);
+  // Back from sign in / sign up (Back button or the app's redirect): return to the same scroll position.
+  useEffect(() => { restoreAuthReturnScroll((y) => { if (!scrollToY(y, { immediate: true })) window.scrollTo({ top: y, behavior: 'instant' as ScrollBehavior }); }); }, []);
   return (
     <div className="relative flex min-h-screen flex-col overflow-x-clip">
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[200] focus:rounded-lg focus:bg-brand focus:px-4 focus:py-2 focus:text-white">Skip to content</a>
       <ScrollToTop />
+      <RouteProgress />
+      <MotionEnhancers />
+      <FxEnhancer />
       <Navbar />
       <main id="main" className="flex-1">
         <Suspense fallback={<PageLoader />}>
@@ -51,15 +58,16 @@ export function Layout() {
             <Outlet />
             <PageStory />
             <FirstPageDone />
+            <RouteReady />
           </motion.div>
         </Suspense>
       </main>
-      <Footer />
+      {/* The /landing_page product tour renders its own landing footer. */}
+      {location.pathname !== '/landing_page' && <Footer />}
       <SearchModal />
-      <AuthModal />
       <LeadModal />
-      <ExitIntent />
       <ScrollControls />
+      <Preloader />
     </div>
   );
 }

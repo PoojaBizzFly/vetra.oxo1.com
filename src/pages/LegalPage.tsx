@@ -6,6 +6,7 @@ import NotFoundPage from './NotFoundPage';
 import { cn } from '../lib/utils';
 import { PageFaq } from '../components/sections/PageContent';
 import { legalFaqs } from '../data/pageContent';
+import { TC } from '../lib/titleCase';
 
 export default function LegalPage() {
   const { slug = '' } = useParams();
@@ -28,13 +29,13 @@ export default function LegalPage() {
         <article className="flat max-w-3xl">
           {page.sections.map((s, i) => (
             <section key={s.heading} className={cn(i > 0 && 'mt-8')}>
-              <h2 className="text-lg font-semibold text-fg">{i + 1}. {s.heading}</h2>
+              <h2 className="text-lg font-semibold text-fg"><TC>{i + 1}. {s.heading}</TC></h2>
               <p className="mt-2 leading-relaxed text-muted">{s.body}</p>
             </section>
           ))}
         </article>
       </section>
-      <PageFaq faqs={legalFaqs(page.slug, page.title)} title={`${page.title}: common questions`} />
+      <PageFaq faqs={legalFaqs(page.slug, page.title)} subtitle={`Quick answers about our ${page.title}. Can’t find yours? Our team is one message away.`} />
     </>
   );
 }

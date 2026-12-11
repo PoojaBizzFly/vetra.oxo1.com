@@ -1,15 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { cn } from '../../lib/utils';
-import { VIDEOS } from '../../data/media';
-import { DataStreams } from './Motion3D';
 
 /** Image with a branded gradient fallback so nothing ever renders as a broken icon. */
-/** Responsive widths for Unsplash- and Pexels-hosted images, so phones never download desktop-size photos. */
-function srcSetFor(src: string) {
-  if (!/images\.(unsplash|pexels)\.com/.test(src) || !/[?&]w=\d+/.test(src)) return undefined;
-  return [480, 800, 1200, 1600].map((w) => `${src.replace(/([?&])w=\d+/, `$1w=${w}`)} ${w}w`).join(', ');
-}
-
 export function SmartImage({ src, alt, className, priority = false, sizes = '(min-width: 1024px) 50vw, 100vw', position = 'object-[50%_22%]' }: {
   src: string; alt: string; className?: string; priority?: boolean; sizes?: string;
   /** Tailwind object-position class; the default keeps faces in portrait photos in frame. */
@@ -29,7 +21,6 @@ export function SmartImage({ src, alt, className, priority = false, sizes = '(mi
         <img
           ref={img}
           src={src}
-          srcSet={srcSetFor(src)}
           sizes={sizes}
           alt={alt}
           loading={priority ? 'eager' : 'lazy'}
@@ -106,54 +97,20 @@ export function ParticleField({ className, density = 0.00012, color = '59,130,24
 }
 
 /**
- * Muted, looping background video with a canvas fallback. The clip only loads once it is near the
- * viewport and pauses when scrolled away. If it errors or isn't playable within 8s, only the
- * animated particle field shows, so a frame never looks broken.
+ * Animated background for dark hero/CTA panels: a receding 3D grid floor, a soft breathing orb and
+ * the particle network. Pure CSS + canvas (no stock footage). `index` varies the orb tint so
+ * neighbouring panels don't look identical; `opacity` is kept for API compatibility.
  */
-export function LoopVideo({ index = 0, className, overlay = true, opacity = 'opacity-40' }: { index?: number; className?: string; overlay?: boolean; opacity?: string }) {
-  const box = useRef<HTMLDivElement>(null);
-  const vid = useRef<HTMLVideoElement>(null);
-  const [near, setNear] = useState(false);
-  const [ok, setOk] = useState(false);
-  const [dead, setDead] = useState(false);
-  useEffect(() => {
-    const el = box.current;
-    if (!el) return;
-    // Phones, data-saver and reduced-motion users get the lightweight canvas only (no MP4 download).
-    const conn = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
-    if (window.innerWidth < 768 || conn?.saveData || window.matchMedia('(prefers-reduced-motion: reduce)').matches) { setDead(true); return; }
-    const io = new IntersectionObserver(([e]) => {
-      if (e.isIntersecting) setNear(true);
-      const v = vid.current;
-      if (v) { if (e.isIntersecting) v.play().catch(() => {}); else v.pause(); }
-    }, { rootMargin: '200px' });
-    io.observe(el);
-    return () => io.disconnect();
-  }, []);
-  useEffect(() => {
-    if (!near || ok) return;
-    const t = window.setTimeout(() => setDead(true), 8000);
-    return () => window.clearTimeout(t);
-  }, [near, ok]);
+const ORB_TINTS = ['59 130 246', '56 189 248', '99 102 241', '14 165 233', '37 99 235'];
+export function LoopVideo({ index = 0, className, overlay = true }: { index?: number; className?: string; overlay?: boolean; opacity?: string }) {
+  const tint = ORB_TINTS[Math.abs(index) % ORB_TINTS.length];
   return (
-    <div ref={box} className={cn('absolute inset-0 overflow-hidden', className)} aria-hidden="true">
+    <div className={cn('absolute inset-0 overflow-hidden', className)} aria-hidden="true">
       <div className="absolute inset-0 bg-gradient-to-br from-[#0b1230] via-[#0a0f24] to-[#061a2b]" />
+      <div className="loop-orb" style={{ background: `radial-gradient(circle, rgb(${tint} / .3), transparent 65%)` }} />
+      <div className="loop-floor" />
       <ParticleField />
-      {near && !dead && (
-        <video
-          ref={vid}
-          className={cn('absolute inset-0 h-full w-full object-cover mix-blend-screen transition-opacity duration-1000', ok ? opacity : 'opacity-0')}
-          src={VIDEOS[index % VIDEOS.length]}
-          autoPlay
-          muted
-          loop
-          playsInline
-          preload="none"
-          onCanPlay={() => setOk(true)}
-          onError={() => setDead(true)}
-        />
-      )}
-      {overlay && <div className="absolute inset-0 bg-gradient-to-t from-[#060B19] via-transparent to-transparent" />}
+      {overlay && <div className="absolute inset-0 bg-gradient-to-t from-[#07071a] via-transparent to-transparent" />}
     </div>
   );
 }
@@ -161,7 +118,7 @@ export function LoopVideo({ index = 0, className, overlay = true, opacity = 'opa
 /** Framed "live view" video panel: window chrome, looping clip, glowing data streams and a live badge. */
 export function VideoFrame({ index = 0, title, children, className }: { index?: number; title: string; children?: ReactNode; className?: string }) {
   return (
-    <figure className={cn('relative overflow-hidden rounded-2xl border border-white/10 bg-[#070b18] shadow-2xl shadow-blue-950/40', className)}>
+    <figure className={cn('ink relative overflow-hidden rounded-2xl border border-white/10 bg-[#070b18] shadow-2xl shadow-blue-950/40', className)}>
       <div className="relative z-10 flex items-center gap-2 border-b border-white/10 bg-black/40 px-3 py-2 backdrop-blur">
         <span className="h-2.5 w-2.5 rounded-full bg-rose-400/80" /><span className="h-2.5 w-2.5 rounded-full bg-amber-400/80" /><span className="h-2.5 w-2.5 rounded-full bg-blue-400/80" />
         <figcaption className="ml-2 min-w-0 flex-1 truncate font-mono text-[11px] text-slate-300">{title}</figcaption>
@@ -169,7 +126,6 @@ export function VideoFrame({ index = 0, title, children, className }: { index?: 
       </div>
       <div className="relative aspect-video">
         <LoopVideo index={index} opacity="opacity-60" />
-        <DataStreams className="text-white opacity-70" count={5} />
         {children && <div className="absolute inset-0 flex items-end p-4">{children}</div>}
       </div>
     </figure>

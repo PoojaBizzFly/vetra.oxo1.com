@@ -7,7 +7,6 @@ import { CTASection } from '../components/sections/CTASection';
 import { CaseStudyCard, FeatureCard, SolutionCard } from '../components/sections/Cards';
 import { Reveal, Stagger, StaggerItem } from '../components/ui/Reveal';
 import { Icon } from '../components/ui/Icon';
-import { SmartImage } from '../components/ui/Media';
 import { Button } from '../components/ui/Button';
 import { ChartTooltip, useChartTokens } from '../components/ui/ChartTooltip';
 import { useModals } from '../hooks/useModals';
@@ -18,6 +17,8 @@ import { solutionHeroImage, solutionImages } from '../data/media';
 import { DeepDive } from '../components/sections/DeepDive';
 import { hash } from '../lib/utils';
 import NotFoundPage from './NotFoundPage';
+import { Accent, TC } from '../lib/titleCase';
+import { TopicScene } from '../components/ui/TopicScene';
 
 export default function SolutionDetailPage() {
   const { slug = '' } = useParams();
@@ -40,7 +41,7 @@ export default function SolutionDetailPage() {
         aside={
           hero ? (
             <div className="relative">
-              <SmartImage priority src={hero} alt={`${s.name} teams using analytics`} className="h-64 sm:h-80 max-h-[340px] w-full rounded-2xl border border-line" />
+              <TopicScene kind="growth" label={`${s.name} metrics: animated 3D bar chart`} className="h-64 sm:h-80 max-h-[340px] w-full rounded-2xl border border-line" />
               <div className="glass absolute -bottom-6 left-3 grid grid-cols-2 gap-3 p-3 sm:-left-6 sm:p-4">
                 {d.outcomes.slice(0, 2).map((o) => (
                   <div key={o.label}><p className="font-mono text-xl font-bold text-fg">{o.value}</p><p className="text-[11px] text-muted">{o.label}</p></div>
@@ -68,13 +69,13 @@ export default function SolutionDetailPage() {
 
       <section className="container-x grid gap-10 lg:grid-cols-2">
         <Reveal>
-          <h2 className="text-2xl font-bold text-fg">The challenge</h2>
+          <h2 className="text-2xl font-bold text-fg"><TC>The challenge</TC></h2>
           <ul className="mt-5 space-y-3">
             {d.challenges.map((c) => <li key={c} className="flat flex gap-3 text-sm text-muted"><AlertCircle className="h-5 w-5 shrink-0 text-amber-500" />{c}</li>)}
           </ul>
         </Reveal>
         <Reveal delay={0.1}>
-          <h2 className="text-2xl font-bold text-fg">Typical outcomes</h2>
+          <h2 className="text-2xl font-bold text-fg"><TC>Typical outcomes</TC></h2>
           <div className="mt-5 grid grid-cols-2 gap-3">
             {d.outcomes.map((o) => (
               <div key={o.label} className="flat"><p className="text-gradient font-mono text-2xl font-bold">{o.value}</p><p className="text-sm text-muted">{o.label}</p></div>
@@ -99,12 +100,12 @@ export default function SolutionDetailPage() {
       </section>
 
       <section className="container-x mt-20">
-        <h2 className="text-center text-3xl font-bold tracking-tight text-fg">How Vetra works for {s.name}</h2>
+        <h2 className="text-center text-3xl font-bold tracking-tight text-fg"><Accent>How it works</Accent></h2>
         <Stagger className="mt-10 grid gap-4 md:grid-cols-4">
           {d.workflow.map((w, i) => (
             <StaggerItem key={w.title} className="flat relative">
               <span className="font-mono text-xs font-bold text-pulse">0{i + 1}</span>
-              <h3 className="mt-2 font-semibold text-fg">{w.title}</h3>
+              <h3 className="mt-2 font-semibold text-fg"><TC>{w.title}</TC></h3>
               <p className="mt-1 text-sm text-muted">{w.text}</p>
               {i < 3 && <ArrowRight className="absolute -right-3 top-1/2 z-10 hidden h-5 w-5 -translate-y-1/2 text-subtle md:block" />}
             </StaggerItem>
@@ -113,7 +114,7 @@ export default function SolutionDetailPage() {
       </section>
 
       <section className="container-x mt-20">
-        <h2 className="text-2xl font-bold text-fg">Recommended features</h2>
+        <h2 className="text-2xl font-bold text-fg"><TC>Recommended features</TC></h2>
         <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{d.features.map((f) => <FeatureCard key={f.slug} f={f} />)}</div>
       </section>
 
@@ -134,10 +135,10 @@ export default function SolutionDetailPage() {
       </section>
 
       <section className="container-x mt-20">
-        <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-1"><h2 className="text-2xl font-bold text-fg">Related solutions</h2><Link to="/solutions" className="text-sm font-semibold text-brand hover:underline">All solutions →</Link></div>
+        <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-1"><h2 className="text-2xl font-bold text-fg"><TC>Related solutions</TC></h2><Link to="/solutions" className="text-sm font-semibold text-brand hover:underline">All solutions →</Link></div>
         <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{d.related.map((r) => <SolutionCard key={r.slug} s={r} />)}</div>
       </section>
-      <CTASection title={`Transform ${s.name} with behaviour intelligence`} />
+      <CTASection title={<>Transform <span className="text-gradient-light">{s.name}</span></>} />
     </>
   );
 }

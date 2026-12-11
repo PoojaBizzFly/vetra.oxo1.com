@@ -49,6 +49,8 @@ export type HttpMethod = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
 export interface Doc {
   slug: string;
   title: string;
+  /** Short display heading for the page h1; the full title (and its slug) is kept for SEO and URLs. */
+  heading?: string;
   section: DocSection;
   summary: string;
   method?: HttpMethod;

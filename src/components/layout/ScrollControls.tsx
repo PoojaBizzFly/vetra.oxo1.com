@@ -1,8 +1,12 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
-import { ChevronDown, ChevronUp, Gift } from 'lucide-react';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
+import { useLocation } from 'react-router-dom';
+import { ChevronDown, ChevronUp, MessageCircle } from 'lucide-react';
 import { cn } from '../../lib/utils';
 import { scrollToY } from '../../lib/smoothScroll';
+
+/** The chat panel (and the page search it uses) loads only when a visitor opens or hovers the chat button. */
+const loadChat = () => import('../chat/ChatPanel');
+const ChatPanel = lazy(loadChat);
 
 const easeInOutCubic = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 
@@ -46,14 +50,16 @@ function useSmoothScroll() {
 }
 
 /**
- * Floating controls pinned bottom-right on every page: an always-visible Offers button that opens
- * /deals, with the desktop-only scroll pair below it (up glides to the top, down to the bottom).
+ * Floating "Ask Vetra" chat button above a desktop-only scroll pair, pinned bottom-right on every page
+ * (up glides to the top, down to the bottom).
  */
 export function ScrollControls() {
   const { pathname } = useLocation();
   const scrollTo = useSmoothScroll();
   const [state, setState] = useState({ progress: 0, atTop: true, atBottom: false, scrollable: false });
   const [pressed, setPressed] = useState<'up' | 'down' | null>(null);
+  const [chat, setChat] = useState(false);
+  const closeChat = useCallback(() => setChat(false), []);
 
   useEffect(() => {
     let raf = 0;
@@ -79,18 +85,21 @@ export function ScrollControls() {
 
   return (
     <div className="pointer-events-none fixed bottom-4 right-4 z-[60] flex flex-col items-end gap-2 md:bottom-6 md:right-6">
-      {pathname !== '/deals' && !pathname.startsWith('/ama/admin') && (
-      <Link
-        to="/deals"
-        aria-label="View offers and deals"
-        title="Offers"
-        className="focus-ring group pointer-events-auto relative flex h-12 items-center gap-2 rounded-full bg-gradient-to-r from-blue-600 to-blue-500 pl-3.5 pr-4 text-sm font-semibold text-white shadow-lg shadow-blue-600/30 transition-[transform,box-shadow] duration-300 ease-[cubic-bezier(.22,1,.36,1)] hover:-translate-y-1 hover:shadow-blue-500/50 active:scale-95"
-      >
-        <span className="absolute inset-0 rounded-full bg-blue-500/40 motion-safe:animate-[ping_2.4s_cubic-bezier(0,0,.2,1)_3]" aria-hidden="true" />
-        <Gift className="relative h-5 w-5 transition-transform duration-300 group-hover:-rotate-12 group-hover:scale-110" aria-hidden="true" />
-        <span className="relative">Offers</span>
-      </Link>
-      )}
+    <button
+      type="button"
+      onClick={() => setChat((o) => !o)}
+      onPointerEnter={() => void loadChat()}
+      onFocus={() => void loadChat()}
+      className={cn('chat-fab focus-ring pointer-events-auto relative mb-1 grid h-14 w-14 place-items-center rounded-full text-white', chat && 'pointer-events-none scale-75 opacity-0')}
+      aria-label="Ask Vetra: chat with our assistant"
+      aria-expanded={chat}
+      aria-haspopup="dialog"
+      title="Ask Us Anything"
+    >
+      <MessageCircle className="chat-fab-icon h-6 w-6" aria-hidden="true" />
+      <i className="chat-fab-dot" aria-hidden="true" />
+    </button>
+    {chat && <Suspense fallback={null}><ChatPanel onClose={closeChat} /></Suspense>}
     <div className={cn('hidden flex-col gap-2 transition-[opacity,transform] duration-500 ease-[cubic-bezier(.22,1,.36,1)] md:flex', state.scrollable ? 'pointer-events-auto translate-y-0 opacity-100' : 'pointer-events-none translate-y-4 opacity-0')} aria-label="Page scroll controls" role="group">
       <button
         className={btn}
@@ -101,7 +110,7 @@ export function ScrollControls() {
       >
         <svg className="absolute inset-0 -rotate-90" viewBox="0 0 48 48" aria-hidden="true">
           <circle cx="24" cy="24" r="21" fill="none" stroke="url(#scroll-ring)" strokeWidth="2.5" strokeLinecap="round" strokeDasharray={C} strokeDashoffset={C * (1 - state.progress)} style={{ transition: 'stroke-dashoffset .15s linear' }} />
-          <defs><linearGradient id="scroll-ring" x1="0" x2="1"><stop offset="0" stopColor="#3B82F6" /><stop offset="1" stopColor="#60A5FA" /></linearGradient></defs>
+          <defs><linearGradient id="scroll-ring" x1="0" x2="1"><stop offset="0" stopColor="#6366f1" /><stop offset="1" stopColor="#818cf8" /></linearGradient></defs>
         </svg>
         <ChevronUp className={cn('h-5 w-5 transition-transform duration-300 group-hover:-translate-y-0.5', pressed === 'up' && '-translate-y-1.5')} />
       </button>

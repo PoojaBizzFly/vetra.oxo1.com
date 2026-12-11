@@ -16,7 +16,7 @@ import { PAGE_COPY } from '../data/pageContent';
 const QUESTIONS = [
   {
     q: 'Which roles were idle most last week?',
-    answer: 'Employees had the highest idle ratio (31%), mostly between 2–4pm. Managers were 23% idle and admins 18%.',
+    answer: 'Employees had the highest idle ratio (31%), mostly between 2pm and 4pm. Managers were 23% idle and admins 18%.',
     sql: `SELECT user_role, SUM(idle_ms)::float / SUM(active_ms + idle_ms) AS idle_ratio
 FROM vetra.active_time WHERE occurred_at > now() - interval '7 days'
 GROUP BY 1 ORDER BY 2 DESC;`,
@@ -45,7 +45,8 @@ WHERE period = 'month' ORDER BY growth DESC LIMIT 3;`,
 function NLQuery() {
   const t = useChartTokens();
   const [input, setInput] = useState(QUESTIONS[0].q);
-  const [result, setResult] = useState<(typeof QUESTIONS)[number] | null>(null);
+  // Start with the first sample answer showing, so the panel never sits empty.
+  const [result, setResult] = useState<(typeof QUESTIONS)[number] | null>(QUESTIONS[0]);
   const [loading, setLoading] = useState(false);
   const ask = (e?: FormEvent, preset?: string) => {
     e?.preventDefault();
@@ -82,7 +83,7 @@ function NLQuery() {
           <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="grid gap-5 lg:grid-cols-2">
             <div>
               <p className="text-sm leading-relaxed text-fg">{result.answer}</p>
-              <pre translate="no" className="notranslate scrollbar-thin mt-4 overflow-x-auto rounded-xl border border-white/10 bg-[#0A0F1F] p-3 font-mono text-[11.5px] text-sky-200">{result.sql}</pre>
+              <pre translate="no" className="ink notranslate scrollbar-thin mt-4 overflow-x-auto rounded-xl border border-white/10 bg-[#0A0F1F] p-3 font-mono text-[11.5px] text-sky-200">{result.sql}</pre>
             </div>
             <div className="h-56">
               <ResponsiveContainer width="100%" height="100%">
@@ -106,11 +107,11 @@ export default function DemoPage() {
   usePageMeta('Live Interactive Analytics Demo', 'Explore a fully interactive Vetra workspace: dashboards, funnels, user journeys, anomaly alerts and natural-language queries on realistic sample data.', { keywords: ['analytics demo', 'interactive dashboard', 'product analytics demo'] });
   return (
     <>
-      <PageHero crumbs={[{ label: 'Live Demo' }]} eyebrow="No sign-up required" title={<>Explore a <span className="text-gradient">live workspace</span></>}
-        subtitle="This is a fully interactive demo of an HR portal instrumented with Vetra. Switch views, filter by role, ask questions in plain English and send events." />
+      <PageHero crumbs={[{ label: 'Live Demo' }]} eyebrow="No Sign-Up Required" title={<>Explore a <span className="text-gradient">live workspace</span></>}
+        subtitle="This is a fully interactive demo of an HR portal tracked with Vetra. Switch views, filter by role, ask questions in plain English and send events." />
       <section className="container-x"><Reveal><AnalyticsShowcase /></Reveal></section>
       <section className="container-x mt-24">
-        <SectionHeading eyebrow="Natural-language analytics" title="Ask your data anything" subtitle="Vetra AI translates questions into verified SQL and charts." />
+        <SectionHeading eyebrow="Natural-Language Analytics" title="Ask your data anything" subtitle="Vetra AI translates questions into verified SQL and charts." />
         <Reveal className="mt-10"><NLQuery /></Reveal>
       </section>
       <section className="container-x mt-24">

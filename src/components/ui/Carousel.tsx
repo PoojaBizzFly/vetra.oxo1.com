@@ -9,8 +9,10 @@ import { cn } from '../../lib/utils';
  * the timer). It pauses while a keyboard user is inside, for a few seconds after a swipe, on
  * hidden tabs, for reduced-motion users, and whenever the visitor presses the pause button.
  */
-export function Carousel({ children, label, autoPlay = false, interval = 4500, itemClassName = 'basis-[86%] sm:basis-[48%] lg:basis-[32%]', className }: {
-  children: ReactNode; label: string; autoPlay?: boolean; interval?: number; itemClassName?: string; className?: string;
+export function Carousel({ children, label, autoPlay = false, interval = 4500, pauseOnHover = false, itemClassName = 'basis-[86%] sm:basis-[48%] lg:basis-[32%]', className }: {
+  children: ReactNode; label: string; autoPlay?: boolean; interval?: number;
+  /** Also hold auto-advance while the mouse is over the carousel. */
+  pauseOnHover?: boolean; itemClassName?: string; className?: string;
 }) {
   const items = Children.toArray(children);
   const track = useRef<HTMLDivElement>(null);
@@ -18,6 +20,7 @@ export function Carousel({ children, label, autoPlay = false, interval = 4500, i
   const [stops, setStops] = useState(1);
   const [paused, setPaused] = useState(false);
   const [userPaused, setUserPaused] = useState(false);
+  const [hovered, setHovered] = useState(false);
   const [reduce, setReduce] = useState(false);
   const resumeTimer = useRef(0);
   useEffect(() => () => window.clearTimeout(resumeTimer.current), []);
@@ -67,10 +70,10 @@ export function Carousel({ children, label, autoPlay = false, interval = 4500, i
   }, [stops, reduce]);
 
   useEffect(() => {
-    if (!autoPlay || paused || userPaused || reduce || stops < 2) return;
+    if (!autoPlay || paused || userPaused || hovered || reduce || stops < 2) return;
     const t = window.setInterval(() => { if (!document.hidden) go(active + 1); }, interval);
     return () => window.clearInterval(t);
-  }, [autoPlay, paused, userPaused, reduce, stops, active, interval, go]);
+  }, [autoPlay, paused, userPaused, hovered, reduce, stops, active, interval, go]);
 
   const onKey = (e: KeyboardEvent) => {
     if (e.key === 'ArrowRight') { e.preventDefault(); go(active + 1); }
@@ -88,6 +91,8 @@ export function Carousel({ children, label, autoPlay = false, interval = 4500, i
       onFocusCapture={(e) => { if ((e.target as HTMLElement).matches(':focus-visible')) setPaused(true); }}
       onBlurCapture={() => setPaused(false)}
       onTouchStart={pauseBriefly}
+      onMouseEnter={pauseOnHover ? () => setHovered(true) : undefined}
+      onMouseLeave={pauseOnHover ? () => setHovered(false) : undefined}
     >
       <div
         ref={track}

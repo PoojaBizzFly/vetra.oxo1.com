@@ -92,10 +92,10 @@ export function anomalyData(range: RangeKey, role: RoleKey) {
 }
 
 export const ALERTS = [
-  { severity: 'Critical', title: 'CHECKOUT_ERROR spiked 412% above baseline', meta: 'Payments · eu-west · 2m ago', tone: 'rose' },
+  { severity: 'Critical', title: 'CHECKOUT_ERROR spiked 412% above normal', meta: 'Payments · eu-west · 2m ago', tone: 'rose' },
   { severity: 'Warning', title: 'Idle ratio for HR Ops rose to 41%', meta: 'Active vs. Idle · 18m ago', tone: 'amber' },
-  { severity: 'Warning', title: 'Login failures from new ASN (bot pattern)', meta: 'Fingerprinting · 1h ago', tone: 'amber' },
-  { severity: 'Resolved', title: 'Funnel step “Started Form” recovered', meta: 'Auto-remediated by playbook · 3h ago', tone: 'emerald' },
+  { severity: 'Warning', title: 'Login failures from a new network (bot pattern)', meta: 'Fingerprinting · 1h ago', tone: 'amber' },
+  { severity: 'Resolved', title: 'Funnel step “Started Form” recovered', meta: 'Auto-fixed by playbook · 3h ago', tone: 'emerald' },
 ] as const;
 
 export const JOURNEYS = [

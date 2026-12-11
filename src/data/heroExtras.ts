@@ -1,4 +1,6 @@
 import { PAGE_COUNTS } from './pagesRegistry';
+import { TRIAL_DAYS, TRIAL_LABEL, PAID_PLANS, PAID_PLAN_NAMES, PLAN_CURRENCY, ENTRY_PRICE } from './plans.config';
+import { canonicalAliasPath } from '../lib/routeAlias';
 
 /**
  * Extra hero content shown under each page's headline: a short checklist of what the page offers
@@ -11,11 +13,10 @@ const EXACT: Record<string, HeroExtras> = {
   '/contact-us': {
     points: [
       'Sales and demo requests answered within one business day',
-      'Technical support in English and Hindi, Mon–Fri 9 AM–7 PM IST',
-      '24×7 phone line for Severity 1 incidents on paid plans',
-      'Security reviews, DPAs and procurement questionnaires handled by our compliance team',
+      'Technical support in English and Hindi from real engineers',
+      'Tailored demos using your own product and use case',
+      'Security reviews, data processing agreements and purchasing questionnaires handled by our compliance team',
     ],
-    facts: [['< 4 hrs', 'Email response'], ['2', 'Direct phone lines'], ['English · Hindi', 'Support languages']],
   },
   '/about': {
     points: [
@@ -37,12 +38,12 @@ const EXACT: Record<string, HeroExtras> = {
   },
   '/pricing': {
     points: [
-      'Start free with 1M events a month, no credit card required',
-      'Pay only for the events you track as you grow',
+      `Start with a ${TRIAL_LABEL}`,
+      `${PAID_PLAN_NAMES} plans, billed monthly in ${PLAN_CURRENCY}`,
       'Auto-capture, funnels and dashboards on every plan',
-      'Annual billing saves 20% on Growth and Enterprise',
+      'A plan finder that recommends the smallest plan that fits',
     ],
-    facts: [['Free', 'Starter plan'], ['14 days', 'Growth trial'], ['20%', 'Annual saving']],
+    facts: [[`${TRIAL_DAYS} days`, 'Free trial'], [String(PAID_PLANS.length), 'Monthly plans'], [ENTRY_PRICE, 'Starting price']],
   },
   '/features': {
     points: [
@@ -51,7 +52,7 @@ const EXACT: Record<string, HeroExtras> = {
       'Workflows, alerts and webhooks that act in real time',
       'Privacy masking, role-based access and audit logs built in',
     ],
-    facts: [[String(PAGE_COUNTS.features), 'Features'], ['6', 'Categories'], ['< 5 ms', 'Ingest latency']],
+    facts: [[String(PAGE_COUNTS.features), 'Features'], ['6', 'Categories'], ['< 5 ms', 'Collection latency']],
   },
   '/solutions': {
     points: [
@@ -91,17 +92,17 @@ const EXACT: Record<string, HeroExtras> = {
   },
   '/architecture': {
     points: [
-      'Edge ingest in about 4 ms at the 50th percentile',
-      'Durable queues with exactly-once processing',
-      'Streaming enrichment, AI scoring and warehouse sync',
+      'Edge data collection in about 4 ms at the median (p50)',
+      'Reliable queues that process each event exactly once',
+      'Live context added to events, AI scoring and warehouse sync',
       'Multi-region deployment with automatic failover',
     ],
-    facts: [['4.1 ms', 'p50 ingest'], ['4B+', 'Events a day'], ['99.99%', 'Uptime']],
+    facts: [['4.1 ms', 'Median collection time'], ['4B+', 'Events a day'], ['99.99%', 'Uptime']],
   },
   '/how-it-works': {
     points: [
       'Install one SDK or snippet in minutes',
-      'Every interaction captured and enriched automatically',
+      'Every interaction captured, with context added automatically',
       'Dashboards, funnels and AI insights update in real time',
       'Workflows act on behaviour the moment it happens',
     ],
@@ -134,20 +135,11 @@ const EXACT: Record<string, HeroExtras> = {
   },
   '/status': {
     points: [
-      'Live status of ingest, processing, dashboards and APIs',
+      'Live status of data collection, processing, dashboards and APIs',
       'Incident history with root-cause summaries',
       'Updates by email or webhook when something changes',
-      '99.99% uptime SLA on Enterprise plans',
+      '99.99% uptime SLA by custom agreement',
     ],
-  },
-  '/ama': {
-    points: [
-      'Ask about product, pricing, security, roadmap or careers',
-      'Use your name or ask completely anonymously',
-      'Answered by founders, engineers and specialists',
-      'Selected questions and answers published for everyone',
-    ],
-    facts: [['1 min', 'To ask'], ['5 days', 'Typical answer'], ['100%', 'Read by our team']],
   },
   '/recognition': {
     points: [
@@ -160,12 +152,12 @@ const EXACT: Record<string, HeroExtras> = {
   },
   '/deals': {
     points: [
-      '20% off every annual Growth and Enterprise plan',
+      '20% off paid plans billed yearly',
       'Free migration from your current analytics tool, done by our engineers',
       'Startup and education programmes with extra free events',
       'Onboarding in IST working hours from our team in India',
     ],
-    facts: [['20%', 'Annual saving'], ['₹0', 'Migration fee'], ['14 days', 'Free trial']],
+    facts: [['20%', 'Annual saving'], ['₹0', 'Migration fee'], [`${TRIAL_DAYS} days`, 'Free trial']],
   },
   '/sitemap': {
     points: [
@@ -212,6 +204,6 @@ const PREFIX: [string, HeroExtras][] = [
 ];
 
 export function heroExtrasFor(path: string): HeroExtras | undefined {
-  const p = path.replace(/\/+$/, '') || '/';
+  const p = canonicalAliasPath(path);
   return EXACT[p] ?? PREFIX.find(([pre]) => p.startsWith(pre))?.[1];
 }

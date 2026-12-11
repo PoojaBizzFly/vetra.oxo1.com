@@ -47,7 +47,7 @@ export function CodeBlock({ tabs, className, title }: { tabs: CodeTab[]; classNa
   const { copied, copy } = useCopy();
   const current = tabs[Math.min(active, tabs.length - 1)];
   return (
-    <div className={cn('overflow-hidden rounded-2xl border border-white/10 bg-[#0A0F1F] shadow-2xl shadow-black/30', className)}>
+    <div className={cn('ink overflow-hidden rounded-2xl border border-white/10 bg-[#0A0F1F] shadow-2xl shadow-black/30', className)}>
       <div className="flex items-center justify-between gap-2 border-b border-white/10 bg-white/[0.03] px-3">
         <div className="flex min-w-0 items-center gap-1 overflow-x-auto scrollbar-thin py-2">
           <div className="mr-2 hidden gap-1.5 sm:flex" aria-hidden="true">
@@ -89,7 +89,7 @@ export function CopyCommand({ command, className }: { command: string; className
   return (
     <button
       onClick={() => copy(command)}
-      className={cn('focus-ring group flex w-full items-center gap-3 rounded-xl border border-white/10 bg-[#0A0F1F] px-4 py-3 text-left font-mono text-sm text-slate-200 transition hover:border-brand/60', className)}
+      className={cn('ink focus-ring group flex w-full items-center gap-3 rounded-xl border border-white/10 bg-[#0A0F1F] px-4 py-3 text-left font-mono text-sm text-slate-200 transition hover:border-brand/60', className)}
       aria-label={`Copy command: ${command}`}
     >
       <Terminal className="h-4 w-4 shrink-0 text-pulse" />

@@ -13,6 +13,7 @@ import { DeepDive } from '../components/sections/DeepDive';
 import { SITE, absoluteUrl, useJsonLd } from '../lib/seo';
 import { cn, hash } from '../lib/utils';
 import NotFoundPage from './NotFoundPage';
+import { Accent, TC } from '../lib/titleCase';
 
 function ApiBody({ d }: { d: Doc }) {
   const api = getApiDetail(d);
@@ -27,7 +28,7 @@ function ApiBody({ d }: { d: Doc }) {
         <span className="rounded-md border border-line px-2 py-1 text-muted">Rate limit: <span className="font-medium text-fg">{api.rateLimit}</span></span>
         <span className="rounded-md border border-line px-2 py-1 text-muted">Version: <span className="font-medium text-fg">v1</span></span>
       </div>
-      <h2 id="parameters" className="mt-10 text-xl font-bold text-fg">Parameters</h2>
+      <h2 id="parameters" className="mt-10 text-xl font-bold text-fg"><TC>Parameters</TC></h2>
       <div className="mt-4 overflow-x-auto rounded-xl border border-line">
         <table className="w-full min-w-[520px] text-sm">
           <thead className="bg-card-2 text-left text-xs text-subtle"><tr><th className="px-4 py-2">Name</th><th className="px-4 py-2">Type</th><th className="px-4 py-2">Description</th></tr></thead>
@@ -42,11 +43,11 @@ function ApiBody({ d }: { d: Doc }) {
           </tbody>
         </table>
       </div>
-      <h2 id="request" className="mt-10 text-xl font-bold text-fg">Request</h2>
+      <h2 id="request" className="mt-10 text-xl font-bold text-fg"><TC>Request</TC></h2>
       <CodeBlock className="mt-4" tabs={[{ label: 'cURL', language: 'bash', code: api.curl }, { label: 'Node.js', language: 'ts', code: api.js }]} />
-      <h2 id="response" className="mt-10 text-xl font-bold text-fg">Response <span className="ml-2 rounded-md bg-growth/15 px-2 py-0.5 font-mono text-sm text-blue-700 dark:text-blue-300">{api.response.status}</span></h2>
+      <h2 id="response" className="mt-10 text-xl font-bold text-fg"><TC>Response <span className="ml-2 rounded-md bg-growth/15 px-2 py-0.5 font-mono text-sm text-blue-700 dark:text-blue-300">{api.response.status}</span></TC></h2>
       <CodeBlock className="mt-4" tabs={[{ label: 'response.json', language: 'json', code: api.response.body }]} title="response.json" />
-      <p className="mt-6 text-sm text-muted">Errors follow the standard format — see <Link to="/docs/error-400-bad-request" className="text-brand hover:underline">Error Codes</Link> and <Link to="/docs/rate-limits-and-quotas" className="text-brand hover:underline">Rate Limits</Link>.</p>
+      <p className="mt-6 text-sm text-muted">Errors follow the standard format. See <Link to="/docs/error-400-bad-request" className="text-brand hover:underline">Error Codes</Link> and <Link to="/docs/rate-limits-and-quotas" className="text-brand hover:underline">Rate Limits</Link>.</p>
     </>
   );
 }
@@ -57,13 +58,13 @@ function ErrorBody({ d }: { d: Doc }) {
     <>
       <div className={cn('mt-6 flex items-start gap-3 rounded-xl border p-4', e.retryable ? 'border-amber-500/30 bg-amber-500/10' : 'border-sky-500/30 bg-sky-500/10')}>
         {e.retryable ? <RotateCcw className="h-5 w-5 shrink-0 text-amber-500" /> : <Info className="h-5 w-5 shrink-0 text-sky-500" />}
-        <p className="text-sm text-fg">{e.retryable ? 'This error is retryable. Use exponential backoff with jitter and honour the Retry-After header.' : 'Do not retry this request unchanged — fix the cause below first.'}</p>
+        <p className="text-sm text-fg">{e.retryable ? 'This error can be retried. Use exponential backoff with jitter and honour the Retry-After header.' : 'Do not retry this request unchanged. Fix the cause below first.'}</p>
       </div>
-      <h2 className="mt-10 text-xl font-bold text-fg">Common causes</h2>
+      <h2 className="mt-10 text-xl font-bold text-fg"><TC>Common causes</TC></h2>
       <ul className="mt-4 list-disc space-y-2 pl-5 text-muted">{e.causes.map((c) => <li key={c}>{c}</li>)}</ul>
-      <h2 className="mt-10 text-xl font-bold text-fg">Example response</h2>
+      <h2 className="mt-10 text-xl font-bold text-fg"><TC>Example response</TC></h2>
       <CodeBlock className="mt-4" tabs={[{ label: `${e.code}.json`, language: 'json', code: e.example }]} title={`HTTP ${e.code}`} />
-      <h2 className="mt-10 text-xl font-bold text-fg">Other error codes</h2>
+      <h2 className="mt-10 text-xl font-bold text-fg"><TC>Other error codes</TC></h2>
       <div className="mt-4 flex flex-wrap gap-2">
         {docsData.filter((x) => x.section === 'Error Codes').map((x) => (
           <Link key={x.slug} to={`/docs/${x.slug}`} className={cn('rounded-lg border px-3 py-1.5 font-mono text-xs transition', x.slug === d.slug ? 'border-brand bg-brand/10 text-fg' : 'border-line text-muted hover:text-fg')}>{x.title}</Link>
@@ -86,7 +87,7 @@ function ChangelogBody({ d }: { d: Doc }) {
       <div className="mt-8 space-y-6">
         {groups.map((g) => (
           <div key={g.title} className="flat">
-            <h2 className="flex items-center gap-2 font-semibold text-fg"><g.icon className={cn('h-4 w-4', g.cls)} />{g.title}</h2>
+            <h2 className="flex items-center gap-2 font-semibold text-fg"><TC><g.icon className={cn('h-4 w-4', g.cls)} />{g.title}</TC></h2>
             <ul className="mt-3 space-y-2 text-sm text-muted">{g.items.map((x) => <li key={x}>• {x}</li>)}</ul>
           </div>
         ))}
@@ -117,11 +118,11 @@ function BlogBody({ d }: { d: Doc }) {
       <div className="mt-8 space-y-5 leading-relaxed text-muted">
         <p className="text-lg text-fg">{d.summary}</p>
         <p>When we started building Vetra, we made a bet: behavioural data is only valuable if it is complete, fast and trustworthy. That bet shaped every engineering decision, from the size of our SDK to how we replicate events before acknowledging them.</p>
-        <h2 className="pt-2 text-xl font-bold text-fg">The problem</h2>
-        <p>Traditional analytics pipelines trade latency for durability, or durability for cost. At billions of events per day, small inefficiencies compound into hours of lag and seven-figure infrastructure bills.</p>
+        <h2 className="pt-2 text-xl font-bold text-fg"><TC>The problem</TC></h2>
+        <p>Traditional analytics pipelines trade latency for durability, or durability for cost. At billions of events per day, small inefficiencies add up to hours of delay and seven-figure infrastructure bills.</p>
         <CodeBlock tabs={[{ label: 'example', language: 'ts', code: a.code }]} />
-        <h2 className="pt-2 text-xl font-bold text-fg">What we learned</h2>
-        <p>Measure first, then optimise the path users actually exercise. The biggest wins came not from exotic algorithms but from removing work: fewer serialisations, fewer network hops, fewer bytes.</p>
+        <h2 className="pt-2 text-xl font-bold text-fg"><TC>What we learned</TC></h2>
+        <p>Measure first, then optimise the paths users actually use. The biggest wins came not from clever new algorithms but from removing work: fewer serialisations, fewer network hops, fewer bytes.</p>
         <blockquote className="border-l-4 border-brand pl-4 text-fg italic">“The fastest event is the one you never have to re-send.”</blockquote>
         <p>If problems like these excite you, <Link to="/careers" className="text-brand hover:underline">we’re hiring</Link>.</p>
       </div>
@@ -139,16 +140,16 @@ function ArticleBody({ d }: { d: Doc }) {
       </div>
       {a.steps.map((s, i) => (
         <section key={s.title} className="mt-10">
-          <h2 id={`step-${i + 1}`} className="flex items-center gap-3 text-xl font-bold text-fg">
+          <h2 id={`step-${i + 1}`} className="flex items-center gap-3 text-xl font-bold text-fg"><TC>
             <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-brand/15 font-mono text-sm text-brand dark:text-blue-300">{i + 1}</span>{s.title}
-          </h2>
+          </TC></h2>
           <p className="mt-3 leading-relaxed text-muted">{s.text}</p>
           {i === 1 && <CodeBlock className="mt-4" tabs={[{ label: 'config.ts', language: 'ts', code: a.code }]} title="config.ts" />}
         </section>
       ))}
       {a.related.length > 0 && (
         <div className="mt-12">
-          <h2 className="text-lg font-bold text-fg">Related articles</h2>
+          <h2 className="text-lg font-bold text-fg"><TC>Related articles</TC></h2>
           <div className="mt-4 grid gap-3 sm:grid-cols-3">
             {a.related.map((r) => (
               <Link key={r.slug} to={`/docs/${r.slug}`} className="flat transition hover:border-brand/40">
@@ -166,7 +167,7 @@ export default function DocDetailPage() {
   const { slug = '' } = useParams();
   const d = getDoc(slug);
   // Keep the full title (plus " | Vetra") within the ~70 characters search results display.
-  usePageMeta(d ? (`${d.title} — ${d.section}`.length <= 60 ? `${d.title} — ${d.section}` : d.title) : 'Not found', d ? `${d.summary} Part of the Vetra developer documentation: examples, payloads, best practices and FAQs.` : undefined, d ? { keywords: [d.title, d.section, 'vetra docs', 'analytics api'], image: docImages(d.section, hash(d.slug))[0], type: 'article' } : { noindex: true });
+  usePageMeta(d ? (`${d.title}: ${d.section}`.length <= 60 ? `${d.title}: ${d.section}` : d.title) : 'Not found', d ? `${d.summary} Part of the Vetra developer documentation: examples, payloads, best practices and FAQs.` : undefined, d ? { keywords: [d.title, d.section, 'vetra docs', 'analytics api'], image: docImages(d.section, hash(d.slug))[0], type: 'article' } : { noindex: true });
   const { toast } = useToast();
   useJsonLd('article', d ? {
     '@type': d.section === 'Engineering Blog' ? 'BlogPosting' : 'TechArticle',
@@ -189,7 +190,7 @@ export default function DocDetailPage() {
       <article className="min-w-0">
         <Breadcrumbs items={[{ label: 'Docs', to: '/docs' }, { label: d.section, to: `/docs/${docsData.find((x) => x.section === d.section)!.slug}` }, { label: d.title }]} />
         <p className="text-sm font-semibold text-pulse">{d.section}</p>
-        <h1 className="mt-2 text-3xl font-bold tracking-tight text-fg sm:text-4xl">{d.title}</h1>
+        <h1 className="mt-2 text-3xl font-bold tracking-tight text-fg sm:text-4xl"><Accent>{d.heading ?? d.title}</Accent></h1>
         {d.section !== 'Engineering Blog' && d.section !== 'Guides & Tutorials' && d.section !== 'Getting Started' && d.section !== 'SDK Guides' && d.section !== 'Core Concepts' && <p className="mt-3 text-lg text-muted">{d.summary}</p>}
 
         {d.section === 'API Reference' ? <ApiBody d={d} />

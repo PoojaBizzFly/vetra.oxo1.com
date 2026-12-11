@@ -21,11 +21,13 @@ import { hash, pickMany } from '../lib/utils';
 import { DeepDive } from '../components/sections/DeepDive';
 import { featureImages } from '../data/media';
 import NotFoundPage from './NotFoundPage';
+import { Accent, TC } from '../lib/titleCase';
+import { LiveViewPreview, hasLiveView } from '../components/sections/LiveViewsBento';
 
 export default function FeatureDetailPage() {
   const { slug = '' } = useParams();
   const f = getFeature(slug);
-  usePageMeta(f ? `${f.name} — ${f.category} Feature` : 'Not found', f ? `${f.summary} See how ${f.name} works, real event examples, benchmarks and FAQs.` : undefined, f ? { keywords: [f.name, `${f.name.toLowerCase()} software`, f.category], image: featureImages(f.category, hash(f.slug))[0], type: 'product' } : { noindex: true });
+  usePageMeta(f ? `${f.name}: ${f.category} Feature` : 'Not found', f ? `${f.summary} See how ${f.name} works, real event examples, benchmarks and FAQs.` : undefined, f ? { keywords: [f.name, `${f.name.toLowerCase()} software`, f.category], image: featureImages(f.category, hash(f.slug))[0], type: 'product' } : { noindex: true });
   const { openAuth } = useModals();
   const t = useChartTokens();
   const detail = useMemo(() => (f ? getFeatureDetail(f) : null), [f]);
@@ -41,11 +43,11 @@ export default function FeatureDetailPage() {
         subtitle={f.summary}
         aside={
           <BrowserFrame url={`app.vetra.oxo1.com/${f.slug}`}>
-            <div className="relative h-72 overflow-hidden bg-[#0A0F1F] sm:h-80">
+            {hasLiveView(f.slug) ? <div className="h-64 sm:h-72"><LiveViewPreview slug={f.slug} title={f.name} /></div> : (
+            <div className="ink relative h-72 overflow-hidden bg-[#0A0F1F] sm:h-80">
               <LoopVideo index={hash(f.slug) % 3} />
               <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 p-6 text-center">
-                <motion.span className="flex h-16 w-16 items-center justify-center rounded-2xl border border-white/10 bg-white/10 text-sky-300 backdrop-blur"
-                  animate={{ y: [0, -8, 0] }} transition={{ duration: 4, repeat: Infinity }}>
+                <motion.span className="flex h-16 w-16 items-center justify-center rounded-2xl border border-white/10 bg-white/10 text-sky-300 backdrop-blur">
                   <Icon name={f.icon} className="h-8 w-8" />
                 </motion.span>
                 <p className="text-lg font-semibold text-white">{f.name}</p>
@@ -56,6 +58,7 @@ export default function FeatureDetailPage() {
                 </div>
               </div>
             </div>
+            )}
           </BrowserFrame>
         }
       >
@@ -78,7 +81,7 @@ export default function FeatureDetailPage() {
 
       <section className="container-x mt-20 grid gap-10 lg:grid-cols-2 lg:items-center">
         <Reveal>
-          <h2 className="text-3xl font-bold tracking-tight text-fg">Why teams choose {f.name}</h2>
+          <h2 className="text-3xl font-bold tracking-tight text-fg"><Accent>Why teams choose it</Accent></h2>
           <ul className="mt-6 space-y-3">
             {detail.benefits.map((b) => (
               <li key={b} className="flex items-start gap-3"><span className="mt-0.5 flex h-5 w-5 items-center justify-center rounded-full bg-growth/15"><Check className="h-3.5 w-3.5 text-growth" /></span><span className="text-muted">{b}</span></li>
@@ -105,7 +108,7 @@ export default function FeatureDetailPage() {
       </section>
 
       <section className="container-x mt-20">
-        <h2 className="text-center text-3xl font-bold tracking-tight text-fg">Get started in four steps</h2>
+        <h2 className="text-center text-3xl font-bold tracking-tight text-fg"><Accent>Get started in four steps</Accent></h2>
         <div className="mt-10 grid gap-8 lg:grid-cols-2">
           <ol className="space-y-4">
             {detail.steps.map(([title, text], i) => (
@@ -128,12 +131,12 @@ export default function FeatureDetailPage() {
         ]} />
 
       <section className="container-x mt-20">
-        <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-1"><h2 className="text-2xl font-bold text-fg">Used by teams in</h2><Link to="/solutions" className="text-sm font-semibold text-brand hover:underline">All solutions →</Link></div>
+        <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-1"><h2 className="text-2xl font-bold text-fg"><TC>Used by teams in</TC></h2><Link to="/solutions" className="text-sm font-semibold text-brand hover:underline">All solutions →</Link></div>
         <div className="mt-6 grid gap-4 md:grid-cols-3">{solutions.map((s) => <SolutionCard key={s.slug} s={s} />)}</div>
-        <div className="mt-14 flex flex-wrap items-end justify-between gap-x-4 gap-y-1"><h2 className="text-2xl font-bold text-fg">Related features</h2><Link to="/features" className="text-sm font-semibold text-brand hover:underline">All features →</Link></div>
+        <div className="mt-14 flex flex-wrap items-end justify-between gap-x-4 gap-y-1"><h2 className="text-2xl font-bold text-fg"><TC>Related features</TC></h2><Link to="/features" className="text-sm font-semibold text-brand hover:underline">All features →</Link></div>
         <div className="mt-6 grid gap-4 md:grid-cols-3">{detail.related.map((r) => <FeatureCard key={r.slug} f={r} />)}</div>
       </section>
-      <CTASection title={`Start using ${f.name} today`} />
+      <CTASection title="Start using it today" />
     </>
   );
 }

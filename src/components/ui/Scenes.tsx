@@ -13,18 +13,18 @@ export const SCENES = ['globe', 'helix', 'torus', 'wave', 'galaxy', 'funnel', 'l
 export type SceneName = (typeof SCENES)[number];
 
 export const SCENE_LABEL: Record<SceneName, string> = {
-  globe: 'Global edge network', helix: 'Event DNA helix', torus: 'Usage torus', wave: 'Behaviour wavefield', galaxy: 'User galaxy',
-  funnel: 'Conversion funnel', lattice: 'Data lattice', dome: 'Security dome', gyro: 'Realtime gyroscope', blob: 'Living metric sphere',
+  globe: 'Global edge network', helix: 'Event DNA helix', torus: 'Usage ring', wave: 'Behaviour waves', galaxy: 'User galaxy',
+  funnel: 'Conversion funnel', lattice: 'Data grid', dome: 'Security dome', gyro: 'Real-time gyroscope', blob: 'Living metric sphere',
   discs: 'Storage tiers', knot: 'Integration knot', cubes: 'Nested data cubes', bars: 'Metric city', cards: 'Insight carousel',
 };
 
 export const PALETTES = [
-  ['#3b82f6', '#60a5fa', '#1d4ed8'],
-  ['#2563eb', '#93c5fd', '#38bdf8'],
-  ['#1d4ed8', '#3b82f6', '#bfdbfe'],
-  ['#60a5fa', '#2563eb', '#0ea5e9'],
-  ['#38bdf8', '#3b82f6', '#1e40af'],
-  ['#1e40af', '#60a5fa', '#93c5fd'],
+  ['#6366f1', '#818cf8', '#4338ca'],
+  ['#4f46e5', '#a5b4fc', '#a78bfa'],
+  ['#4338ca', '#6366f1', '#bfdbfe'],
+  ['#818cf8', '#4f46e5', '#3b82f6'],
+  ['#a78bfa', '#6366f1', '#3730a3'],
+  ['#3730a3', '#818cf8', '#a5b4fc'],
 ] as const;
 type Palette = (typeof PALETTES)[number];
 
@@ -33,7 +33,7 @@ const PATH_SCENES: Record<string, [SceneName, number]> = {
   '/features': ['wave', 0], '/solutions': ['cards', 2], '/integrations': ['helix', 4], '/docs': ['discs', 0],
   '/case-studies': ['bars', 1], '/pricing': ['torus', 2], '/about': ['galaxy', 2], '/careers': ['blob', 3],
   '/security': ['dome', 1], '/architecture': ['lattice', 0], '/how-it-works': ['funnel', 4], '/demo': ['cubes', 2],
-  '/contact-us': ['globe', 0], '/partners': ['knot', 3], '/status': ['gyro', 1], '/sitemap': ['lattice', 5], '/recognition': ['dome', 3], '/deals': ['knot', 1], '/ama': ['globe', 2],
+  '/contact-us': ['globe', 0], '/partners': ['knot', 3], '/status': ['gyro', 1], '/sitemap': ['lattice', 5], '/recognition': ['dome', 3], '/deals': ['knot', 1],
 };
 
 export function sceneFor(key: string, offset = 0): { scene: SceneName; palette: number } {
@@ -291,7 +291,7 @@ function BarCity({ palette, className, label }: { palette: Palette; className?: 
 /* ------------------------------------------------------------------------------------------ */
 
 const RING_CARDS: [LucideIcon, string, string][] = [
-  [Activity, 'Active users', '24.8k'], [BarChart3, 'Conversion', '+18%'], [BrainCircuit, 'AI insight', '3 new'], [Gauge, 'Ingest p50', '4.1ms'],
+  [Activity, 'Active users', '24.8k'], [BarChart3, 'Conversion', '+18%'], [BrainCircuit, 'AI insight', '3 new'], [Gauge, 'Median latency', '4.1ms'],
   [ShieldCheck, 'PII masked', '100%'], [Zap, 'Workflows', '412'], [Globe2, 'Regions', '3'], [MousePointerClick, 'Clicks / s', '9.2k'],
 ];
 

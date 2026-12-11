@@ -34,6 +34,8 @@ try {
   for (const file of files) {
     const src = readFileSync(file, 'utf8');
     for (const m of src.matchAll(linkRe)) {
+      // Sample event payloads (endpoint: '/signup') describe a customer's app, not links on this site.
+      if (/endpoint:\s*$/.test(src.slice(Math.max(0, m.index - 12), m.index))) continue;
       checked++;
       if (!paths.has(m[1])) { failed = true; console.error(`BROKEN ${m[1]}  (${file})`); }
     }

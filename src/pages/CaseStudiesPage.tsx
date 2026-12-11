@@ -7,7 +7,6 @@ import { usePageMeta } from '../hooks/usePageMeta';
 import { caseStudiesData } from '../data/caseStudiesData';
 import { cn } from '../lib/utils';
 import { DeepDive } from '../components/sections/DeepDive';
-import { IMAGES } from '../data/media';
 
 export default function CaseStudiesPage() {
   usePageMeta('Customer Case Studies', 'Real results from teams using Vetra: higher activation, lower churn, fraud stopped in minutes and millions saved through behaviour analytics and automation.', { keywords: ['analytics case studies', 'customer stories', 'product analytics results'] });
@@ -16,7 +15,7 @@ export default function CaseStudiesPage() {
   const list = useMemo(() => caseStudiesData.filter((c) => ind === 'All' || c.industry === ind), [ind]);
   return (
     <>
-      <PageHero crumbs={[{ label: 'Case Studies' }]} eyebrow={`${caseStudiesData.length} customer stories`} title={<>Real teams. <span className="text-gradient">Measurable results.</span></>}
+      <PageHero crumbs={[{ label: 'Case Studies' }]} eyebrow={`${caseStudiesData.length} Customer Stories`} title={<>Real teams. <span className="text-gradient">Measurable results.</span></>}
         subtitle="See how companies across industries use Vetra to understand behaviour, automate operations and stay secure." />
       <section className="container-x">
         <div className="scrollbar-thin flex gap-2 overflow-x-auto pb-2">
@@ -28,7 +27,7 @@ export default function CaseStudiesPage() {
           {list.map((c) => <StaggerItem key={c.slug}><CaseStudyCard c={c} /></StaggerItem>)}
         </Stagger>
       </section>
-      <DeepDive kind="platform" name="customer outcomes" topic="cx" slug="hub-cases" image={IMAGES.teamWin} />
+      <DeepDive kind="platform" name="customer outcomes" topic="cx" slug="hub-cases" scene="growth" />
       <CTASection title="Become our next success story" />
     </>
   );

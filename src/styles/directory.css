@@ -1,0 +1,20 @@
+/* Generated site-architecture pages (pages/DirectoryEntryPage.tsx). Motion only runs when the visitor allows it
+   and every animation ends at full opacity, so content is never left hidden. */
+.dx-flow{background:linear-gradient(to bottom,var(--color-brand,#4f46e5) 50%,transparent 50%) 0 0/1px 8px repeat-y;opacity:.55}
+.dx-shimmer{background:linear-gradient(110deg,#4338ca 0%,#7c3aed 40%,#a78bfa 50%,#7c3aed 60%,#4338ca 100%) 0 0/250% 100%}
+@media (prefers-reduced-motion: no-preference){
+  .dx-pop{animation:dx-pop .7s cubic-bezier(.22,1,.36,1) both}
+  .dx-check{animation:dx-check .5s cubic-bezier(.22,1,.36,1) both;animation-delay:calc(.25s + var(--i,0) * .12s)}
+  .dx-badge{animation:dx-badge .45s cubic-bezier(.22,1,.36,1) both;animation-delay:calc(.35s + var(--i,0) * .07s)}
+  .dx-flow{animation:dx-flow 1.2s linear infinite}
+  .dx-shimmer{animation:dx-shimmer 3.2s linear infinite}
+  .dx-offer-card{animation:dx-offer .8s cubic-bezier(.22,1,.36,1) both}
+  .dx-card,.dx-offer{transition:transform .25s ease,border-color .25s ease,box-shadow .25s ease}
+  .dx-offer:hover{transform:translateY(-3px);box-shadow:0 18px 40px -24px rgb(79 70 229/.45)}
+}
+@keyframes dx-pop{from{opacity:.001;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes dx-check{from{opacity:.001;transform:scale(.92)}to{opacity:1;transform:none}}
+@keyframes dx-badge{from{opacity:.001;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes dx-flow{to{background-position:0 8px}}
+@keyframes dx-shimmer{to{background-position:-250% 0}}
+@keyframes dx-offer{from{opacity:.001;transform:translateY(18px) rotate(-1deg)}to{opacity:1;transform:none}}

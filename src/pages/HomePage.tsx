@@ -1,46 +1,56 @@
-import { lazy, Suspense, useState } from 'react';
+import { lazy, Suspense, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { m as motion, type Variants } from 'framer-motion';
-import { Activity, ArrowRight, BrainCircuit, CheckCircle2, EyeOff, MessageCircleQuestion, MousePointerClick, PlayCircle, ShieldCheck, Sparkles, Timer, Zap, Quote } from 'lucide-react';
+import { m as motion } from 'framer-motion';
+import { Activity, ArrowRight, BrainCircuit, CheckCircle2, MousePointerClick, PlayCircle, ShieldCheck, Sparkles, Timer, Zap } from 'lucide-react';
 import { Button, ButtonLink } from '../components/ui/Button';
 import { SectionHeading } from '../components/ui/SectionHeading';
 import { Reveal, Stagger, StaggerItem } from '../components/ui/Reveal';
 import { Counter } from '../components/ui/Counter';
 import { CodeBlock } from '../components/ui/CodeBlock';
-import { LoopVideo, SmartImage } from '../components/ui/Media';
+import { LoopVideo } from '../components/ui/Media';
 import { Icon } from '../components/ui/Icon';
 import { PipelineFlow } from '../components/sections/PipelineFlow';
-import { CaseStudyCard, FeatureCard } from '../components/sections/Cards';
 import { CTASection } from '../components/sections/CTASection';
 import { useModals } from '../hooks/useModals';
 import { usePageMeta } from '../hooks/usePageMeta';
 import { featuresData, FEATURE_CATEGORIES, CATEGORY_META } from '../data/featuresData';
-import { solutionsData } from '../data/solutionsData';
 import { integrationsData } from '../data/integrationsData';
-import { caseStudiesData } from '../data/caseStudiesData';
-import { IMAGES } from '../data/media';
-import { Carousel } from '../components/ui/Carousel';
+import { ProofCarousel } from '../components/sections/ProofCarousel';
+import { LiveViewsCarousel } from '../components/sections/LiveViewsBento';
+import { IntegrationPills } from '../components/sections/IntegrationPills';
 import { FlipCard, MetricCube, Tilt3D } from '../components/ui/Motion3D';
-import { Globe3D, MotionPlayer, Orbit3D } from '../components/ui/Scenes3D';
-import { VideoFrame } from '../components/ui/Media';
+import { MotionPlayer } from '../components/ui/Scenes3D';
+import { EdgeResidencyRouting } from '../components/sections/EdgeResidencyRouting';
 import { softwareLd, useJsonLd } from '../lib/seo';
-import type { IconName } from '../components/ui/Icon';
 import { PAGE_COUNTS } from '../data/pagesRegistry';
 import { cn } from '../lib/utils';
 import { isFirstPage } from '../lib/hydration';
+import { finePointer, gsap, useGsap } from '../lib/motion';
 import { PageContent } from '../components/sections/PageContent';
 import { HomeComparison, HomeIndia, HomeProblems, HomeRoles, HomeSteps, HomeTimeline } from '../components/sections/HomeContent';
 import { PAGE_COPY } from '../data/pageContent';
+import { Accent, TC } from '../lib/titleCase';
+import { TopicScene } from '../components/ui/TopicScene';
+import { TRIAL_LABEL, PRICE_FROM } from '../data/plans.config';
 
-const heroContainer: Variants = { hidden: {}, show: { transition: { staggerChildren: 0.1, delayChildren: 0.1 } } };
-const heroItem: Variants = { hidden: { opacity: 0, y: 24, filter: 'blur(6px)' }, show: { opacity: 1, y: 0, filter: 'blur(0px)', transition: { duration: 0.7, ease: [0.22, 1, 0.36, 1] } } };
 
 // Chart-heavy sections load on demand, so the charts library is not downloaded before the page is usable.
 const AnalyticsShowcase = lazy(() => import('../components/sections/AnalyticsShowcase').then((m) => ({ default: m.AnalyticsShowcase })));
+/** Own component so the auto-cycling action only re-renders this section, not the whole home page. */
+function HomeSimulator() {
+  const [action, setAction] = useState('SAVE_EMPLOYEE');
+  return (
+    <section className="container-x mt-28">
+      <SectionHeading eyebrow="Try It Now" title={<>Send a <span className="text-gradient">test event</span></>}
+        subtitle={<>Watch <code className="rounded-md bg-card-2 px-1.5 py-0.5 font-mono text-[0.85em] text-fg">tracker.track({"{"} action: '{action}' {"}"})</code> flow through a simulated pipeline. Pick an action to send your own.</>} />
+      <Reveal className="mt-12"><Suspense fallback={<SectionLoader h="h-[420px]" />}><LiveSimulator autoPlay onActionChange={setAction} /></Suspense></Reveal>
+    </section>
+  );
+}
+
 const LiveSimulator = lazy(() => import('../components/sections/LiveSimulator').then((m) => ({ default: m.LiveSimulator })));
 const SectionLoader = ({ h }: { h: string }) => <div className={cn('glass flex items-center justify-center text-xs text-subtle', h)} role="status">Loading interactive preview…</div>;
 
-const LOGOS = ['Northwind', 'Lumen', 'Kestrel', 'Carebridge', 'Quanta', 'Meridian', 'Atlas', 'Orbit', 'Helix', 'Pulse', 'Granite', 'Voyage'];
 
 const SPARK = Array.from({ length: 20 }, (_, i) => ({ v: 30 + Math.sin(i / 2) * 10 + i * 2.2 + (i % 3) * 3 }));
 
@@ -53,21 +63,21 @@ function Sparkline({ values }: { values: number[] }) {
     <svg viewBox="0 0 100 40" preserveAspectRatio="none" className="h-full w-full" aria-hidden="true">
       <defs>
         <linearGradient id="hero-g" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#93C5FD" stopOpacity={0.5} />
-          <stop offset="100%" stopColor="#93C5FD" stopOpacity={0} />
+          <stop offset="0%" stopColor="#a5b4fc" stopOpacity={0.5} />
+          <stop offset="100%" stopColor="#a5b4fc" stopOpacity={0} />
         </linearGradient>
       </defs>
       <path d={`${line} L100,40 L0,40 Z`} fill="url(#hero-g)" />
-      <path d={line} fill="none" stroke="#93C5FD" strokeWidth={2} vectorEffect="non-scaling-stroke" strokeLinejoin="round" />
+      <path d={line} fill="none" stroke="#a5b4fc" strokeWidth={2} vectorEffect="non-scaling-stroke" strokeLinejoin="round" />
     </svg>
   );
 }
 
 function HeroVisual() {
   return (
-    <div className="relative">
+    <div className="relative" data-tilt>
       <div className="absolute -inset-6 rounded-[2rem] bg-gradient-to-tr from-brand/30 via-cobalt/10 to-pulse/30 blur-2xl" aria-hidden="true" />
-      <div className="relative overflow-hidden rounded-3xl border border-white/10 bg-[#0A0F1F] shadow-2xl">
+      <div className="ink relative overflow-hidden rounded-3xl border border-white/10 bg-[#0A0F1F] shadow-2xl">
         <div className="relative h-[300px] sm:h-[350px]">
           <LoopVideo index={0} />
           {/* Mini dashboard overlay */}
@@ -101,29 +111,68 @@ function HeroVisual() {
       </div>
 
       {/* Floating metric badges */}
-      <motion.div className="glass absolute -left-6 top-[48%] z-10 hidden items-center !bg-card/95 shadow-xl shadow-black/30 gap-2.5 px-3 py-2.5 sm:flex" animate={{ y: [0, -10, 0] }} transition={{ duration: 5, repeat: Infinity, ease: 'easeInOut' }}>
+      <div data-depth="1.6" className="glass absolute -left-6 top-[48%] z-10 hidden items-center !bg-card/95 shadow-xl shadow-black/30 gap-2.5 px-3 py-2.5 sm:flex">
         <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-growth/15 text-growth"><Activity className="h-4 w-4" /></span>
         <div><p className="text-[10px] text-subtle">Conversion</p><p className="text-sm font-bold text-fg">+37.2%</p></div>
-      </motion.div>
-      <motion.div className="glass absolute -right-4 top-1/3 z-10 hidden items-center !bg-card/95 shadow-xl shadow-black/30 gap-2.5 px-3 py-2.5 sm:flex" animate={{ y: [0, 12, 0] }} transition={{ duration: 6, repeat: Infinity, ease: 'easeInOut', delay: 1 }}>
+      </div>
+      <div data-depth="2.2" className="glass absolute -right-4 top-1/3 z-10 hidden items-center !bg-card/95 shadow-xl shadow-black/30 gap-2.5 px-3 py-2.5 sm:flex">
         <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-rose-500/15 text-rose-500"><BrainCircuit className="h-4 w-4" /></span>
         <div><p className="text-[10px] text-subtle">AI anomaly</p><p className="text-sm font-bold text-fg">Checkout spike</p></div>
-      </motion.div>
-      <motion.div className="glass absolute -bottom-5 left-10 z-10 hidden items-center !bg-card/95 shadow-xl shadow-black/30 gap-2.5 px-3 py-2.5 sm:flex" animate={{ y: [0, -8, 0] }} transition={{ duration: 4.5, repeat: Infinity, ease: 'easeInOut', delay: 0.5 }}>
+      </div>
+      <div data-depth="1.2" className="glass absolute -bottom-5 left-10 z-10 hidden items-center !bg-card/95 shadow-xl shadow-black/30 gap-2.5 px-3 py-2.5 sm:flex">
         <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-pulse/15 text-pulse"><Timer className="h-4 w-4" /></span>
         <div><p className="text-[10px] text-subtle">Idle detected</p><p className="text-sm font-bold text-fg">HR Ops · 41%</p></div>
-      </motion.div>
+      </div>
     </div>
   );
 }
 
-const LIVE_VIEWS: { title: string; kicker: string; text: string; metric: string; url: string; to: string; icon: IconName }[] = [
-  { title: 'Real-time event stream', kicker: 'Live ingest', text: 'Watch every click, page view and API call land in milliseconds, validated and enriched at the edge.', metric: 'p50 4.1ms · 12,480 ev/s', url: 'app.vetra.oxo1.com/live/events', to: '/how-it-works', icon: 'activity' },
-  { title: 'User journeys & funnels', kicker: 'Analyze', text: 'See the exact paths users take to convert, and the step where they leave, across web and mobile.', metric: 'Checkout funnel +18%', url: 'app.vetra.oxo1.com/funnels/checkout', to: '/features/funnel-analytics', icon: 'filter' },
-  { title: 'AI anomaly detection', kicker: 'AI intelligence', text: 'Models learn your baselines and flag spikes, drops and regressions with a ranked root cause.', metric: 'Detected in 42s', url: 'app.vetra.oxo1.com/alerts/anomalies', to: '/features/ai-anomaly-detection', icon: 'brain' },
-  { title: 'Global traffic & residency', kicker: 'Platform', text: 'A live map of traffic by region, pinned to US, EU or India storage for data-residency compliance.', metric: '42 PoPs · 3 regions', url: 'app.vetra.oxo1.com/infra/regions', to: '/features/data-residency-controls', icon: 'globe' },
-  { title: 'Active vs. idle time', kicker: 'Engagement', text: 'Separate genuine engagement from open tabs to measure real productivity and learning time.', metric: '74% active · 26% idle', url: 'app.vetra.oxo1.com/engagement/active', to: '/features/active-vs-idle-time-tracker', icon: 'timer' },
-];
+
+/**
+ * Hero motion (GSAP): a staggered entrance timeline (headline lines, copy, the CTAs, ticks,
+ * then the dashboard rising in 3D) plus mouse-driven parallax: the dashboard tilts on rotateX/Y and
+ * the floating metric badges drift at different depths. On the very first page view the entrance
+ * waits for the preloader's iris to open; if there is no preloader the prerendered hero simply stays.
+ */
+function useHeroMotion(root: React.RefObject<HTMLElement | null>, first: boolean) {
+  useGsap(root, (el) => {
+    const done = { clearProps: 'transform,opacity,visibility' };
+    const tl = gsap.timeline({ paused: true, defaults: { ease: 'power3.out' } });
+    tl.fromTo('[data-hero="title"] > span', { y: 46, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.9, stagger: 0.14, ...done })
+      .fromTo('[data-hero="copy"]', { y: 24, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.7, ...done }, '-=0.55')
+      .fromTo('[data-hero="cta"] > *', { y: 18, scale: 0.94, autoAlpha: 0 }, { y: 0, scale: 1, autoAlpha: 1, duration: 0.55, stagger: 0.08, ...done }, '-=0.45')
+      .fromTo('[data-hero="ticks"] > *', { y: 10, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.4, stagger: 0.06, ...done }, '-=0.35')
+      .fromTo('[data-hero-visual]', { y: 60, rotationX: 14, autoAlpha: 0, transformPerspective: 1200 }, { y: 0, rotationX: 0, autoAlpha: 1, duration: 1.1, ...done }, 0.2);
+
+    const preloading = first && !document.documentElement.hasAttribute('data-preloaded') && !!document.querySelector('.vp-root');
+    let failsafe = 0;
+    const play = () => { window.clearTimeout(failsafe); tl.play(); };
+    if (!first) tl.play();
+    else if (preloading) { window.addEventListener('vetra:preloader-exit', play, { once: true }); failsafe = window.setTimeout(play, 6000); }
+    else tl.progress(1); // first paint already showed the hero: keep it exactly as rendered
+
+    // Mouse parallax (fine pointers only).
+    let off = () => {};
+    const tilt = el.querySelector<HTMLElement>('[data-tilt]');
+    if (tilt && finePointer()) {
+      gsap.set(tilt, { transformPerspective: 1100 });
+      const rx = gsap.quickTo(tilt, 'rotationX', { duration: 0.6, ease: 'power3.out' });
+      const ry = gsap.quickTo(tilt, 'rotationY', { duration: 0.6, ease: 'power3.out' });
+      const layers = Array.from(el.querySelectorAll<HTMLElement>('[data-depth]')).map((b) => ({ d: Number(b.dataset.depth), x: gsap.quickTo(b, 'x', { duration: 0.8, ease: 'power3.out' }), y: gsap.quickTo(b, 'y', { duration: 0.8, ease: 'power3.out' }) }));
+      const move = (e: PointerEvent) => {
+        const r = el.getBoundingClientRect();
+        const px = (e.clientX - r.left) / r.width - 0.5, py = (e.clientY - r.top) / r.height - 0.5;
+        ry(px * 9); rx(-py * 7);
+        layers.forEach((l) => { l.x(px * 14 * l.d); l.y(py * 12 * l.d); });
+      };
+      const leave = () => { rx(0); ry(0); layers.forEach((l) => { l.x(0); l.y(0); }); };
+      el.addEventListener('pointermove', move);
+      el.addEventListener('pointerleave', leave);
+      off = () => { el.removeEventListener('pointermove', move); el.removeEventListener('pointerleave', leave); };
+    }
+    return () => { off(); window.clearTimeout(failsafe); window.removeEventListener('vetra:preloader-exit', play); };
+  }, [first]);
+}
 
 const CODE_TABS = [
   { label: 'React', language: 'tsx', code: `import { VetraProvider, useTrack } from '@vetra/react';
@@ -153,83 +202,50 @@ vetra.track(user_id=user.id, action="EXPORT_REPORT", properties={"format": "csv"
 
 export default function HomePage() {
   useJsonLd('software', softwareLd());
-  usePageMeta('', 'Vetra captures every user action automatically, analyses behaviour with AI and triggers workflows in real time. 70+ SDKs, sub-5ms ingest, SOC 2 Type II. Start free.', { keywords: ['ai analytics platform', 'user behaviour analytics'] });
+  usePageMeta('', 'Vetra captures every user action automatically, analyses behaviour with AI and triggers workflows in real time. 70+ SDKs, under-5ms capture, SOC 2 Type II. Start free.', { keywords: ['ai analytics platform', 'user behaviour analytics'] });
   const { openAuth } = useModals();
   const first = isFirstPage();
+  const hero = useRef<HTMLElement>(null);
+  useHeroMotion(hero, first);
   const [cat, setCat] = useState(FEATURE_CATEGORIES[0]);
-  const industries = solutionsData.filter((s) => s.kind === 'industry').slice(0, 12);
 
   return (
     <>
       {/* HERO */}
-      <section className="relative overflow-hidden pb-20 pt-10 sm:pt-16">
+      <section ref={hero} className="relative overflow-hidden pb-20 pt-10 sm:pt-16">
         <div className="grid-bg pointer-events-none absolute inset-0" aria-hidden="true" />
         <div className="pointer-events-none absolute -top-32 left-1/4 h-96 w-96 rounded-full bg-brand/30 blur-[120px]" aria-hidden="true" />
         <div className="pointer-events-none absolute right-0 top-40 h-80 w-80 rounded-full bg-pulse/20 blur-[120px]" aria-hidden="true" />
         <div className="container-x relative grid items-center gap-12 lg:grid-cols-[1.15fr_1fr]">
-          <motion.div variants={heroContainer} initial={first ? false : 'hidden'} animate="show">
-            <motion.h1 variants={heroItem} className="text-4xl font-bold leading-[1.05] tracking-tight text-fg sm:text-6xl lg:text-[4.2rem]">
-              Understand every user action. <span className="text-gradient">Automate what comes next.</span>
-            </motion.h1>
-            <motion.p variants={heroItem} className="mt-6 max-w-xl text-lg leading-relaxed text-muted">
-              vetra.oxo1.com captures user activity automatically, explains behaviour with AI, and triggers intelligent workflows in real time — with privacy built in from the first byte.
-            </motion.p>
-            <motion.div variants={heroItem} className="mt-8 flex flex-col gap-3 sm:flex-row">
+          <div>
+            <h1 data-hero="title" className="text-4xl font-bold leading-[1.05] tracking-tight text-fg sm:text-6xl lg:text-[4.2rem]">
+              <span className="inline-block">See Every Action.</span> <span className="text-gradient inline">Automate What’s Next.</span>
+            </h1>
+            <p data-hero="copy" className="mt-6 max-w-xl text-lg leading-relaxed text-muted">
+              vetra.oxo1.com captures user activity automatically, explains behaviour with AI, and triggers intelligent workflows in real time, with privacy built in from the first byte.
+            </p>
+            <div data-hero="cta" className="mt-8 flex flex-col gap-3 sm:flex-row">
               <Button size="lg" onClick={() => openAuth('signup')}>Start free trial <ArrowRight className="h-4 w-4" /></Button>
               <ButtonLink to="/demo" size="lg" variant="secondary"><PlayCircle className="h-4 w-4" /> Explore live demo</ButtonLink>
-              <ButtonLink to="/ama" size="lg" variant="secondary" className="border-amber-400/60 text-amber-600 hover:border-amber-400 dark:text-amber-300"><MessageCircleQuestion className="h-4 w-4" /> Ask Me Anything</ButtonLink>
-            </motion.div>
-            <motion.ul variants={heroItem} className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted">
-              {['10M events free', 'No credit card', 'SOC 2 Type II', '5-minute setup'].map((t) => (
+            </div>
+            <ul data-hero="ticks" className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted">
+              {[TRIAL_LABEL, `Plans ${PRICE_FROM}`, 'SOC 2 Type II', '5-minute setup'].map((t) => (
                 <li key={t} className="flex items-center gap-1.5"><CheckCircle2 className="h-4 w-4 text-growth" />{t}</li>
               ))}
-            </motion.ul>
-          </motion.div>
-          <motion.div initial={first ? false : { opacity: 0, y: 40, rotateX: 8 }} animate={{ opacity: 1, y: 0, rotateX: 0 }} transition={{ duration: 0.9, delay: 0.3, ease: [0.22, 1, 0.36, 1] }} style={{ perspective: 1200 }} className="relative">
-            <Orbit3D size={460} className="absolute left-1/2 top-1/2 -z-0 hidden -translate-x-1/2 -translate-y-1/2 opacity-70 lg:block" />
-            <div className="relative mx-auto w-full max-w-xl"><Tilt3D max={5} lift={false}><HeroVisual /></Tilt3D></div>
-          </motion.div>
-        </div>
-      </section>
-
-      {/* LOGO CLOUD */}
-      <section className="border-y border-line bg-card/30 py-8">
-        <p className="text-center text-xs font-medium uppercase tracking-widest text-subtle">Trusted by 2,400+ product, data and security teams</p>
-        <div className="relative mt-6 overflow-hidden [mask-image:linear-gradient(90deg,transparent,#000_10%,#000_90%,transparent)]">
-          <motion.div className="flex w-max gap-14" animate={{ x: ['0%', '-50%'] }} transition={{ duration: 30, repeat: Infinity, ease: 'linear' }}>
-            {[...LOGOS, ...LOGOS].map((l, i) => (
-              <span key={i} className="flex items-center gap-2 text-lg font-bold text-subtle/80">
-                <span className="h-5 w-5 rounded-md bg-gradient-to-br from-subtle/60 to-subtle/20" />{l}
-              </span>
-            ))}
-          </motion.div>
-        </div>
-      </section>
-
-      {/* ASK ME ANYTHING */}
-      <section className="container-x mt-16" aria-labelledby="home-ama">
-        <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#0b132b] via-[#0e1d4a] to-[#1d4ed8] px-6 py-10 text-white sm:px-10 lg:px-14">
-          <div className="grid-bg pointer-events-none absolute inset-0 opacity-20" aria-hidden="true" />
-          <div className="relative grid items-center gap-8 lg:grid-cols-[1.4fr_1fr]">
-            <div>
-              <p className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.16em] text-amber-200"><MessageCircleQuestion className="h-3.5 w-3.5" /> Ask Me Anything (AMA)</p>
-              <h2 id="home-ama" className="mt-4 text-3xl font-bold leading-tight sm:text-4xl">Got a question? Ask our team anything.</h2>
-              <p className="mt-3 max-w-xl leading-7 text-blue-100/90">Product, pricing, security, roadmap or careers: our founders and engineers answer in public. Ask with your name or completely anonymously.</p>
-            </div>
-            <div className="flex flex-col gap-3 sm:flex-row lg:flex-col lg:items-end">
-              <Link to="/ama#ask" className="focus-ring inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-amber-400 px-6 text-sm font-bold text-slate-950 shadow-lg shadow-amber-500/30 transition hover:-translate-y-0.5 hover:bg-amber-300"><MessageCircleQuestion className="h-4 w-4" /> Ask a question</Link>
-              <Link to="/ama#answers" className="focus-ring inline-flex h-12 items-center justify-center gap-2 rounded-xl border border-white/30 px-6 text-sm font-semibold text-white transition hover:bg-white/10">Read answers <ArrowRight className="h-4 w-4" /></Link>
-              <p className="flex items-center justify-center gap-1.5 text-xs text-blue-100/80 lg:justify-end"><EyeOff className="h-3.5 w-3.5" /> Anonymous questions welcome</p>
-            </div>
+            </ul>
+          </div>
+          <div data-hero-visual className="relative">
+            <div className="relative mx-auto w-full max-w-xl"><HeroVisual /></div>
           </div>
         </div>
       </section>
+
 
       {/* STATS + 3D METRIC CUBE */}
       <section className="container-x mt-20 grid items-center gap-10 lg:grid-cols-[1fr_auto]">
         <Stagger className="grid grid-cols-2 gap-4">
           {[
-            { v: 4.1, d: 1, s: 'ms', l: 'p50 ingest latency' },
+            { v: 4.1, d: 1, s: 'ms', l: 'Median (p50) collection latency' },
             { v: 4, d: 0, s: 'B+', l: 'Events processed daily' },
             { v: 99.99, d: 2, s: '%', l: 'Uptime SLA' },
             { v: PAGE_COUNTS.integrations, d: 0, s: '+', l: 'SDKs & integrations' },
@@ -247,14 +263,14 @@ export default function HomePage() {
         <Reveal className="relative mx-auto w-full max-w-[300px] lg:w-[320px]">
           <div className="pointer-events-none absolute inset-0 rounded-full bg-blue-600/20 blur-3xl" aria-hidden="true" />
           <MetricCube size={180} faces={[
-            { value: '4.1ms', label: 'Ingest p50', icon: 'gauge' },
+            { value: '4.1ms', label: 'Collection p50', icon: 'gauge' },
             { value: '4B+', label: 'Events / day', icon: 'activity' },
             { value: '99.99%', label: 'Uptime', icon: 'shieldCheck' },
             { value: '76', label: 'SDKs', icon: 'plug' },
             { value: '<60s', label: 'AI anomaly', icon: 'brain' },
-            { value: '42', label: 'Edge PoPs', icon: 'globe' },
+            { value: '42', label: 'Edge locations', icon: 'globe' },
           ]} />
-          <p className="relative mt-2 text-center text-xs text-subtle">Live platform metrics · hover to pause</p>
+          <p className="relative mt-2 text-center text-xs text-subtle">Live platform metrics<span className="hidden pointer-fine:inline"> · hover to pause</span></p>
         </Reveal>
       </section>
 
@@ -262,8 +278,8 @@ export default function HomePage() {
 
       {/* PIPELINE */}
       <section className="container-x mt-28">
-        <SectionHeading eyebrow="Architecture" title={<>From one line of code to <span className="text-gradient">automated action</span></>}
-          subtitle="Events flow from every SDK through our edge network, get enriched and scored by AI, and land in dashboards, alerts and workflows in under a second." />
+        <SectionHeading eyebrow="Architecture" title={<>From code to <span className="text-gradient">action</span></>}
+          subtitle="Events flow from every SDK through our edge network, get extra context and AI scoring, and land in dashboards, alerts and workflows in under a second." />
         <Reveal className="glass mx-auto mt-12 max-w-6xl p-4 sm:p-8"><PipelineFlow /></Reveal>
         <div className="mt-6 text-center"><ButtonLink to="/architecture" variant="ghost">Explore the architecture <ArrowRight className="h-4 w-4" /></ButtonLink></div>
       </section>
@@ -273,11 +289,11 @@ export default function HomePage() {
       {/* VIDEO-STYLE WALKTHROUGH */}
       <section className="container-x mt-28 grid items-center gap-10 lg:grid-cols-[1fr_1fr] lg:gap-14">
         <Reveal>
-          <p className="eyebrow"><PlayCircle className="h-3.5 w-3.5" /> Watch it work</p>
-          <h2 className="mt-4 text-3xl font-bold tracking-tight text-fg sm:text-4xl">From click to <span className="text-gradient">resolved incident</span> in 20 seconds</h2>
-          <p className="mt-4 text-muted">A narrated, real-time walkthrough of the four stages every event goes through. Pause, scrub or jump to any chapter.</p>
+          <p className="eyebrow"><PlayCircle className="h-3.5 w-3.5" /> Watch It Work</p>
+          <h2 className="mt-4 text-3xl font-bold tracking-tight text-fg sm:text-4xl"><TC>Click to <span className="text-gradient">fix</span> in 20 seconds</TC></h2>
+          <p className="mt-4 text-muted">A narrated, real-time walkthrough of the four stages every event goes through. Pause, skip back and forth or jump to any chapter.</p>
           <ol className="mt-6 space-y-3">
-            {[['Capture', 'Auto-capture records clicks, inputs and page views.'], ['Stream', 'The edge validates and enriches in ~4ms.'], ['Analyze', 'AI surfaces funnels, trends and anomalies.'], ['Act', 'Playbooks fire alerts and rollbacks automatically.']].map(([t, d], i) => (
+            {[['Capture', 'Auto-capture records clicks, inputs and page views.'], ['Stream', 'The edge checks events and adds context in about 4ms.'], ['Analyze', 'AI highlights funnels, trends and anomalies.'], ['Act', 'Ready-made playbooks send alerts and roll back changes automatically.']].map(([t, d], i) => (
               <li key={t} className="flex gap-3"><span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-blue-600 to-sky-500 font-mono text-xs font-bold text-white">{i + 1}</span><p className="text-sm text-muted"><b className="text-fg">{t}.</b> {d}</p></li>
             ))}
           </ol>
@@ -289,44 +305,28 @@ export default function HomePage() {
 
       {/* ANALYTICS SHOWCASE */}
       <section className="container-x mt-28">
-        <SectionHeading eyebrow="Interactive preview" title="Your behaviour analytics command centre"
+        <SectionHeading eyebrow="Interactive Preview" title="Your behaviour analytics command centre"
           subtitle="Switch views, change the date range and filter by role. Everything below is interactive." />
         <Reveal className="mx-auto mt-12 max-w-6xl"><Suspense fallback={<SectionLoader h="h-[520px]" />}><AnalyticsShowcase /></Suspense></Reveal>
       </section>
 
-      {/* LIVE VIEWS CAROUSEL */}
+      {/* LIVE VIEWS: compact auto-sliding carousel, one topic-specific live visual per card */}
       <section className="container-x mt-28">
-        <SectionHeading eyebrow="Featured workflows" title={<>Live views your team <span className="text-gradient">actually uses</span></>}
-          subtitle="Swipe through the analytics workflows teams open every morning, streaming in real time." />
-        <Carousel label="Featured analytics workflows and live views" autoPlay className="mt-12" itemClassName="basis-[85%] sm:basis-[55%] lg:basis-[36%] xl:basis-[28%]">
-          {LIVE_VIEWS.map((v, i) => (
-            <div key={v.title} className="h-full">
-              <Link to={v.to} className="group flex h-full flex-col">
-                <VideoFrame index={i} title={v.url}>
-                  <span className="rounded-lg border border-white/10 bg-black/55 px-3 py-1.5 font-mono text-xs text-blue-300 backdrop-blur">{v.metric}</span>
-                </VideoFrame>
-                <div className="flex flex-1 flex-col pt-5">
-                  <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-pulse"><Icon name={v.icon} className="h-4 w-4" />{v.kicker}</p>
-                  <h3 className="mt-2 text-lg font-semibold text-fg">{v.title}</h3>
-                  <p className="mt-1.5 flex-1 text-sm leading-relaxed text-muted">{v.text}</p>
-                  <span className="mt-4 flex items-center gap-1 text-sm font-semibold text-blue-600 dark:text-blue-400">Open view <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" /></span>
-                </div>
-              </Link>
-            </div>
-          ))}
-        </Carousel>
+        <SectionHeading eyebrow="Featured Workflows" title={<>Live views your team <span className="text-gradient">actually uses</span></>}
+          subtitle="The analytics views teams open every morning, streaming in real time." />
+        <LiveViewsCarousel />
       </section>
 
-      {/* 3D GLOBE */}
-      <section className="relative mt-28 overflow-hidden border-y border-line bg-[#050a18] py-20 text-white">
+      {/* EDGE TO REGION DATA RESIDENCY ROUTING */}
+      <section className="ink relative mt-28 overflow-hidden border-y border-line bg-[#050a18] py-20 text-white">
         <div className="grid-bg pointer-events-none absolute inset-0 opacity-40" aria-hidden="true" />
-        <div className="container-x relative grid items-center gap-10 lg:grid-cols-2">
+        <div className="container-x relative grid items-center gap-10 lg:grid-cols-[0.95fr_1.05fr]">
           <Reveal>
-            <p className="eyebrow border-white/15 bg-white/5 text-sky-200"><Activity className="h-3.5 w-3.5" /> Global edge network</p>
-            <h2 className="mt-4 text-3xl font-bold tracking-tight sm:text-4xl">42 points of presence. <span className="bg-gradient-to-r from-sky-300 to-blue-300 bg-clip-text text-transparent">One live picture.</span></h2>
-            <p className="mt-4 max-w-xl text-slate-300">Events are accepted at the edge closest to your users, then routed to US, EU or India storage to meet residency rules. Drag the globe to explore.</p>
+            <p className="eyebrow border-white/15 bg-white/5 text-sky-200"><Activity className="h-3.5 w-3.5" /> Global Edge Network</p>
+            <h2 className="mt-4 text-3xl font-bold tracking-tight sm:text-4xl"><TC>42 regions. <span className="bg-gradient-to-r from-sky-300 to-blue-300 bg-clip-text text-transparent">One live view.</span></TC></h2>
+            <p className="mt-4 max-w-xl text-slate-300">Events are accepted at the edge closest to your users, then routed to US, EU or India storage to meet residency rules. Click or hover a region to inspect live edge routing.</p>
             <div className="mt-8 grid grid-cols-3 gap-3">
-              {[[42, '', 'Edge PoPs'], [4.1, 'ms', 'Ingest p50'], [3, '', 'Residency regions']].map(([v, s, l]) => (
+              {[[42, '', 'Edge locations'], [4.1, 'ms', 'Collection p50'], [3, '', 'Residency regions']].map(([v, s, l]) => (
                 <div key={l as string} className="rounded-2xl border border-white/10 bg-white/5 p-4 backdrop-blur">
                   <Counter value={v as number} decimals={v === 4.1 ? 1 : 0} suffix={s as string} className="font-mono text-2xl font-bold text-white sm:text-3xl" />
                   <p className="mt-1 text-xs text-slate-400">{l}</p>
@@ -335,48 +335,57 @@ export default function HomePage() {
             </div>
             <div className="mt-6"><ButtonLink to="/features/data-residency-controls" variant="secondary">Data residency <ArrowRight className="h-4 w-4" /></ButtonLink></div>
           </Reveal>
-          <Reveal delay={0.1} className="relative mx-auto w-full max-w-[440px]">
-            <div className="pointer-events-none absolute inset-[12%] rounded-full bg-blue-600/30 blur-3xl" aria-hidden="true" />
-            <Globe3D />
+          <Reveal delay={0.1} className="relative mx-auto w-full max-w-xl lg:ml-auto lg:mr-0">
+            <EdgeResidencyRouting />
           </Reveal>
         </div>
       </section>
 
-      {/* FEATURES */}
-      <section className="container-x mt-28">
-        <SectionHeading eyebrow={`${featuresData.length} capabilities`} title="Everything you need to understand and act on behaviour" />
-        <div className="scrollbar-thin mt-10 flex justify-start gap-2 overflow-x-auto pb-2 sm:justify-center" role="tablist" aria-label="Feature categories">
+      {/* FEATURES: compact category pills + an airy 4-column grid; each card is icon + metric, title, two-line summary, link. */}
+      <section className="container-x pt-20 lg:pt-24">
+        <SectionHeading eyebrow={`${featuresData.length} Capabilities`} title="Everything you need" />
+        <div className="mt-10 flex flex-wrap justify-center gap-2" role="tablist" aria-label="Feature categories">
           {FEATURE_CATEGORIES.map((c) => (
             <button key={c} role="tab" aria-selected={cat === c} onClick={() => setCat(c)}
-              className={cn('flex shrink-0 items-center gap-2 rounded-full border px-4 py-2 text-sm font-medium transition',
-                cat === c ? 'border-brand bg-brand/10 text-fg' : 'border-line text-muted hover:text-fg')}>
-              <Icon name={CATEGORY_META[c].icon} className="h-4 w-4" />{c}
+              className={cn('focus-ring relative isolate flex shrink-0 items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-[13px] font-medium transition',
+                cat === c ? 'border-transparent text-white' : 'border-line text-muted hover:border-brand/40 hover:text-fg dark:border-white/10')}>
+              {cat === c && <motion.span layoutId="home-cat-pill" aria-hidden="true" className="absolute -inset-px -z-10 rounded-full bg-brand shadow-md shadow-brand/30" transition={{ type: 'spring', stiffness: 420, damping: 34 }} />}
+              <Icon name={CATEGORY_META[c].icon} className="h-3.5 w-3.5" />{c}
             </button>
           ))}
         </div>
         <p className="mt-4 text-center text-sm text-muted">{CATEGORY_META[cat].blurb}</p>
-        <motion.div key={cat} initial={first ? false : 'hidden'} animate="show" variants={{ hidden: {}, show: { transition: { staggerChildren: 0.05 } } }} className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <motion.div key={cat} initial={first ? false : 'hidden'} animate="show" variants={{ hidden: {}, show: { transition: { staggerChildren: 0.05 } } }} className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {featuresData.filter((f) => f.category === cat).map((f) => (
-            <motion.div key={f.slug} variants={{ hidden: { opacity: 0, y: 16 }, show: { opacity: 1, y: 0 } }}><FeatureCard f={f} /></motion.div>
+            <motion.div key={f.slug} variants={{ hidden: { opacity: 0, y: 16 }, show: { opacity: 1, y: 0 } }}>
+              <Link to={`/features/${f.slug}`} className="focus-ring group flex h-full flex-col rounded-2xl border border-line bg-card/50 p-6 transition duration-300 hover:-translate-y-0.5 hover:border-brand/40 hover:shadow-lg hover:shadow-brand/10 dark:border-white/10 dark:bg-white/[0.02] dark:hover:border-indigo-400/40">
+                <div className="flex items-center justify-between gap-3">
+                  <span className="grid h-9 w-9 place-items-center rounded-xl bg-brand/10 text-brand dark:bg-indigo-500/15 dark:text-indigo-300"><Icon name={f.icon} className="h-[18px] w-[18px]" /></span>
+                  <span className="truncate rounded-full border border-brand/20 bg-brand/[0.06] px-2.5 py-0.5 font-mono text-[11px] text-brand dark:border-indigo-400/25 dark:bg-indigo-500/10 dark:text-indigo-200">{f.stat}</span>
+                </div>
+                <h3 className="mt-5 text-base font-semibold text-fg"><TC>{f.name}</TC></h3>
+                <p className="mt-2 line-clamp-2 flex-1 text-sm leading-6 text-muted">{f.summary}</p>
+                <span className="mt-5 inline-flex items-center gap-1 text-[13px] font-medium text-subtle transition-colors group-hover:text-brand dark:group-hover:text-indigo-300">
+                  Learn more <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+                </span>
+              </Link>
+            </motion.div>
           ))}
         </motion.div>
-        <div className="mt-8 text-center"><ButtonLink to="/features" variant="secondary">View all {featuresData.length} features <ArrowRight className="h-4 w-4" /></ButtonLink></div>
+        <div className="mt-12 text-center"><ButtonLink to="/features" variant="secondary">View all {featuresData.length} features <ArrowRight className="h-4 w-4" /></ButtonLink></div>
       </section>
-
-      <HomeRoles />
 
       {/* SIMULATOR */}
-      <section className="container-x mt-28">
-        <SectionHeading eyebrow="Try it now" title={<>Send a test event. <span className="text-gradient">Watch it land.</span></>}
-          subtitle="Click the button to fire tracker.track({ action: 'SAVE_EMPLOYEE' }) through a simulated pipeline." />
-        <Reveal className="mt-12"><Suspense fallback={<SectionLoader h="h-[420px]" />}><LiveSimulator /></Suspense></Reveal>
-      </section>
+      <HomeSimulator />
+
+      {/* BUILT FOR EVERY TEAM */}
+      <HomeRoles />
 
       {/* DEVELOPER */}
       <section className="container-x mt-28 grid items-center gap-12 lg:grid-cols-2">
         <Reveal>
-          <span className="eyebrow"><Zap className="h-3 w-3 text-pulse" /> Developer-first</span>
-          <h2 className="mt-4 text-3xl font-bold tracking-tight text-fg sm:text-4xl">Typed SDKs for every stack. Shipped in minutes.</h2>
+          <span className="eyebrow"><Zap className="h-3 w-3 text-pulse" /> Developer-First</span>
+          <h2 className="mt-4 text-3xl font-bold tracking-tight text-fg sm:text-4xl"><Accent>Typed SDKs for every stack</Accent></h2>
           <p className="mt-4 text-muted">A 9KB tracker with auto-capture, offline buffering and PII masking. Server SDKs batch and retry automatically. Everything is typed and documented.</p>
           <ul className="mt-6 grid gap-3 sm:grid-cols-2">
             {[
@@ -399,42 +408,29 @@ export default function HomePage() {
 
       <HomeComparison />
 
-      {/* INDUSTRIES CAROUSEL */}
+      {/* OUTCOMES & SOLUTIONS: one carousel pairing customer results with the industries behind them */}
       <section className="container-x mt-28">
-        <SectionHeading eyebrow={`${solutionsData.length} solutions`} title="Built for your industry" subtitle="Pre-built dashboards, metrics and workflows for the way your sector works." />
-        <Carousel label="Industry solutions and use cases" autoPlay interval={6000} className="mt-12" itemClassName="basis-[82%] sm:basis-[46%] lg:basis-[31%] xl:basis-[24%]">
-          {industries.map((s) => (
-            <div key={s.slug} className="h-full">
-              <Link to={`/solutions/${s.slug}`} className="group flex h-full flex-col">
-                <div className="flex items-center gap-3 rounded-xl bg-gradient-to-r from-[#0b132b] to-[#1d4ed8] px-5 py-4">
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/15 text-white"><Icon name={s.icon} className="h-5 w-5" /></span>
-                  <p className="text-[11px] font-semibold uppercase tracking-wider text-blue-100">{s.group}</p>
-                </div>
-                <div className="flex flex-1 flex-col pt-5">
-                  <h3 className="text-lg font-semibold text-fg transition-colors group-hover:text-brand dark:group-hover:text-blue-300">{s.name}</h3>
-                  <p className="mt-1.5 flex-1 text-sm leading-relaxed text-muted">{s.summary}</p>
-                  <span className="mt-4 flex items-center gap-1 text-sm font-semibold text-blue-600 dark:text-blue-400">Explore <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" /></span>
-                </div>
-              </Link>
-            </div>
-          ))}
-        </Carousel>
-        <div className="mt-6 text-center"><ButtonLink to="/solutions" variant="ghost">See all solutions <ArrowRight className="h-4 w-4" /></ButtonLink></div>
+        <SectionHeading eyebrow="Outcomes & Solutions" title="Proof across every industry" subtitle="Real results from real teams, and the solutions they used to get there." />
+        <div className="mt-12"><ProofCarousel /></div>
+        <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+          <ButtonLink to="/case-studies" variant="secondary">All Case Studies <ArrowRight className="h-4 w-4" /></ButtonLink>
+          <ButtonLink to="/solutions" variant="ghost">All Solutions <ArrowRight className="h-4 w-4" /></ButtonLink>
+        </div>
       </section>
 
       {/* SPOTLIGHT */}
       <section className="container-x mt-28 grid items-center gap-10 lg:grid-cols-2">
         <Reveal className="relative order-2 lg:order-1">
-          <SmartImage src={IMAGES.dataCenter} alt="Secure data centre with server racks where customer data is stored and encrypted" className="h-72 w-full rounded-2xl border border-line sm:h-80 lg:h-[380px]" sizes="(min-width: 1024px) 45vw, 100vw" />
+          <TopicScene kind="shield" label="Animated 3D security shield: customer data stored and encrypted in your chosen region" className="h-72 w-full rounded-2xl border border-line sm:h-80 lg:h-[380px]" />
           <div className="glass absolute -bottom-6 right-6 max-w-[240px] p-4">
             <p className="flex items-center gap-2 text-xs font-semibold text-fg"><ShieldCheck className="h-4 w-4 text-growth" /> Compliance ready</p>
             <p className="mt-1 text-xs text-muted">SOC 2 Type II · ISO 27001 · GDPR · HIPAA · data residency in EU, US & India.</p>
           </div>
         </Reveal>
         <Reveal className="order-1 lg:order-2">
-          <span className="eyebrow"><ShieldCheck className="h-3 w-3 text-growth" /> Privacy by design</span>
-          <h2 className="mt-4 text-3xl font-bold tracking-tight text-fg sm:text-4xl">Enterprise security without the enterprise friction</h2>
-          <p className="mt-4 text-muted">Granular RBAC, immutable audit logs, customer-managed keys and edge masking mean your security team can say yes on day one.</p>
+          <span className="eyebrow"><ShieldCheck className="h-3 w-3 text-growth" /> Privacy By Design</span>
+          <h2 className="mt-4 text-3xl font-bold tracking-tight text-fg sm:text-4xl"><Accent>Security without friction</Accent></h2>
+          <p className="mt-4 text-muted">Detailed RBAC, tamper-proof audit logs, customer-managed keys and edge masking mean your security team can say yes on day one.</p>
           <div className="mt-6 grid grid-cols-2 gap-3">
             {['rbac-permissions', 'pii-masking-and-redaction', 'audit-logs', 'data-residency-controls'].map((slug) => {
               const f = featuresData.find((x) => x.slug === slug)!;
@@ -464,45 +460,16 @@ export default function HomePage() {
 
       <HomeIndia />
 
-      {/* CASE STUDIES */}
-      <section className="container-x mt-32">
-        <SectionHeading eyebrow="Customer stories" title="Teams ship better products with Vetra" />
-        <Carousel label="Customer stories" autoPlay interval={6500} className="mt-12" itemClassName="basis-[86%] sm:basis-[48%] lg:basis-[32%]">
-          {caseStudiesData.slice(0, 9).map((c) => <CaseStudyCard key={c.slug} c={c} />)}
-        </Carousel>
-        <Reveal className="flat relative mt-8">
-          <Quote className="absolute right-6 top-6 h-16 w-16 text-brand/15" />
-          <p className="max-w-3xl text-xl font-medium leading-relaxed text-fg sm:text-2xl">“{caseStudiesData[4].quote} Vetra became the operating system for our growth team.”</p>
-          <p className="mt-5 text-sm text-muted"><span className="font-semibold text-fg">{caseStudiesData[4].person}</span> · {caseStudiesData[4].role}, {caseStudiesData[4].company}</p>
-        </Reveal>
-      </section>
-
-      {/* INTEGRATIONS MARQUEE */}
-      <section className="mt-28">
+      {/* INTEGRATIONS */}
+      <section className="container-x mt-28">
         <SectionHeading eyebrow="Integrations" title={`${integrationsData.length}+ SDKs and integrations`} subtitle="Plug into your stack: frameworks, warehouses, clouds, identity providers and collaboration tools." />
-        <div className="mt-12 space-y-4 [mask-image:linear-gradient(90deg,transparent,#000_8%,#000_92%,transparent)]">
-          {[0, 1].map((row) => {
-            const list = integrationsData.filter((_, i) => i % 2 === row);
-            return (
-              <div key={row} className="overflow-hidden">
-                <motion.div className="flex w-max gap-3" animate={{ x: row === 0 ? ['0%', '-50%'] : ['-50%', '0%'] }} transition={{ duration: 60, repeat: Infinity, ease: 'linear' }}>
-                  {[...list, ...list].map((i, k) => (
-                    <Link key={`${i.slug}-${k}`} to={`/integrations/${i.slug}`} className="glass flex items-center gap-2.5 px-4 py-2.5 transition hover:border-brand/50">
-                      <span className="flex h-7 w-7 items-center justify-center rounded-lg text-white" style={{ background: i.color }}><Icon name={i.icon} className="h-4 w-4" /></span>
-                      <span className="whitespace-nowrap text-sm font-medium text-fg">{i.name}</span>
-                    </Link>
-                  ))}
-                </motion.div>
-              </div>
-            );
-          })}
-        </div>
+        <IntegrationPills />
         <div className="mt-8 text-center"><ButtonLink to="/integrations" variant="secondary">Browse all integrations</ButtonLink></div>
       </section>
 
       <HomeTimeline />
 
-      <PageContent copy={PAGE_COPY.home} showFaq={false} />
+      <PageContent copy={PAGE_COPY.home} />
 
       <CTASection />
     </>

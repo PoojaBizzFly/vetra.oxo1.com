@@ -52,7 +52,7 @@ for (const file of files) {
 
   for (const img of html.matchAll(/<img\b[^>]*>/g)) if (!/\balt="/.test(img[0])) issue(`<img> without alt: ${img[0].slice(0, 80)}`);
 
-  const root = attr(html, /<div id="root">([\s\S]*)<\/div>\s*<noscript>/) ?? '';
+  const root = attr(html, /<div id="root"[^>]*>([\s\S]*)<\/div>\s*<noscript>/) ?? '';
   const text = root.replace(/<script[\s\S]*?<\/script>/g, ' ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
   const count = text ? text.split(' ').length : 0;
   words += count;

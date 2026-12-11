@@ -5,6 +5,7 @@ import { searchIndex, PAGE_COUNTS } from '../data/pagesRegistry';
 import type { SearchType } from '../data/types';
 import { PageContent } from '../components/sections/PageContent';
 import { PAGE_COPY } from '../data/pageContent';
+import { TC } from '../lib/titleCase';
 
 const ORDER: SearchType[] = ['Page', 'Feature', 'Solution', 'Integration', 'Docs', 'API', 'Changelog', 'Blog', 'Case Study', 'Legal'];
 const LABEL: Record<SearchType, string> = {
@@ -22,7 +23,7 @@ export default function SitemapPage() {
           const items = searchIndex.filter((e) => e.type === type);
           return (
             <div key={type} className="flat mb-8 break-inside-avoid">
-              <h2 className="flex items-center justify-between font-semibold text-fg">{LABEL[type]}<span className="font-mono text-xs text-subtle">{items.length}</span></h2>
+              <h2 className="flex items-center justify-between font-semibold text-fg"><TC>{LABEL[type]}<span className="font-mono text-xs text-subtle">{items.length}</span></TC></h2>
               <ul className="mt-3 space-y-1.5">
                 {items.map((e) => <li key={e.path}><Link to={e.path} className="text-sm text-muted hover:text-fg">{e.title}</Link></li>)}
               </ul>

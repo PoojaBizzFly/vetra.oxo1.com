@@ -4,7 +4,6 @@ import { PageHero } from '../components/sections/PageHero';
 import { CTASection } from '../components/sections/CTASection';
 import { CaseStudyCard, FeatureCard } from '../components/sections/Cards';
 import { Reveal, Stagger, StaggerItem } from '../components/ui/Reveal';
-import { SmartImage } from '../components/ui/Media';
 import { usePageMeta } from '../hooks/usePageMeta';
 import { caseStudiesData, getCaseStudy } from '../data/caseStudiesData';
 import { getFeature } from '../data/featuresData';
@@ -13,13 +12,16 @@ import type { Feature } from '../data/types';
 import { DeepDive } from '../components/sections/DeepDive';
 import { SITE, absoluteUrl, useJsonLd } from '../lib/seo';
 import NotFoundPage from './NotFoundPage';
+import { TC } from '../lib/titleCase';
+import { shortHeadline } from '../lib/titleCase';
+import { TopicScene } from '../components/ui/TopicScene';
 
 export default function CaseStudyDetailPage() {
   const { slug = '' } = useParams();
   const c = getCaseStudy(slug);
-  usePageMeta(c ? `${c.company} Case Study — ${c.industry}` : 'Not found', c ? `${c.headline}. ${c.summary}` : undefined, c ? { keywords: [`${c.industry} case study`, c.company, 'customer story'], image: c.image, type: 'article' } : { noindex: true });
+  usePageMeta(c ? `${c.company} Case Study: ${c.industry}` : 'Not found', c ? `${c.headline}. ${c.summary}` : undefined, c ? { keywords: [`${c.industry} case study`, c.company, 'customer story'], image: c.image, type: 'article' } : { noindex: true });
   useJsonLd('article', c ? {
-    '@type': 'Article', headline: `${c.company}: ${c.headline}`, description: c.summary, image: c.image, url: absoluteUrl(`/case-studies/${c.slug}`),
+    '@type': 'Article', headline: `${c.company}: ${c.headline}`, description: c.summary, image: absoluteUrl(c.image), url: absoluteUrl(`/case-studies/${c.slug}`),
     about: c.industry, author: { '@type': 'Organization', name: SITE.brand }, publisher: { '@type': 'Organization', name: SITE.brand },
   } : null);
   if (!c) return <NotFoundPage />;
@@ -32,9 +34,9 @@ export default function CaseStudyDetailPage() {
       <PageHero
         crumbs={[{ label: 'Case Studies', to: '/case-studies' }, { label: c.company }]}
         eyebrow={<><span className="h-3 w-3 rounded-sm" style={{ background: c.logoColor }} />{c.company} · {c.industry}</>}
-        title={c.headline}
+        title={shortHeadline(c.headline)}
         subtitle={c.summary}
-        aside={<SmartImage priority src={c.image} alt={`${c.company} team`} className="h-64 sm:h-80 max-h-[340px] w-full rounded-2xl border border-line" />}
+        aside={<TopicScene kind="growth" label={`${c.company} results: animated 3D bar chart of metrics rising`} className="h-64 sm:h-80 max-h-[340px] w-full rounded-2xl border border-line" />}
       />
       <section className="container-x">
         <Stagger className="grid gap-4 sm:grid-cols-3">
@@ -55,7 +57,7 @@ export default function CaseStudyDetailPage() {
             ['The results', `${c.summary} Today, Vetra dashboards are part of every weekly business review at ${c.company}.`],
           ].map(([h, p], i) => (
             <Reveal key={h} delay={i * 0.05}>
-              <h2 className="text-2xl font-bold text-fg">{h}</h2>
+              <h2 className="text-2xl font-bold text-fg"><TC>{h}</TC></h2>
               <p className="mt-3 leading-relaxed text-muted">{p}</p>
             </Reveal>
           ))}
@@ -82,9 +84,9 @@ export default function CaseStudyDetailPage() {
         ]} />
 
       <section className="container-x mt-24">
-        <h2 className="text-2xl font-bold text-fg">Features in this story</h2>
+        <h2 className="text-2xl font-bold text-fg"><TC>Features in this story</TC></h2>
         <div className="mt-6 grid gap-4 md:grid-cols-3">{features.map((f) => <FeatureCard key={f.slug} f={f} />)}</div>
-        <h2 className="mt-16 text-2xl font-bold text-fg">More customer stories</h2>
+        <h2 className="mt-16 text-2xl font-bold text-fg"><TC>More customer stories</TC></h2>
         <div className="mt-6 grid gap-5 md:grid-cols-3">{more.map((m) => <CaseStudyCard key={m.slug} c={m} />)}</div>
       </section>
       <CTASection />

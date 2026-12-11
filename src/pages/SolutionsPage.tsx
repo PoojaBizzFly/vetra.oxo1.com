@@ -8,7 +8,7 @@ import { solutionsData, INDUSTRY_GROUPS, USE_CASE_GROUPS } from '../data/solutio
 import type { SolutionKind } from '../data/types';
 import { cn } from '../lib/utils';
 import { DeepDive } from '../components/sections/DeepDive';
-import { IMAGES } from '../data/media';
+import { TC } from '../lib/titleCase';
 
 export default function SolutionsPage() {
   usePageMeta('Industry Solutions & Use Cases', 'Vetra for 36 industries and 49 use cases: SaaS, fintech, healthcare, e-commerce, EdTech, logistics, HR, security, operations and customer experience.', { keywords: ['industry analytics', 'analytics use cases', 'fintech analytics', 'healthcare analytics'] });
@@ -19,7 +19,7 @@ export default function SolutionsPage() {
 
   return (
     <>
-      <PageHero crumbs={[{ label: 'Solutions' }]} eyebrow={`${solutionsData.length} industry & use-case solutions`} title={<>Solutions for <span className="text-gradient">every team and industry</span></>}
+      <PageHero crumbs={[{ label: 'Solutions' }]} eyebrow={`${solutionsData.length} Industry & Use-Case Solutions`} title={<>Solutions for <span className="text-gradient">every team and industry</span></>}
         subtitle="Pre-built metrics, dashboards and workflows tailored to how your organisation works." />
       <section className="container-x">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -39,14 +39,14 @@ export default function SolutionsPage() {
           if (!items.length) return null;
           return (
             <div key={`${k}-${g}`} className="mt-12">
-              <h2 className="flex items-center gap-3 text-lg font-bold text-fg">{g}<span className="rounded-md bg-fg/5 px-2 py-0.5 text-xs font-medium text-subtle">{k === 'industry' ? 'Industry' : 'Use case'}</span></h2>
+              <h2 className="flex items-center gap-3 text-lg font-bold text-fg"><TC>{g}<span className="rounded-md bg-fg/5 px-2 py-0.5 text-xs font-medium text-subtle">{k === 'industry' ? 'Industry' : 'Use case'}</span></TC></h2>
               <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{items.map((s) => <SolutionCard key={s.slug} s={s} />)}</div>
             </div>
           );
         })}
         {filtered.length === 0 && <p className="py-20 text-center text-muted">No solutions match “{q}”.</p>}
       </section>
-      <DeepDive kind="platform" name="industry analytics" topic="saas" slug="hub-solutions" image={IMAGES.meetingRoom} />
+      <DeepDive kind="platform" name="industry analytics" topic="saas" slug="hub-solutions" scene="team" />
       <CTASection />
     </>
   );

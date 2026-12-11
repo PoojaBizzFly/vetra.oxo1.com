@@ -4,7 +4,7 @@
   "description": "AI user activity analytics, behaviour insights and workflow automation.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#050811",
-  "theme_color": "#050811",
+  "background_color": "#07071a",
+  "theme_color": "#07071a",
   "icons": [{ "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
 }

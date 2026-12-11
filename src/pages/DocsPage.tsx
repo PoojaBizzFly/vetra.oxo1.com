@@ -10,7 +10,7 @@ import { DOC_SECTIONS, docsBySection, docsData } from '../data/docsData';
 import type { DocSection } from '../data/types';
 import { cn } from '../lib/utils';
 import { DeepDive } from '../components/sections/DeepDive';
-import { IMAGES } from '../data/media';
+import { TC } from '../lib/titleCase';
 
 const SECTION_ICON: Record<DocSection, typeof BookOpen> = {
   'Getting Started': Rocket, 'SDK Guides': Code2, 'API Reference': Layers, 'Core Concepts': BookOpen,
@@ -23,8 +23,8 @@ export default function DocsPage() {
   const api = docsBySection('API Reference');
   return (
     <>
-      <PageHero crumbs={[{ label: 'Docs' }]} eyebrow={`${docsData.length} pages of documentation`} title={<>Vetra <span className="text-gradient">Developer Docs</span></>}
-        subtitle="Everything you need to instrument, query and automate with Vetra — from a 5-minute quickstart to the full REST API reference.">
+      <PageHero crumbs={[{ label: 'Docs' }]} eyebrow={`${docsData.length} Pages Of Documentation`} title={<>Vetra <span className="text-gradient">Developer Docs</span></>}
+        subtitle="Everything you need to add tracking, query data and automate with Vetra, from a 5-minute quickstart to the full REST API reference.">
         <div className="flex max-w-xl flex-col gap-3 sm:flex-row">
           <button onClick={openSearch} className="flex h-12 flex-1 items-center gap-3 rounded-xl border border-line bg-card px-4 text-left text-sm text-subtle hover:border-brand/50">
             Search the docs… <kbd className="ml-auto rounded border border-line px-1.5 py-0.5 font-mono text-[10px]">Ctrl K</kbd>
@@ -43,7 +43,7 @@ export default function DocsPage() {
               <StaggerItem key={s}>
                 <Link to={`/docs/${docs[0].slug}`} className="flat group flex h-full flex-col transition hover:border-brand/40">
                   <I className="h-6 w-6 text-pulse" />
-                  <h2 className="mt-4 font-semibold text-fg">{s}</h2>
+                  <h2 className="mt-4 font-semibold text-fg"><TC>{s}</TC></h2>
                   <p className="mt-1 text-sm text-muted">{docs.length} articles</p>
                   <ul className="mt-3 flex-1 space-y-1">
                     {docs.slice(0, 3).map((d) => <li key={d.slug} className="truncate text-xs text-subtle">• {d.title}</li>)}
@@ -57,7 +57,7 @@ export default function DocsPage() {
       </section>
 
       <section className="container-x mt-20">
-        <h2 className="text-2xl font-bold text-fg">REST API endpoints</h2>
+        <h2 className="text-2xl font-bold text-fg"><TC>REST API endpoints</TC></h2>
         <p className="mt-1 text-sm text-muted">Base URL <code className="rounded bg-fg/5 px-1.5 py-0.5 font-mono text-xs">https://api.vetra.oxo1.com</code></p>
         <div className="glass mt-6 divide-y divide-line">
           {api.map((d) => (
@@ -69,7 +69,7 @@ export default function DocsPage() {
           ))}
         </div>
       </section>
-      <DeepDive kind="platform" name="the Vetra platform" topic="developer" slug="hub-docs" image={IMAGES.laptopCode} />
+      <DeepDive kind="platform" name="the Vetra platform" topic="developer" slug="hub-docs" scene="stack" />
     </>
   );
 }

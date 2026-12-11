@@ -5,96 +5,78 @@ import { CTASection } from '../components/sections/CTASection';
 import { FaqList } from '../components/sections/FaqList';
 import { softwareLd, useJsonLd } from '../lib/seo';
 import { SectionHeading } from '../components/ui/SectionHeading';
-import { Reveal, Stagger, StaggerItem } from '../components/ui/Reveal';
-import { Button } from '../components/ui/Button';
-import { useModals } from '../hooks/useModals';
+import { Reveal } from '../components/ui/Reveal';
 import { usePageMeta } from '../hooks/usePageMeta';
-import { cn } from '../lib/utils';
 import { DeepDive } from '../components/sections/DeepDive';
-import { CurrencySwitcher } from '../components/ui/CurrencySwitcher';
-import { formatMoney, useCurrency } from '../lib/currency';
+import { PLANS, PAID_PLANS, TOP_PLAN, TRIAL_DAYS, PLAN_CURRENCY, FEATURED_PLAN, fmtEvents, fmtPlanPrice } from '../data/plans.config';
+import { FairPricePromo, PlanCards } from '../components/sections/PlanCards';
+import { PricingScaleCanvas } from '../components/sections/PricingScaleCanvas';
 
-const PLANS = [
-  { name: 'Starter', price: 0, period: 'forever', desc: 'For side projects and early-stage products.', cta: 'Start free', mode: 'signup' as const,
-    features: ['1M events / month', '5 seats', 'Auto-capture & funnels', '30-day retention', 'Community support'] },
-  { name: 'Growth', price: 99, period: '/mo + usage', desc: 'For scaling teams that need AI and automation.', cta: 'Start 14-day trial', mode: 'signup' as const, popular: true,
-    features: ['Up to 25M events / month', 'Unlimited dashboards', 'AI anomaly detection', 'Session replay & heatmaps', 'Workflows & alerts', '12-month retention'] },
-  { name: 'Enterprise', price: null, period: '', desc: 'For regulated and high-volume organisations.', cta: 'Talk to sales', mode: 'demo' as const,
-    features: ['50M+ events / month', 'SSO, SCIM & RBAC', 'Data residency & CMK', 'HIPAA BAA & DPA', '99.99% SLA', 'Dedicated success team'] },
-];
-
+/** Comparison rows, generated from the app's plan catalogue (no hardcoded per-plan values). */
+const gbs = (mb: number) => (mb >= 1000 ? `${+(mb / 1000).toFixed(1)} GB` : `${mb} MB`);
 const MATRIX: [string, (boolean | string)[]][] = [
-  ['Monthly events', ['1M', '25M', 'Unlimited']],
-  ['Auto-event tracking', [true, true, true]],
-  ['Funnels, journeys & cohorts', [true, true, true]],
-  ['Session replay', ['1K / mo', '50K / mo', 'Unlimited']],
-  ['AI anomaly detection', [false, true, true]],
-  ['Natural-language queries', [false, true, true]],
-  ['Workflow automation', [false, '25 workflows', 'Unlimited']],
-  ['RBAC permissions', ['Basic', 'Advanced', 'Custom roles']],
-  ['SSO / SCIM', [false, false, true]],
-  ['Data residency (EU · US · IN)', [false, true, true]],
-  ['Audit logs', [false, '90 days', 'Unlimited']],
-  ['Support', ['Community', 'Email · 24h', '24/7 · 1h SLA']],
+  ['Price', PLANS.map((p) => (p.isTrial ? `Free · ${p.trialDays} days` : fmtPlanPrice(p)))],
+  ['Events per month', PLANS.map((p) => fmtEvents(p.limits.maxEventsPerMonth))],
+  ['Users', PLANS.map((p) => String(p.limits.maxUsers))],
+  ['Applications', PLANS.map((p) => String(p.limits.maxApplications))],
+  ['Data retention', PLANS.map((p) => `${p.limits.retentionDays} days`)],
+  ['Reports', PLANS.map((p) => String(p.limits.maxReports))],
+  ['Storage', PLANS.map((p) => gbs(p.limits.maxStorageMb))],
+  ['AI tokens per month', PLANS.map((p) => fmtEvents(p.limits.maxAiTokensPerMonth))],
+  ['API calls per month', PLANS.map((p) => fmtEvents(p.limits.maxApiCallsPerMonth))],
+  ['AI assistant', PLANS.map((p) => p.flags.aiAssistant)],
+  ['Webhooks', PLANS.map((p) => p.flags.webhooks)],
+  ['Scheduled reports', PLANS.map((p) => p.flags.scheduledReports)],
+  ['Data export', PLANS.map((p) => p.flags.dataExport)],
+  ['Custom roles', PLANS.map((p) => p.flags.customRoles)],
+  ['White-label branding', PLANS.map((p) => p.flags.whiteLabel)],
+  ['Custom domain', PLANS.map((p) => p.flags.customDomain)],
+  ['SSO (SAML)', PLANS.map((p) => p.flags.ssoSaml)],
+  ['Priority support', PLANS.map((p) => p.flags.prioritySupport)],
+  ['Audit log retention', PLANS.map((p) => `${p.flags.auditLogRetentionDays} days`)],
 ];
 
 const FAQS = [
-  ['What counts as an event?', 'Any call to track(), an auto-captured interaction, or a server-side event. Identify calls and page views on Starter are free.'],
-  ['What happens if I exceed my volume?', 'Nothing breaks. We keep ingesting and bill overage at your tier rate. You can set hard caps and alerts in billing settings.'],
-  ['Can I switch plans anytime?', 'Yes. Upgrades are prorated immediately; downgrades take effect at the next billing cycle.'],
-  ['Do you offer discounts?', 'Annual billing saves 20%. We also offer startup, education and non-profit programmes.'],
-  ['Is there a self-hosted option?', 'Enterprise customers can self-host the edge relay and choose single-tenant deployments in their own cloud.'],
+  ['Is there a free trial?', `Yes. Every new workspace can start with a ${TRIAL_DAYS}-day free trial, then choose ${PAID_PLANS.map((p) => p.name).join(', ')} to keep going.`],
+  ['What counts as an event?', 'Any call to track(), an auto-captured interaction, or a server-side event sent to Vetra. Each plan includes a monthly event allowance, shown in the table above.'],
+  ['How am I billed?', `Plans are billed monthly in ${PLAN_CURRENCY}. Prices in other currencies on this page are converted estimates; your invoice is in ${PLAN_CURRENCY}.`],
+  ['Which plan should I pick?', `Most teams start on ${FEATURED_PLAN.name}. Use the plan finder above: set your monthly events, users and applications and it recommends the smallest plan that fits.`],
+  ['Can I switch plans later?', 'Yes. You can move to a larger or smaller plan from your workspace billing settings as your usage changes.'],
+  ['What if I need more than the largest plan?', `If you need more than ${TOP_PLAN.name} includes (${fmtEvents(TOP_PLAN.limits.maxEventsPerMonth)} events, ${TOP_PLAN.limits.maxUsers} users), or SSO and custom agreements, talk to our team and we will put together a plan for you.`],
 ];
 
 export default function PricingPage() {
-  useJsonLd('software', softwareLd('Vetra Activity Analytics', 'Usage-based user activity analytics and workflow automation with a free Starter plan.'));
-  usePageMeta('Pricing & Event Calculator', 'Transparent, usage-based analytics pricing from 100K to 50M+ events a month. Free Starter plan, Growth and Enterprise tiers, annual savings and a live cost calculator.', { keywords: ['analytics pricing', 'event based pricing', 'product analytics cost'] });
-  const { openAuth } = useModals();
-  const currency = useCurrency();
+  useJsonLd('software', softwareLd('Vetra Activity Analytics', `User activity analytics and workflow automation. Plans: ${PAID_PLANS.map((p) => p.name).join(', ')}, with a ${TRIAL_DAYS}-day free trial.`));
+  usePageMeta('Pricing & Plan Finder', `Vetra plans: ${PAID_PLANS.map((p) => `${p.name} ${fmtPlanPrice(p)}`).join(', ')}. ${TRIAL_DAYS}-day free trial, monthly billing and a plan finder.`, { keywords: ['analytics pricing', 'event based pricing', 'product analytics cost'] });
   return (
     <>
-      <PageHero crumbs={[{ label: 'Pricing' }]} eyebrow="Simple, usage-based" title={<>Pricing that <span className="text-gradient">scales with you</span></>}
-        subtitle="Start free with 1M events. Pay only for what you track as you grow — from 100K to 50M+ events a month." />
+      <PageHero
+        crumbs={[{ label: 'Pricing' }]}
+        eyebrow="Simple, Monthly Plans"
+        title={<>Pricing that <span className="text-gradient">scales with you</span></>}
+        subtitle={`Start with a ${TRIAL_DAYS}-day free trial, then pick the plan that fits your events, users and applications. The same plans you will see after Sign Up.`}
+        scene={false}
+        aside={<PricingScaleCanvas />}
+      />
 
       <section className="container-x">
-        <div className="mb-10 flex flex-col items-center gap-2 text-center">
-          <div className="flex flex-wrap items-center justify-center gap-3">
-            <span className="text-sm font-medium text-muted">Currency</span>
-            <CurrencySwitcher value={currency} />
-          </div>
-          <p className="min-h-4 text-xs text-subtle">
-            {currency === 'INR' ? 'Prices in rupees exclude 18% GST. GST invoices for Indian businesses.' : currency === 'USD' ? 'Billed in US dollars.' : 'Converted from US dollars at a fixed rate; your invoice shows the exact amount.'}
-          </p>
-        </div>
-        <Stagger className="grid gap-5 lg:grid-cols-3">
-          {PLANS.map((p) => (
-            <StaggerItem key={p.name} className={cn('glass relative flex flex-col p-7', p.popular && 'border-brand/60 ring-1 ring-brand/40')}>
-              {p.popular && <span className="absolute -top-3 left-7 rounded-full bg-gradient-to-r from-brand to-pulse px-3 py-1 text-xs font-semibold text-white">Most popular</span>}
-              <h3 className="text-lg font-semibold text-fg">{p.name}</h3>
-              <p className="mt-1 text-sm text-muted">{p.desc}</p>
-              <p className="mt-6"><span className="text-4xl font-bold text-fg">{p.price === null ? 'Custom' : formatMoney(p.price, currency)}</span> <span className="text-sm text-subtle">{p.period}</span></p>
-              <ul className="mt-6 flex-1 space-y-2.5">
-                {p.features.map((f) => <li key={f} className="flex items-center gap-2 text-sm text-muted"><Check className="h-4 w-4 text-growth" />{f}</li>)}
-              </ul>
-              <Button className="mt-8 w-full" variant={p.popular ? 'primary' : 'secondary'} onClick={() => openAuth(p.mode)}>{p.cta}</Button>
-            </StaggerItem>
-          ))}
-        </Stagger>
+        <PlanCards offers />
+        <FairPricePromo className="mt-6" />
       </section>
 
       <section className="container-x mt-24">
-        <SectionHeading eyebrow="Calculator" title="Estimate your monthly bill" subtitle="Drag the slider to model your event volume. Pricing is tiered — the more you track, the less you pay per event." />
+        <SectionHeading eyebrow="Plan Finder" title="Find your plan" subtitle="Set your expected monthly events, users and applications. We recommend the smallest plan that fits." />
         <Reveal className="mt-10"><PricingCalculator /></Reveal>
       </section>
 
       <section className="container-x mt-24">
         <SectionHeading title="Compare plans" />
         <Reveal className="glass mt-10 overflow-x-auto">
-          <table className="w-full min-w-[640px] text-sm">
+          <table className="w-full min-w-[760px] text-sm">
             <thead>
               <tr className="border-b border-line">
                 <th className="p-4 text-left font-medium text-subtle">Feature</th>
-                {PLANS.map((p) => <th key={p.name} className="p-4 text-center font-semibold text-fg">{p.name}</th>)}
+                {PLANS.map((p) => <th key={p.planId} className="p-4 text-center font-semibold text-fg">{p.name}</th>)}
               </tr>
             </thead>
             <tbody>
@@ -114,7 +96,7 @@ export default function PricingPage() {
       </section>
 
       <section className="container-x mt-24">
-        <SectionHeading title="Pricing FAQ" subtitle="Everything you need to know about plans, billing, limits and discounts." />
+        <SectionHeading eyebrow="FAQ" title="Frequently asked questions" subtitle="Everything you need to know about plans, billing and limits. Can’t find yours? Our team is one message away." />
         <FaqList className="mt-10" items={FAQS.map(([q, a]) => ({ q, a }))} />
       </section>
       <DeepDive kind="platform" name="pricing" topic="saas" slug="pricing" sections={['guide', 'benchmarks', 'comparison', 'next']} />

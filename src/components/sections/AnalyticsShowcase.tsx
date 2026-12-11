@@ -63,7 +63,7 @@ export function AnalyticsShowcase({ compact = false }: { compact?: boolean }) {
   const kpis = [
     { label: 'Active users', value: formatNumber(overview.kpis.activeUsers), delta: overview.kpis.deltas[0] },
     { label: 'Sessions', value: formatNumber(overview.kpis.sessions), delta: overview.kpis.deltas[1] },
-    { label: 'Events ingested', value: formatNumber(overview.kpis.events), delta: overview.kpis.deltas[2] },
+    { label: 'Events received', value: formatNumber(overview.kpis.events), delta: overview.kpis.deltas[2] },
     { label: 'Avg. active time', value: `${overview.kpis.avgActive}m`, delta: overview.kpis.deltas[3] },
   ];
 

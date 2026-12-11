@@ -1,60 +1,19 @@
-import { useEffect, useId, useState, type ReactNode } from 'react';
-import { m as motion, useMotionTemplate, useMotionValue, useReducedMotion, useSpring, useTransform } from 'framer-motion';
+import { useId, useState, type ReactNode } from 'react';
+import { useReducedMotion } from 'framer-motion';
 import { Icon, type IconName } from './Icon';
 import { Counter } from './Counter';
 import { cn } from '../../lib/utils';
-
-/** True only on devices with a precise hovering pointer (mouse / trackpad). */
-function useFinePointer() {
-  const [fine, setFine] = useState(false);
-  useEffect(() => {
-    const mq = window.matchMedia('(hover: hover) and (pointer: fine)');
-    const on = () => setFine(mq.matches);
-    on();
-    mq.addEventListener('change', on);
-    return () => mq.removeEventListener('change', on);
-  }, []);
-  return fine;
-}
 
 /**
  * Mouse-reactive 3D tilt with a soft glare. Disabled for touch devices and reduced-motion users,
  * where children render flat and untouched.
  */
-export function Tilt3D({ children, className, max = 9, glare = true, lift = true }: { children: ReactNode; className?: string; max?: number; glare?: boolean; lift?: boolean }) {
-  const reduce = useReducedMotion();
-  const fine = useFinePointer();
-  const mx = useMotionValue(0.5);
-  const my = useMotionValue(0.5);
-  const sx = useSpring(mx, { stiffness: 220, damping: 20 });
-  const sy = useSpring(my, { stiffness: 220, damping: 20 });
-  const rotateX = useTransform(sy, [0, 1], [max, -max]);
-  const rotateY = useTransform(sx, [0, 1], [-max, max]);
-  const gx = useTransform(sx, (v) => `${v * 100}%`);
-  const gy = useTransform(sy, (v) => `${v * 100}%`);
-  const glareBg = useMotionTemplate`radial-gradient(420px circle at ${gx} ${gy}, rgba(255,255,255,.14), transparent 45%)`;
-  const [hover, setHover] = useState(false);
-  const enabled = fine && !reduce;
-
-  if (!enabled) return <div className={cn('h-full', className)}>{children}</div>;
+export function Tilt3D({ children, className, lift = true }: { children: ReactNode; className?: string; max?: number; glare?: boolean; lift?: boolean }) {
+  // Calm by design: a small CSS lift on hover instead of a pointer-tracking 3D tilt with glare.
+  // (max/glare are accepted for compatibility and ignored.)
   return (
-    <div className={cn('h-full [perspective:1200px]', className)}>
-      <motion.div
-        className="relative h-full [transform-style:preserve-3d]"
-        style={{ rotateX, rotateY }}
-        animate={{ y: hover && lift ? -6 : 0, scale: hover ? 1.015 : 1 }}
-        transition={{ type: 'spring', stiffness: 260, damping: 22 }}
-        onPointerMove={(e) => {
-          const r = e.currentTarget.getBoundingClientRect();
-          mx.set((e.clientX - r.left) / r.width);
-          my.set((e.clientY - r.top) / r.height);
-        }}
-        onPointerEnter={() => setHover(true)}
-        onPointerLeave={() => { setHover(false); mx.set(0.5); my.set(0.5); }}
-      >
-        {children}
-        {glare && <motion.div aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-2xl transition-opacity duration-300" style={{ background: glareBg, opacity: hover ? 1 : 0 }} />}
-      </motion.div>
+    <div className={cn('h-full transition-transform duration-300 ease-out motion-reduce:transition-none', lift && 'hover:-translate-y-1', className)}>
+      {children}
     </div>
   );
 }
@@ -86,13 +45,15 @@ export function MetricCube({ faces, size = 180, className }: { faces: { value: s
 }
 
 /** 3D flip card: hover flips on desktop, tap/Enter flips on touch and keyboard. */
-export function FlipCard({ front, back, className }: { front: ReactNode; back: ReactNode; className?: string }) {
+export function FlipCard({ front, back, className, label }: { front: ReactNode; back: ReactNode; className?: string; label?: string }) {
   const [flipped, setFlipped] = useState(false);
   return (
     <div className={cn('flip-card [perspective:1200px]', flipped && 'is-flipped', className)}>
       <div className="flip-inner relative h-full min-h-[inherit]">
-        <div className="absolute inset-0 [backface-visibility:hidden]" onClick={() => setFlipped(true)}>{front}</div>
-        <div className="flip-back absolute inset-0 [backface-visibility:hidden]" onClick={(e) => { if ((e.target as HTMLElement).closest('a')) return; setFlipped(false); }}>{back}</div>
+        {/* Focusable front: keyboard focus flips it (CSS :focus-within), Escape flips back. */}
+        <div className="absolute inset-0 rounded-2xl [backface-visibility:hidden] [-webkit-backface-visibility:hidden] focus-visible:outline-none" tabIndex={0} aria-label={label ? `${label}: focus or tap to see details` : undefined}
+          onClick={() => setFlipped(true)} onKeyDown={(e) => { if (e.key === 'Escape') { setFlipped(false); (e.currentTarget as HTMLElement).blur(); } }}>{front}</div>
+        <div className="flip-back absolute inset-0 [backface-visibility:hidden] [-webkit-backface-visibility:hidden]" onClick={(e) => { if ((e.target as HTMLElement).closest('a')) return; setFlipped(false); }}>{back}</div>
       </div>
     </div>
   );
@@ -109,7 +70,7 @@ export function IsoStack({ layers, className }: { layers: { name: string; icon: 
       onPointerEnter={() => setOpen(true)} onPointerLeave={() => setOpen(false)} role="img" aria-label={`Pipeline layers: ${layers.map((l) => l.name).join(', ')}`}>
       <div className="iso-stage relative h-40 w-56 sm:h-44 sm:w-64" style={{ marginTop: layers.length * gap * 0.55 }} aria-hidden="true">
         {layers.map((l, i) => (
-          <div key={l.name} className={cn('iso-layer absolute inset-0 rounded-2xl bg-gradient-to-br p-[1.5px] shadow-[0_30px_60px_-20px_rgba(37,99,235,.55)]', colors[i % colors.length])}
+          <div key={l.name} className={cn('iso-layer absolute inset-0 rounded-2xl bg-gradient-to-br p-[1.5px] shadow-[0_30px_60px_-20px_rgba(79, 70, 229,.55)]', colors[i % colors.length])}
             style={{ transform: `translateZ(${i * gap}px)`, transitionDelay: reduce ? '0ms' : `${i * 40}ms` }}>
             <div className="flex h-full w-full items-center gap-3 rounded-[15px] bg-[#0b1226]/92 px-4">
               <span className={cn('flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br text-white', colors[i % colors.length])}><Icon name={l.icon} className="h-5 w-5" /></span>
@@ -136,9 +97,9 @@ export function DataStreams({ className, count = 6 }: { className?: string; coun
     <svg className={cn('pointer-events-none absolute inset-0 h-full w-full', className)} viewBox="0 0 1200 400" preserveAspectRatio="none" aria-hidden="true">
       <defs>
         <linearGradient id={`ds-${id}`} x1="0" x2="1">
-          <stop offset="0" stopColor="#3B82F6" stopOpacity="0" />
-          <stop offset=".5" stopColor="#60A5FA" />
-          <stop offset="1" stopColor="#3B82F6" stopOpacity="0" />
+          <stop offset="0" stopColor="#6366f1" stopOpacity="0" />
+          <stop offset=".5" stopColor="#818cf8" />
+          <stop offset="1" stopColor="#6366f1" stopOpacity="0" />
         </linearGradient>
         <filter id={`glow-${id}`}><feGaussianBlur stdDeviation="3" result="b" /><feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge></filter>
       </defs>

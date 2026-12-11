@@ -4,14 +4,15 @@
  * updated in place on navigation; JSON-LD blocks are keyed by id and removed on unmount.
  */
 import { useEffect } from 'react';
+import { ENTRY_PLAN, TOP_PLAN, PAID_PLANS, PLAN_CURRENCY, PAID_PLAN_NAMES, TRIAL_LABEL } from '../data/plans.config';
 
 export const SITE = {
   name: 'Vetra',
   brand: 'Vetra Activity Analytics',
   url: 'https://vetra.oxo1.com',
-  defaultTitle: 'Vetra — AI User Activity Analytics & Workflow Automation',
-  defaultDescription: 'Vetra captures every user action automatically, analyses behaviour with AI and triggers workflows in real time. 70+ SDKs, sub-5ms ingest, SOC 2 Type II.',
-  image: 'https://vetra.oxo1.com/og-image.png',
+  defaultTitle: 'Vetra: AI User Activity Analytics & Workflow Automation',
+  defaultDescription: 'Vetra captures every user action automatically, analyses behaviour with AI and triggers workflows in real time. 70+ SDKs, events in under 5ms, SOC 2 Type II.',
+  image: 'https://vetra.oxo1.com/og-image.webp',
   twitter: '@vetra',
   baseKeywords: ['user activity analytics', 'behaviour analytics', 'product analytics', 'workflow automation', 'session replay', 'event tracking'],
 } as const;
@@ -57,7 +58,9 @@ export function buildSeo({ title, description, path, keywords, image, type = 'we
   // Search snippets show ~160 characters: trim on a word boundary rather than mid-word.
   const desc = raw.length <= 160 ? raw : raw.slice(0, 157).replace(/\s+\S*$/, '').replace(/[,;:.\s]+$/, '') + '…';
   const url = absoluteUrl(path);
-  const img = (image ?? SITE.image).replace(/([?&])w=\d+/, '$1w=1200&h=630');
+  // Images are self-hosted (public/images, public/og-image.webp); social cards need an absolute URL.
+  const src = image ?? SITE.image;
+  const img = src.startsWith('/') ? SITE.url + src : src;
   return {
     title: fullTitle,
     canonical: url,
@@ -129,7 +132,7 @@ export const softwareLd = (name = SITE.brand, description: string = SITE.default
   operatingSystem: 'Web, iOS, Android',
   url: SITE.url,
   publisher: { '@type': 'Organization', name: SITE.brand },
-  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD', description: 'Free Starter plan with 1M events per month; usage-based Growth and Enterprise plans.' },
+  offers: { '@type': 'AggregateOffer', lowPrice: String(ENTRY_PLAN.price.monthly), highPrice: String(TOP_PLAN.price.monthly), offerCount: PAID_PLANS.length, priceCurrency: PLAN_CURRENCY, description: `${PAID_PLAN_NAMES} monthly plans, with a ${TRIAL_LABEL}.` },
 });
 
 export const faqLd = (items: { q: string; a: string }[]) => ({

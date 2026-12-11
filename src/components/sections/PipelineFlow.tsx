@@ -15,7 +15,7 @@ const SINKS = [
 const W = 900;
 const H = 320;
 
-function Node({ x, y, icon: Icon, label, accent = '#2563EB', big = false }: { x: number; y: number; icon: typeof Code2; label: string; accent?: string; big?: boolean }) {
+function Node({ x, y, icon: Icon, label, accent = '#4f46e5', big = false }: { x: number; y: number; icon: typeof Code2; label: string; accent?: string; big?: boolean }) {
   const s = big ? 76 : 56;
   return (
     <foreignObject x={x - s / 2} y={y - s / 2} width={s} height={s + 26} style={{ overflow: 'visible' }}>
@@ -38,14 +38,14 @@ function curve(x1: number, y1: number, x2: number, y2: number) {
 export function PipelineFlow() {
   const edgeX = 300, aiX = 470, whX = 600;
   const paths = [
-    ...SOURCES.map((s) => ({ d: curve(110, s.y, edgeX - 40, 160), color: '#2563EB' })),
-    { d: `M${edgeX + 40},160 L${aiX - 44},160`, color: '#2563EB' },
-    { d: `M${aiX + 44},160 L${whX - 30},160`, color: '#60A5FA' },
-    ...SINKS.map((s) => ({ d: curve(whX + 30, 160, 790, s.y), color: '#3B82F6' })),
+    ...SOURCES.map((s) => ({ d: curve(110, s.y, edgeX - 40, 160), color: '#4f46e5' })),
+    { d: `M${edgeX + 40},160 L${aiX - 44},160`, color: '#4f46e5' },
+    { d: `M${aiX + 44},160 L${whX - 30},160`, color: '#818cf8' },
+    ...SINKS.map((s) => ({ d: curve(whX + 30, 160, 790, s.y), color: '#6366f1' })),
   ];
   return (
     <div className="relative w-full overflow-x-auto scrollbar-thin">
-      <svg viewBox={`0 0 ${W} ${H}`} className="mx-auto h-auto w-full min-w-[640px] max-w-5xl" role="img" aria-label="Data flows from SDKs through the edge ingest and AI engine to the warehouse, then to dashboards, alerts and workflows.">
+      <svg viewBox={`0 0 ${W} ${H}`} className="mx-auto h-auto w-full min-w-[640px] max-w-5xl" role="img" aria-label="Data flows from SDKs through edge collection and the AI engine to the warehouse, then to dashboards, alerts and workflows.">
         <defs>
           <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
             <feGaussianBlur stdDeviation="4" result="b" />
@@ -61,14 +61,13 @@ export function PipelineFlow() {
             </circle>
           </g>
         ))}
-        {SOURCES.map((s) => <Node key={s.label} x={80} y={s.y} icon={s.icon} label={s.label} accent="#93C5FD" />)}
-        <Node x={edgeX} y={160} icon={Server} label="Edge Ingest · 4.1ms" accent="#2563EB" big />
-        <Node x={aiX} y={160} icon={Brain} label="AI Engine" accent="#60A5FA" big />
-        <Node x={whX} y={160} icon={Database} label="Warehouse" accent="#60A5FA" />
-        {SINKS.map((s) => <Node key={s.label} x={820} y={s.y} icon={s.icon} label={s.label} accent="#3B82F6" />)}
+        {SOURCES.map((s) => <Node key={s.label} x={80} y={s.y} icon={s.icon} label={s.label} accent="#a5b4fc" />)}
+        <Node x={edgeX} y={160} icon={Server} label="Edge Collection · 4.1ms" accent="#4f46e5" big />
+        <Node x={aiX} y={160} icon={Brain} label="AI Engine" accent="#818cf8" big />
+        <Node x={whX} y={160} icon={Database} label="Warehouse" accent="#818cf8" />
+        {SINKS.map((s) => <Node key={s.label} x={820} y={s.y} icon={s.icon} label={s.label} accent="#6366f1" />)}
       </svg>
-      <motion.div className="pointer-events-none absolute left-1/2 top-1/2 h-40 w-40 -translate-x-1/2 -translate-y-1/2 rounded-full bg-pulse/20 blur-3xl"
-        animate={{ scale: [1, 1.25, 1], opacity: [0.4, 0.8, 0.4] }} transition={{ duration: 4, repeat: Infinity }} />
+      <motion.div className="pointer-events-none absolute left-1/2 top-1/2 h-40 w-40 -translate-x-1/2 -translate-y-1/2 rounded-full bg-pulse/20 blur-3xl opacity-60" />
     </div>
   );
 }

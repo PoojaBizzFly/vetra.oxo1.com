@@ -1,18 +1,22 @@
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, m as motion } from 'framer-motion';
 import { Area, AreaChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
-import { Code2, Cpu, LayoutDashboard, Loader2, Radio, Send, Server } from 'lucide-react';
+import { Code2, Cpu, LayoutDashboard, Loader2, Pause, Play, Radio, Send, Server } from 'lucide-react';
 import { Button } from '../ui/Button';
 import { ChartTooltip, useChartTokens } from '../ui/ChartTooltip';
 import { cn } from '../../lib/utils';
 
-const ACTIONS = ['SAVE_EMPLOYEE', 'APPROVE_PAYROLL', 'EXPORT_REPORT', 'LOGIN_SUCCESS'] as const;
-type Action = (typeof ACTIONS)[number];
+export const ACTIONS = ['SAVE_EMPLOYEE', 'APPROVE_PAYROLL', 'EXPORT_REPORT', 'LOGIN_SUCCESS'] as const;
+export type Action = (typeof ACTIONS)[number];
+
+/** Auto mode: delay before the first event once the simulator is on screen, then the gap between events. */
+const AUTO_FIRST_MS = 1200;
+const AUTO_EVERY_MS = 3800;
 
 const STAGES = [
   { icon: Code2, title: 'SDK captures', detail: 'tracker.track()' },
-  { icon: Server, title: 'Edge ingest', detail: 'POST /events/batch' },
-  { icon: Cpu, title: 'Queue + AI', detail: 'enrich · score · route' },
+  { icon: Server, title: 'Edge collection', detail: 'POST /events/batch' },
+  { icon: Cpu, title: 'Queue + AI', detail: 'add context · score · route' },
   { icon: LayoutDashboard, title: 'Dashboard', detail: 'live in < 1s' },
 ];
 
@@ -20,9 +24,23 @@ interface LogLine { id: number; text: string; tone: 'muted' | 'ok' | 'info' }
 
 let logId = 0;
 
-export function LiveSimulator() {
+interface Props {
+  /** Fire events on a loop (cycling through ACTIONS) while the simulator is visible. Users can pause it. */
+  autoPlay?: boolean;
+  /** Called whenever the selected action changes, manually or by the auto loop. */
+  onActionChange?: (a: Action) => void;
+}
+
+export function LiveSimulator({ autoPlay = false, onActionChange }: Props) {
   const t = useChartTokens();
-  const [action, setAction] = useState<Action>('SAVE_EMPLOYEE');
+  const root = useRef<HTMLDivElement>(null);
+  const [action, setActionState] = useState<Action>('SAVE_EMPLOYEE');
+  const actionRef = useRef<Action>('SAVE_EMPLOYEE');
+  const setAction = (a: Action) => { actionRef.current = a; setActionState(a); onActionChange?.(a); };
+  const [auto, setAuto] = useState(autoPlay);
+  const [cycle, setCycle] = useState(0); // bumped on every fire so the auto timer restarts from the latest event
+  const [inView, setInView] = useState(false);
+  const [hidden, setHidden] = useState(false);
   const [stage, setStage] = useState(-1);
   const [busy, setBusy] = useState(false);
   const [counts, setCounts] = useState<Record<Action, number>>({ SAVE_EMPLOYEE: 1284, APPROVE_PAYROLL: 312, EXPORT_REPORT: 547, LOGIN_SUCCESS: 9821 });
@@ -37,26 +55,43 @@ export function LiveSimulator() {
   useEffect(() => { setStamp(new Date().toISOString().slice(0, 19)); }, [action, sent]);
   const timers = useRef<number[]>([]);
 
+  // Only animate while the simulator is on screen and the tab is visible.
+  useEffect(() => {
+    const el = root.current;
+    if (!el || typeof IntersectionObserver === 'undefined') { setInView(true); return; }
+    const io = new IntersectionObserver(([e]) => setInView(e.isIntersecting), { threshold: 0.25 });
+    io.observe(el);
+    const onVis = () => setHidden(document.hidden);
+    onVis();
+    document.addEventListener('visibilitychange', onVis);
+    return () => { io.disconnect(); document.removeEventListener('visibilitychange', onVis); };
+  }, []);
+  const running = inView && !hidden;
+
   // Background traffic keeps the chart alive
   useEffect(() => {
+    if (!running) return;
     const id = window.setInterval(() => {
       setSeries((s) => [...s.slice(1), { t: `${Number(s[s.length - 1].t.replace('s', '')) + 1}s`, eps: 38 + Math.round(Math.random() * 24) }]);
       setTotal((n) => n + 40 + Math.round(Math.random() * 20));
     }, 1000);
     return () => window.clearInterval(id);
-  }, []);
-  useEffect(() => () => timers.current.forEach((x) => window.clearTimeout(x)), []);
+  }, [running]);
+  const clearTimers = () => { timers.current.forEach((x) => window.clearTimeout(x)); timers.current = []; };
+  useEffect(() => clearTimers, []);
 
   const log = (text: string, tone: LogLine['tone'] = 'muted') => setLogs((l) => [...l.slice(-7), { id: logId++, text, tone }]);
 
-  const send = () => {
-    if (busy) return;
+  /** Run one event through the 4 stages. A new event cancels any sequence still in flight. */
+  const fire = (a: Action) => {
+    clearTimers();
+    setCycle((c) => c + 1);
     setBusy(true);
     setSent((n) => n + 1);
     const latency = +(3.6 + Math.random() * 1.1).toFixed(1);
     const at = (ms: number, fn: () => void) => timers.current.push(window.setTimeout(fn, ms));
     setStage(0);
-    log(`› tracker.track({ action: '${action}' })`, 'info');
+    log(`› tracker.track({ action: '${a}' })`, 'info');
     at(650, () => { setStage(1); log('→ POST /api/v1/events/batch  (1 event, 412 B gzip)'); });
     at(1300, () => {
       setStage(2);
@@ -66,13 +101,25 @@ export function LiveSimulator() {
     });
     at(2000, () => {
       setStage(3);
-      setCounts((c) => ({ ...c, [action]: c[action] + 1 }));
+      setCounts((c) => ({ ...c, [a]: c[a] + 1 }));
       setTotal((n) => n + 1);
       setSeries((s) => s.map((p, i) => (i === s.length - 1 ? { ...p, eps: p.eps + 28 } : p)));
-      log(`✓ dashboard updated · ${action} +1`, 'ok');
+      log(`✓ dashboard updated · ${a} +1`, 'ok');
     });
     at(2900, () => { setBusy(false); setStage(-1); });
   };
+
+  // Auto loop: next action every AUTO_EVERY_MS. Any fire (auto or manual) bumps `cycle`, which restarts this timer.
+  useEffect(() => {
+    if (!auto || !running) return;
+    const id = window.setTimeout(() => {
+      const next = cycle === 0 ? actionRef.current : ACTIONS[(ACTIONS.indexOf(actionRef.current) + 1) % ACTIONS.length];
+      setAction(next);
+      fire(next);
+    }, cycle === 0 ? AUTO_FIRST_MS : AUTO_EVERY_MS);
+    return () => window.clearTimeout(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [auto, running, cycle]);
 
   const payload = `{
   "action": "${action}",
@@ -82,21 +129,30 @@ export function LiveSimulator() {
 }`;
 
   return (
-    <div className="glass overflow-hidden">
+    <div ref={root} className="glass overflow-hidden">
       {/* Controls */}
       <div className="flex flex-col gap-3 border-b border-line p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
         <div className="flex items-center gap-2">
           <Radio className="h-4 w-4 text-pulse" />
           <p className="text-sm font-semibold text-fg">Live pipeline simulator</p>
           <span className="rounded-md bg-growth/15 px-1.5 py-0.5 text-[10px] font-semibold text-blue-700 dark:text-blue-300">LIVE</span>
+          {autoPlay && (
+            <button type="button" onClick={() => setAuto((v) => !v)} aria-pressed={auto}
+              aria-label={auto ? 'Pause automatic test events' : 'Resume automatic test events'}
+              className={cn('focus-ring inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-semibold transition-colors',
+                auto ? 'border-brand/40 bg-brand/10 text-brand dark:text-blue-300' : 'border-line bg-card-2 text-subtle hover:text-fg')}>
+              {auto ? <><span className="sim-auto-dot" aria-hidden="true" />Auto</> : <><Play className="h-2.5 w-2.5" />Paused</>}
+              {auto && <Pause className="h-2.5 w-2.5 opacity-70" />}
+            </button>
+          )}
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <label htmlFor="sim-action" className="sr-only">Event action</label>
-          <select id="sim-action" value={action} onChange={(e) => setAction(e.target.value as Action)} disabled={busy}
+          <select id="sim-action" value={action} onChange={(e) => { const v = e.target.value as Action; setAction(v); fire(v); }}
             className="h-10 rounded-xl border border-line bg-bg/60 px-3 font-mono text-xs text-fg focus:outline-none focus:ring-2 focus:ring-brand/30">
             {ACTIONS.map((a) => <option key={a}>{a}</option>)}
           </select>
-          <Button onClick={send} disabled={busy}>
+          <Button onClick={() => fire(actionRef.current)}>
             {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
             Send Test Event
           </Button>
@@ -149,12 +205,12 @@ export function LiveSimulator() {
 
       <div className="grid gap-4 border-t border-line p-4 sm:p-5 lg:grid-cols-3">
         {/* Payload */}
-        <div className="overflow-hidden rounded-xl border border-white/10 bg-[#0A0F1F]">
+        <div className="ink overflow-hidden rounded-xl border border-white/10 bg-[#0A0F1F]">
           <p className="border-b border-white/10 px-3 py-2 font-mono text-[11px] text-slate-400">payload.json</p>
           <motion.pre key={sent} initial={{ opacity: 0.4 }} animate={{ opacity: 1 }} className="scrollbar-thin overflow-x-auto p-3 font-mono text-[11.5px] leading-relaxed text-blue-300">{payload}</motion.pre>
         </div>
         {/* Log */}
-        <div className="overflow-hidden rounded-xl border border-white/10 bg-[#0A0F1F]" aria-live="polite">
+        <div className="ink overflow-hidden rounded-xl border border-white/10 bg-[#0A0F1F]" aria-live="polite">
           <p className="border-b border-white/10 px-3 py-2 font-mono text-[11px] text-slate-400">relay.log</p>
           <div className="h-[150px] space-y-1 overflow-hidden p-3 font-mono text-[11px]">
             <AnimatePresence initial={false}>
@@ -169,7 +225,7 @@ export function LiveSimulator() {
         {/* Live counters */}
         <div className="rounded-xl border border-line bg-card-2/50 p-3">
           <div className="flex items-baseline justify-between">
-            <p className="text-[11px] text-subtle">Events ingested (today)</p>
+            <p className="text-[11px] text-subtle">Events received (today)</p>
             <p className="font-mono text-[11px] text-subtle">you sent <span className="font-semibold text-fg">{sent}</span></p>
           </div>
           <p className="font-mono text-xl font-semibold text-fg">{total.toLocaleString('en-US')}</p>
@@ -193,7 +249,7 @@ export function LiveSimulator() {
             {ACTIONS.map((a) => (
               <li key={a} className={cn('flex items-center justify-between rounded-md px-2 py-1 font-mono text-[11px] transition-colors', a === action && stage === 3 ? 'bg-growth/15' : '')}>
                 <span className="text-muted">{a}</span>
-                <motion.span key={counts[a]} initial={{ scale: 1.4, color: '#3B82F6' }} animate={{ scale: 1, color: 'var(--fg)' }} className="font-semibold">{counts[a].toLocaleString('en-US')}</motion.span>
+                <motion.span key={counts[a]} initial={{ scale: 1.4, color: '#6366f1' }} animate={{ scale: 1, color: 'var(--fg)' }} className="font-semibold">{counts[a].toLocaleString('en-US')}</motion.span>
               </li>
             ))}
           </ul>
