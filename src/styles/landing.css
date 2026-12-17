@@ -21,7 +21,7 @@
 .l7-h2{margin-top:14px;font-family:var(--font-heading);font-weight:800;font-size:clamp(30px,4vw,48px);line-height:1.1;letter-spacing:-.035em;color:var(--text);text-wrap:balance}
 .l7-lead{margin-top:16px;font-size:clamp(16px,1.3vw,18px);line-height:1.65;color:var(--text-muted);text-wrap:pretty}
 .l7-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--primary);box-shadow:0 0 0 4px color-mix(in srgb,var(--primary) 22%,transparent);animation:l7pulse 2.2s ease-in-out infinite}
-@keyframes l7pulse{50%{box-shadow:0 0 0 7px color-mix(in srgb,var(--primary) 8%,transparent)}}
+@keyframes l7pulse{50%{opacity:.45}}
 
 .l7-grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
 .l7-card{position:relative;padding:28px;border-radius:var(--l7-r);border:1px solid var(--border);background:var(--l7-card);box-shadow:var(--shadow);transition:border-color .25s ease,transform .25s ease}
@@ -187,14 +187,9 @@
 .l7f-col a{position:relative;display:inline-block;font-size:15px;color:var(--f-muted);text-decoration:none;transition:color .2s ease,transform .2s ease}
 .l7f-col a:hover{color:#fff;transform:translateX(3px)}
 .l7f a:focus-visible{outline:2px solid var(--f-accent);outline-offset:3px;border-radius:4px}
-.l7f-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px 24px;margin-top:72px;padding-top:26px;border-top:1px solid var(--f-line)}
-.l7f-bar p{font-size:14px;color:var(--f-muted)}
-.l7f-bar-links{display:flex;flex-wrap:wrap;gap:8px 24px}
-.l7f-bar-links a{font-size:14px;color:var(--f-muted);text-decoration:none;transition:color .2s}
-.l7f-bar-links a:hover{color:#fff}
 @media (max-width:1024px){.l7f-top{grid-template-columns:1fr;gap:48px}}
 @media (max-width:700px){.l7f-cols{grid-template-columns:repeat(2,minmax(0,1fr));gap:36px 24px}}
-@media (max-width:639px){.l7f-in{padding-top:56px;padding-bottom:28px}.l7f-bar{margin-top:44px;flex-direction:column;align-items:flex-start}.l7f-actions .l7-btn{flex:1 1 auto}}
+@media (max-width:639px){.l7f-in{padding-top:56px;padding-bottom:28px}.l7f-actions .l7-btn{flex:1 1 auto}}
 @media (max-width:360px){.l7f-cols{grid-template-columns:1fr}}
 
 /* ---------- CTA strips + sticky CTA ---------- */
@@ -222,9 +217,6 @@
 
 /* ---------- v2 polish ---------- */
 .l7-dash-tilt{position:relative;transform-style:preserve-3d;will-change:transform}
-.l7-dash-border{position:absolute;inset:-1.5px;border-radius:19.5px;padding:1.5px;background:conic-gradient(from var(--l7-ang,0deg),transparent 0 60%,color-mix(in srgb,var(--primary) 90%,#fff) 75%,#a78bfa 85%,transparent 95%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:l7spin 6s linear infinite;pointer-events:none;z-index:1}
-@property --l7-ang{syntax:"<angle>";inherits:false;initial-value:0deg}
-@keyframes l7spin{to{--l7-ang:360deg}}
 .l7-scan{position:absolute;left:0;right:0;top:38px;height:30%;background:linear-gradient(180deg,transparent,color-mix(in srgb,var(--primary) 14%,transparent) 50%,transparent);animation:l7scan 5s ease-in-out infinite;pointer-events:none}
 @keyframes l7scan{0%{transform:translateY(-100%);opacity:0}15%{opacity:1}85%{opacity:1}100%{transform:translateY(330%);opacity:0}}
 
@@ -282,7 +274,7 @@
   .l7-sources-in{gap:12px}
   .l7-sources li{height:40px;padding:0 14px;font-size:14px}
 }
-@media (prefers-reduced-motion:reduce){.l7-dash-border{animation:none}.l7-scan{display:none}}
+@media (prefers-reduced-motion:reduce){.l7-scan{display:none}}
 
 /* ---------- v3: fact band + demo ---------- */
 .l7-facts{padding:56px 0 8px}
@@ -306,7 +298,7 @@
 /* Colours follow the site theme toggle (tokens come from .ls-page). Cinematic bands (hero, final CTA, before/after, 3D stages)
    follow the theme too: light overrides live in landing-light.css. */
 .l7.l3{--lpx-grad:linear-gradient(120deg,#4f46e5,#a78bfa);position:relative;background:var(--bg);color:var(--text);overflow-x:clip}
-.l3-hero,.l3-final,.l3-split,.l3-hub-scene{
+.l3-hero,.l3-final,.l3-split{
   --bg:#07071a;--surface:#0a1020;--surface-2:#0e1730;--text:#f1f5f9;--text-muted:#a4b0c4;--text-faint:#7886a0;--border:#1c2742;--border-strong:#2a3a5e;
   --primary:#6ea0ff;--violet:#a78bfa;--cyan:#a78bfa;--ink-primary:#a6c9fd;--on-primary:#06111f;
   --l7-ring:color-mix(in srgb,var(--primary) 38%,var(--border));--l7-card:color-mix(in srgb,var(--surface) 84%,transparent);
@@ -315,11 +307,6 @@
 .l3 *{box-sizing:border-box}
 .l3 img{max-width:100%}
 
-/* ---------- 3D scene host ---------- */
-.l3-scene{position:relative;width:100%;height:100%}
-.l3-canvas{position:absolute!important;inset:0;width:100%;height:100%;touch-action:pan-y}
-.l3-fallback{position:absolute;inset:0;display:grid;place-items:center}
-.l3-fallback::after{content:"";width:min(70%,70vh);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 30%,#2a4fd6,#0a1230 62%,transparent 64%);box-shadow:0 0 90px rgb(59 120 255/.35);opacity:.8}
 
 /* ---------- shared type ---------- */
 .l3-sec{position:relative;padding:130px 0}
@@ -389,10 +376,6 @@
 .l3-discover{background:radial-gradient(60% 50% at 20% 30%,rgb(40 90 220/.14),transparent 70%)}
 .l3-disc-grid{display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,1fr);gap:48px;align-items:start}
 .l3-disc-globe{position:sticky;top:96px}
-.l3-disc-scene{aspect-ratio:1;max-height:640px;border-radius:50%/50%;border-radius:32px;border:1px solid var(--border);background:radial-gradient(circle at 50% 50%,#0a1840,#07071a 70%);overflow:hidden}
-.l3-pin{position:absolute;left:50%;top:50%;z-index:2;display:flex;align-items:center;gap:10px;padding:8px 14px;border-radius:999px;border:1px solid rgb(255 211 110/.5);background:rgb(10 14 30/.78);backdrop-filter:blur(8px);font-size:12.5px;font-weight:700;color:#ffe3a3;opacity:0;transform:translate(-50%,-250%) scale(.9);transition:opacity .6s ease .9s,transform .6s ease .9s;pointer-events:none;white-space:nowrap}
-.l3-pin i{width:8px;height:8px;border-radius:50%;background:#ffd36e;box-shadow:0 0 0 5px rgb(255 211 110/.25);animation:l7pulse 1.8s infinite}
-.l3-pin.is-on{opacity:1;transform:translate(-50%,-260%) scale(1)}
 .l3-steps-row{display:flex;justify-content:space-between;gap:8px;margin:18px 4px 0;padding:0;list-style:none}
 .l3-steps-row li{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;color:var(--text-faint);transition:color .4s}
 .l3-steps-row i{width:9px;height:9px;border-radius:50%;border:1.5px solid currentColor;transition:background .4s,box-shadow .4s}
@@ -425,7 +408,6 @@
 .l3-engine{background:linear-gradient(180deg,transparent,rgb(20 28 70/.35) 40%,transparent)}
 .l3-engine-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.9fr);gap:56px;align-items:start}
 .l3-engine-sticky{position:sticky;top:84px;height:calc(100svh - 120px);min-height:460px;max-height:720px;display:flex;flex-direction:column}
-.l3-engine-scene{flex:1;min-height:0;border-radius:32px;border:1px solid var(--border);background:radial-gradient(circle at 50% 45%,#0e1c4f,#07071a 72%);overflow:hidden}
 .l3-rail{display:flex;gap:6px;margin:14px 0 0;padding:0;list-style:none}
 .l3-rail li{flex:1;display:grid;gap:8px;font-size:12px;font-weight:700;color:var(--text-faint);transition:color .3s}
 .l3-rail i{height:3px;border-radius:3px;background:var(--border);transition:background .4s}
@@ -467,11 +449,9 @@
 
 /* ---------- 5. integrations ---------- */
 .l3-integ{padding-bottom:110px;background:radial-gradient(60% 40% at 50% 55%,rgb(40 90 220/.16),transparent 70%)}
-.l3-hub-scene{height:min(70vh,640px);min-height:440px;margin-top:-30px}
 .l3-hub-labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 .l3-hub-label{position:absolute;left:0;top:0;display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;border:1px solid rgb(140 180 255/.28);background:rgb(10 16 36/.82);backdrop-filter:blur(10px);font-size:13px;font-weight:700;white-space:nowrap;will-change:transform}
 .l3-hub-label img{width:18px;height:18px;object-fit:contain;border-radius:4px;background:#fff;padding:1px}
-.l3-hub-core{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);padding:6px 14px;border-radius:999px;font-size:11px;font-weight:800;letter-spacing:.3em;color:#cfe0ff;text-shadow:0 0 18px rgb(110 160 255/.9);pointer-events:none;margin-top:62px}
 .l3-hub-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:30px 0 0;padding:0;list-style:none}
 .l3-hub-list li{display:flex;gap:14px;padding:18px;border-radius:18px;border:1px solid var(--border);background:var(--l7-card);transition:border-color .25s,transform .25s}
 .l3-hub-list li:hover{border-color:var(--l7-ring);transform:translateY(-3px)}
@@ -553,7 +533,6 @@
 
 /* ---------- 11. final ---------- */
 .l3-final{position:relative;min-height:max(100svh,680px);display:grid;place-items:center;overflow:hidden;text-align:center;padding:120px 0;margin-top:60px}
-.l3-final-scene{position:absolute;inset:0}
 .l3-final-shade{position:absolute;inset:0;pointer-events:none;background:radial-gradient(55% 45% at 50% 50%,rgb(6 11 25/.78),rgb(6 11 25/.25) 70%,transparent),linear-gradient(180deg,var(--bg),transparent 25%,transparent 75%,var(--bg))}
 .l3-final-in{position:relative;z-index:2}
 .l3-final-h{font-size:clamp(38px,6.4vw,92px);max-width:1000px;margin-inline:auto}
@@ -570,7 +549,6 @@
   .l3-sec{padding:84px 0}
   .l3-disc-grid,.l3-engine-grid,.l3-how-in{grid-template-columns:1fr}
   .l3-disc-globe,.l3-engine-sticky{position:relative;top:0}
-  .l3-disc-scene{max-height:440px}
   .l3-engine-sticky{height:420px;min-height:0;position:sticky;top:70px;z-index:3;background:var(--bg);padding-bottom:6px}
   .l3-engine-steps{padding:2vh 0}.l3-stage{min-height:62vh}
   .l3-show-grid{grid-template-columns:1fr}
@@ -593,7 +571,7 @@
   .l3-holo-b{display:none}
   .l3-steps-row li{font-size:11px}
   .l3-results li .l3-chip:not(.l3-chip-ok){display:none}
-  .l3-hub-list{grid-template-columns:1fr}.l3-hub-scene{min-height:380px}
+  .l3-hub-list{grid-template-columns:1fr}
   .l3-hub-label{font-size:11.5px;padding:6px 10px}
   .l3-ill{padding:20px;min-height:340px}.l3-ill-row{flex-direction:column;align-items:flex-start;gap:4px}.l3-ill-row b{text-align:left}
   .l3-how{height:340vh}.l3-track-wrap{display:none}
@@ -615,8 +593,7 @@
 /* ---------- QA fixes ---------- */
 /* .lpx sets overflow-x:hidden, which turns it into a scroll container and silently breaks position:sticky
    (engine, pinned workflow, discovery globe, showcase tabs). `clip` keeps the no-horizontal-scroll guarantee. */
-.l3-disc-scene{border-radius:32px}
-/* hero panels: keep them over the globe, away from the headline */
+/* hero panels: keep them away from the headline */
 .l3-holo-a{right:9%;top:19%}
 .l3-holo-b{right:5%;top:44%}
 .l3-holo-c{right:7%;bottom:13%}
@@ -637,7 +614,6 @@
 .l3-hero{padding:130px 0 72px}
 .l3-final{margin-top:0;padding:64px 0}
 .l3-cta-c{margin-top:44px}
-.l3-hub-scene{margin-top:0}
 .l3-hub-list{margin-top:24px}
 .l3-ticker{padding:16px 0}
 @media (max-width:960px){.l3-sec{padding:44px 0}}
@@ -745,11 +721,9 @@ html:not(.dark) .l3-how-pin::before{display:none}
 .l3-show-card{max-width:940px;margin-inline:auto}
 .l3-stage .l3-frame{max-width:640px}
 .l3-how-shot{max-width:620px;justify-self:end;width:100%}
-.l3-disc-scene{max-height:560px}
 .l3-engine-sticky{max-height:640px}
 
 /* ---------- light theme: surfaces that were hard-coded dark ---------- */
-html:not(.dark) .l3-hub-scene{background:radial-gradient(60% 70% at 50% 50%,#0e1c4f,#07071a 85%);border-radius:32px;margin-inline:clamp(24px,5vw,96px);width:auto;overflow:hidden}
 html:not(.dark) .l3 .l3-accent{background-image:linear-gradient(110deg,#2868f5,#7c3aed,#7c3aed,#7c3aed,#2868f5)}
 html:not(.dark) .l3-panel{background:#fff;border-color:var(--border);box-shadow:var(--shadow)}
 html:not(.dark) .l3-field{background:#f5f7fb}
@@ -806,11 +780,6 @@ html:not(.dark) .l3-tabs button:hover{background:rgb(40 104 245/.07)}
 /* 1 hero: perspective floor grid */
 .l3-hero::after{content:"";position:absolute;left:-10%;right:-10%;bottom:-2px;height:34%;z-index:1;pointer-events:none;background:linear-gradient(rgb(110 160 255/.22) 1px,transparent 1px) 0 0/100% 44px,linear-gradient(90deg,rgb(110 160 255/.22) 1px,transparent 1px) 0 0/64px 100%;transform:perspective(420px) rotateX(62deg);transform-origin:50% 100%;-webkit-mask-image:linear-gradient(0deg,#000,transparent 85%);mask-image:linear-gradient(0deg,#000,transparent 85%)}
 
-/* 2 discovery: radar rings + corner brackets (blueprint feel) */
-.l3-discover::after{right:-12%;top:8%;width:760px;height:760px;border-radius:50%;background:repeating-radial-gradient(circle,transparent 0 58px,rgb(110 160 255/.09) 58px 59px);-webkit-mask-image:radial-gradient(closest-side,#000 55%,transparent);mask-image:radial-gradient(closest-side,#000 55%,transparent)}
-.l3-disc-scene::before,.l3-disc-scene::after{content:"";position:absolute;z-index:2;width:34px;height:34px;pointer-events:none;border:2px solid rgb(140 180 255/.6)}
-.l3-disc-scene::before{left:16px;top:16px;border-right:0;border-bottom:0;border-radius:10px 0 0 0}
-.l3-disc-scene::after{right:16px;bottom:16px;border-left:0;border-top:0;border-radius:0 0 10px 0}
 
 /* 3 engine: vertical circuit beam beside the stages */
 .l3-engine::after{right:6%;top:0;bottom:0;width:1px;background:linear-gradient(180deg,transparent,rgb(167 139 250/.5) 30%,rgb(167 139 250/.5) 70%,transparent)}
@@ -820,8 +789,6 @@ html:not(.dark) .l3-tabs button:hover{background:rgb(40 104 245/.07)}
 .l3-showcase::after{inset:0;background-image:radial-gradient(rgb(150 180 255/.22) 1px,transparent 1.5px);background-size:30px 30px;-webkit-mask-image:radial-gradient(60% 55% at 65% 45%,#000,transparent 75%);mask-image:radial-gradient(60% 55% at 65% 45%,#000,transparent 75%)}
 .l3-tabs button[aria-selected=true]::after{content:"";margin-left:auto;width:6px;height:6px;border-radius:50%;background:#fff;box-shadow:0 0 10px #fff}
 
-/* 5 integrations: orbit ellipses behind the hub */
-.l3-integ::after{left:50%;top:44%;width:1100px;height:520px;transform:translate(-50%,-50%);border-radius:50%;border:1px solid rgb(110 160 255/.14);box-shadow:0 0 0 70px rgb(110 160 255/.04),0 0 0 140px rgb(110 160 255/.025),inset 0 0 120px rgb(80 110 255/.12)}
 
 /* 6 how it works: ghost stage name + diagonal light streak */
 .l3-how-ghost{position:absolute;right:-1%;bottom:2%;z-index:0;font-family:var(--font-heading);font-weight:800;font-size:clamp(90px,17vw,300px);line-height:.8;letter-spacing:-.07em;color:transparent;-webkit-text-stroke:1px rgb(150 180 255/.13);pointer-events:none;user-select:none;white-space:nowrap}
@@ -844,9 +811,7 @@ html:not(.dark) .l3-tabs button:hover{background:rgb(40 104 245/.07)}
 .l3-faq::before{content:"";position:absolute;left:8%;right:8%;top:0;height:1px;background:linear-gradient(90deg,transparent,rgb(140 180 255/.3),transparent)}
 .l3-faq::after{content:"";position:absolute;right:-8%;top:20%;width:520px;height:520px;border-radius:50%;background:radial-gradient(closest-side,rgb(167 139 250/.13),transparent);pointer-events:none}
 
-/* 11 final: converging rings around the headline */
-.l3-final::after{content:"";position:absolute;left:50%;top:50%;width:min(1100px,130vw);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;z-index:1;background:repeating-radial-gradient(circle,transparent 0 80px,rgb(110 160 255/.07) 80px 81px);-webkit-mask-image:radial-gradient(closest-side,#000 40%,transparent);mask-image:radial-gradient(closest-side,#000 40%,transparent)}
-@media (max-width:639px){.l3-discover::after,.l3-integ::after,.l3-faq::after{display:none}.l3-how-ghost{font-size:90px}.l3-hero::after{height:24%}}
+@media (max-width:639px){.l3-faq::after{display:none}.l3-how-ghost{font-size:90px}.l3-hero::after{height:24%}}
 /* Vetra: live-view screens keep their own 16:9 frame inside the landing page and popup (the base
    .lv-preview rule fills a sized parent, which these frames do not have). */
 .l3-dash{position:relative;width:100%}
@@ -855,7 +820,7 @@ html:not(.dark) .l3-tabs button:hover{background:rgb(40 104 245/.07)}
 .l3-more:hover{gap:10px}
 .l3-more svg{flex:none}
 /* Vetra: the final CTA is a short card here, so keep the floating chips clear of the buttons and
-   darken the globe behind the heading for legibility. */
+   keep the area behind the heading calm for legibility. */
 .l3-cf-a{left:7%;top:16%}.l3-cf-b{right:7%;top:22%}.l3-cf-c{left:auto;right:10%;bottom:14%}
 .dark .l3-final-shade{background:radial-gradient(52% 46% at 50% 50%,rgb(6 11 25/.86),rgb(6 11 25/.35) 70%,transparent),linear-gradient(180deg,#07071a,transparent 22%,transparent 78%,#07071a)}
 @media (max-width:1100px){.l3-chip-float{display:none}}
@@ -864,7 +829,7 @@ div:has(> .offers-fab){transition:bottom .35s cubic-bezier(.22,1,.36,1)}
 body:has(.l7-sticky[data-show=true]) div:has(> .offers-fab){bottom:92px}
 @media (max-width:767px){body:has(.l7-sticky[data-show=true]) div:has(> .offers-fab){bottom:78px}}
 
-/* ---------- hero: Action -> AI Engine -> Automation telemetry stage (replaces the globe) ---------- */
+/* ---------- hero: Action -> AI Engine -> Automation telemetry stage (no globe; a squared engine block) ---------- */
 /* entrance: badge, copy, buttons and ticks fade up; the two headline lines rise out of a mask. Once per load. */
 @keyframes l3-in{from{opacity:0;transform:translate3d(0,22px,0)}to{opacity:1;transform:none}}
 @keyframes l3-mask{from{transform:translate3d(0,108%,0)}to{transform:none}}
@@ -889,19 +854,20 @@ body:has(.vp-root:not(.vp-exit)) :is(.l3-in,.l3-line>span,.l3-tstage){animation-
 .l3-tpath[data-on=true] .l3-tpath-flow{opacity:1;animation-duration:.7s}
 .l3-tpath[data-on=true] .l3-tpath-glow{opacity:.18}
 @keyframes l3-tflow{to{stroke-dashoffset:-28}}
-.l3-tpkt{fill:#38BDF8;filter:drop-shadow(0 0 6px #38BDF8)}
 
-/* engine hub: logo core, slow dashed ring, sonar pulses; brightens when it fires */
-.l3-thub{position:absolute;left:224px;top:244px;z-index:4;display:grid;place-items:center;width:92px;height:92px;border-radius:50%;
-  background:radial-gradient(circle at 35% 30%,#1a2a6c,#0B1224 72%);border:1px solid rgb(56 189 248/.35);
-  box-shadow:0 0 0 6px rgb(79 70 229/.12),0 0 44px -8px rgb(37 99 235/.7),inset 0 1px 0 rgb(255 255 255/.12)}
-.l3-thub::before{content:"";position:absolute;inset:-34px;border-radius:50%;background:radial-gradient(circle,rgb(56 189 248/.42),transparent 66%);opacity:.3;transition:opacity .5s;pointer-events:none}
+/* engine hub: squared logo block on two stacked slabs (depth inside the tilt stage); brightens when it fires */
+.l3-tstage-in{transform-style:preserve-3d}
+.l3-thub{position:absolute;left:224px;top:244px;z-index:4;display:grid;place-items:center;width:92px;height:92px;border-radius:22px;transform-style:preserve-3d;translate:0 0 26px;
+  background:linear-gradient(145deg,#1a2a6c,#0B1224 72%);border:1px solid rgb(56 189 248/.35);
+  box-shadow:0 18px 40px -14px rgb(37 99 235/.7),inset 0 1px 0 rgb(255 255 255/.12);transition:scale .5s cubic-bezier(.22,1,.36,1),box-shadow .5s}
+.l3-thub::before{content:"";position:absolute;inset:-18px;border-radius:30px;background:linear-gradient(145deg,rgb(56 189 248/.35),rgb(79 70 229/.25));filter:blur(18px);opacity:.25;transition:opacity .5s;pointer-events:none}
+.l3-thub[data-on=true]{scale:1.06}
+.l3-thub-slab{position:absolute;inset:0;border-radius:inherit;border:1px solid rgb(56 189 248/.25);background:rgb(15 30 80/.55);pointer-events:none}
+.l3-thub-slab:nth-of-type(1){transform:translate3d(9px,9px,-18px)}
+.l3-thub-slab:nth-of-type(2){transform:translate3d(18px,18px,-36px);opacity:.6}
+.l3-tcard,.l3-ttrig{translate:0 0 40px}
 .l3-thub[data-on=true]::before{opacity:1}
 .l3-thub-logo{position:relative;width:46px;height:46px;border-radius:22%}
-.l3-thub-ring{position:absolute;left:-14px;top:-14px;width:120px;height:120px;animation:l3-tspin 22s linear infinite}
-@keyframes l3-tspin{to{transform:rotate(360deg)}}
-.l3-tsonar{position:absolute;inset:0;border-radius:50%;border:1px solid rgb(56 189 248/.55);animation:l3-tsonar 2.6s cubic-bezier(.2,.6,.3,1) infinite;pointer-events:none}
-@keyframes l3-tsonar{from{transform:scale(1);opacity:.8}to{transform:scale(2.7);opacity:0}}
 .l3-thub-label{position:absolute;left:270px;top:198px;z-index:4;transform:translateX(-50%);white-space:nowrap;padding:4px 11px;border-radius:999px;border:1px solid rgb(56 189 248/.25);background:rgb(5 8 20/.72);font-size:10.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#93c5fd}
 
 /* the three existing cards, now wired to the engine; the active one lights up */
@@ -919,7 +885,7 @@ body:has(.vp-root:not(.vp-exit)) :is(.l3-in,.l3-line>span,.l3-tstage){animation-
 .l3-tpii i{position:relative;width:7px;height:7px;border-radius:50%;background:#38BDF8}
 .l3-tpii i::after{content:"";position:absolute;inset:0;border-radius:50%;background:#38BDF8;opacity:0}
 .l3-tcard-c[data-on=true] .l3-tpii i::after{animation:l3-tping 1.1s ease-out infinite}
-@keyframes l3-tping{from{transform:scale(1);opacity:.75}to{transform:scale(3.2);opacity:0}}
+@keyframes l3-tping{from{opacity:.75}to{opacity:0}}
 
 /* workflow trigger badge (output of the engine) */
 .l3-ttrig{position:absolute;left:322px;top:384px;max-width:278px;z-index:3;display:flex;align-items:center;gap:10px;padding:11px 15px;border-radius:14px;border:1px solid rgb(56 189 248/.25);
@@ -931,8 +897,7 @@ body:has(.vp-root:not(.vp-exit)) :is(.l3-in,.l3-line>span,.l3-tstage){animation-
 @keyframes l3-tpop{40%{transform:scale(1.2)}}
 
 @media (prefers-reduced-motion:reduce){
-  .l3-in,.l3-line>span,.l3-tstage,.l3-tpath-flow,.l3-tsonar,.l3-thub-ring,.l3-tevt,.l3-ttrig b,.l3-ttrig-ic,.l3-tpii i::after{animation:none!important}
-  .l3-tsonar{display:none}
+  .l3-in,.l3-line>span,.l3-tstage,.l3-tpath-flow,.l3-tevt,.l3-ttrig b,.l3-ttrig-ic,.l3-tpii i::after{animation:none!important}
   .l3-tcard,.l3-tcard::after,.l3-ttrig::after,.l3-tcard-b .l3-bar i::after,.l3-tpath-glow,.l3-tpath-flow{transition:none}
 }
 
@@ -1034,7 +999,7 @@ html:not(.dark) .sb{margin-inline:clamp(12px,2vw,32px);border-radius:32px}
 .sb-live{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:#a5b4fc}
 .sb-live i{position:relative;width:7px;height:7px;border-radius:50%;background:#818CF8}
 .sb-live i::after{content:"";position:absolute;inset:0;border-radius:50%;background:#818CF8;animation:sb-ping 1.6s ease-out infinite}
-@keyframes sb-ping{from{transform:scale(1);opacity:.7}to{transform:scale(3);opacity:0}}
+@keyframes sb-ping{from{opacity:.7}to{opacity:0}}
 .sb-screen{position:relative;min-height:484px;padding:20px}
 .sb-note{padding:0 20px 14px;font-size:11.5px;color:var(--text-faint)}
 .sb-pane{height:100%}
@@ -1149,3 +1114,17 @@ html:not(.dark) .sb{margin-inline:clamp(12px,2vw,32px);border-radius:32px}
   .sb-packet{display:none}
   .sb-body,.sb-body-in,.sb-card{transition:none}
 }
+
+/* ---------- final CTA: tilting product panels + draggable signal chips (replaces the WebGL globe) ---------- */
+.l3-fb{position:absolute;inset:0;z-index:1;pointer-events:none}
+.l3-fb-tilt{position:absolute;inset:0;transform-style:preserve-3d}
+.l3-fb-left{left:3.5%;top:50%;width:clamp(220px,20vw,270px);margin-top:-110px}
+.l3-fb-right{right:3.5%;top:50%;width:clamp(220px,19vw,260px);margin-top:-60px}
+.l3-fb-badge{right:calc(3.5% + 30px);top:50%;margin-top:-92px}
+.l3-chip-drag{z-index:3;pointer-events:auto;cursor:grab;touch-action:none;user-select:none}
+.l3-chip-drag:active{cursor:grabbing}
+.l3-fsig{display:none;flex-wrap:wrap;justify-content:center;gap:8px;margin:26px auto 0;padding:0;list-style:none}
+.l3-fsig li{display:inline-flex;align-items:center;gap:7px;padding:7px 13px;border-radius:10px;border:1px solid var(--l7-ring);background:color-mix(in srgb,var(--surface) 80%,transparent);font-size:12.5px;font-weight:700;color:var(--text)}
+.l3-fsig li svg{color:var(--primary)}
+@media (max-width:1100px){.l3-fb{display:none}.l3-fsig{display:flex}}
+@media (prefers-reduced-motion:reduce){.l3-chip-drag{animation:none}}

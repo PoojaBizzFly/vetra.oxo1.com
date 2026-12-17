@@ -43,6 +43,27 @@ try {
   writeFileSync(join(DIST, '404.html'), page(head, html, '*'));
 } catch (err) { console.error('404 page failed:', err); failed.push('404'); }
 
+// Legacy / duplicate URLs (src/lib/routeAlias.ts): a tiny page each that points crawlers at the canonical URL and
+// sends visitors there at once (keeping ?query and #hash), so old links never 404 on static hosting.
+let redirects = 0;
+try {
+  const { LEGACY_EXACT, LEGACY_PREFIX } = await server.ssrLoadModule('/src/lib/routeAlias.ts');
+  const ORIGIN = 'https://vetra.oxo1.com';
+  const pairs = Object.entries(LEGACY_EXACT);
+  for (const [from, to] of LEGACY_PREFIX) for (const u of urls) if (u.startsWith(to)) pairs.push([from + u.slice(to.length), u]);
+  const real = new Set(urls);
+  const esc = (s) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+  for (const [from, to] of pairs) {
+    if (real.has(from)) throw new Error(`legacy path ${from} is also a real page`);
+    const abs = ORIGIN + (to === '/' ? '' : to);
+    const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Moved to ${esc(abs)}</title><meta name="robots" content="noindex"><link rel="canonical" href="${esc(abs)}"><meta http-equiv="refresh" content="0; url=${esc(to)}"><script>location.replace(${JSON.stringify(to)}+location.search+location.hash)</script></head><body><p>This page has moved to <a href="${esc(to)}">${esc(abs)}</a>.</p></body></html>\n`;
+    const file = join(DIST, from.slice(1), 'index.html');
+    mkdirSync(dirname(file), { recursive: true });
+    writeFileSync(file, html);
+    redirects++;
+  }
+} catch (err) { console.error('redirect pages failed:', err); failed.push('redirects'); }
+
 await server.close();
-console.log(`Prerendered ${ok}/${urls.length} routes + 404.html in ${((Date.now() - started) / 1000).toFixed(1)}s`);
+console.log(`Prerendered ${ok}/${urls.length} routes + 404.html + ${redirects} redirect pages in ${((Date.now() - started) / 1000).toFixed(1)}s`);
 if (failed.length) { console.error('Failed:', failed.join(', ')); process.exit(1); }

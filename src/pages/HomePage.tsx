@@ -1,8 +1,9 @@
+import { Tr } from '../i18n';
 import { lazy, Suspense, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { m as motion } from 'framer-motion';
 import { Activity, ArrowRight, BrainCircuit, CheckCircle2, MousePointerClick, PlayCircle, ShieldCheck, Sparkles, Timer, Zap } from 'lucide-react';
-import { Button, ButtonLink } from '../components/ui/Button';
+import { ButtonLink } from '../components/ui/Button';
 import { SectionHeading } from '../components/ui/SectionHeading';
 import { Reveal, Stagger, StaggerItem } from '../components/ui/Reveal';
 import { Counter } from '../components/ui/Counter';
@@ -11,7 +12,6 @@ import { LoopVideo } from '../components/ui/Media';
 import { Icon } from '../components/ui/Icon';
 import { PipelineFlow } from '../components/sections/PipelineFlow';
 import { CTASection } from '../components/sections/CTASection';
-import { useModals } from '../hooks/useModals';
 import { usePageMeta } from '../hooks/usePageMeta';
 import { featuresData, FEATURE_CATEGORIES, CATEGORY_META } from '../data/featuresData';
 import { integrationsData } from '../data/integrationsData';
@@ -32,6 +32,7 @@ import { PAGE_COPY } from '../data/pageContent';
 import { Accent, TC } from '../lib/titleCase';
 import { TopicScene } from '../components/ui/TopicScene';
 import { TRIAL_LABEL, PRICE_FROM } from '../data/plans.config';
+import { AwardsSection } from '../components/sections/AwardsSection';
 
 
 // Chart-heavy sections load on demand, so the charts library is not downloaded before the page is usable.
@@ -203,7 +204,6 @@ vetra.track(user_id=user.id, action="EXPORT_REPORT", properties={"format": "csv"
 export default function HomePage() {
   useJsonLd('software', softwareLd());
   usePageMeta('', 'Vetra captures every user action automatically, analyses behaviour with AI and triggers workflows in real time. 70+ SDKs, under-5ms capture, SOC 2 Type II. Start free.', { keywords: ['ai analytics platform', 'user behaviour analytics'] });
-  const { openAuth } = useModals();
   const first = isFirstPage();
   const hero = useRef<HTMLElement>(null);
   useHeroMotion(hero, first);
@@ -219,14 +219,14 @@ export default function HomePage() {
         <div className="container-x relative grid items-center gap-12 lg:grid-cols-[1.15fr_1fr]">
           <div>
             <h1 data-hero="title" className="text-4xl font-bold leading-[1.05] tracking-tight text-fg sm:text-6xl lg:text-[4.2rem]">
-              <span className="inline-block">See Every Action.</span> <span className="text-gradient inline">Automate What’s Next.</span>
+              <span className="inline-block"><Tr>See Every Action.</Tr></span> <span className="text-gradient inline"><Tr>Automate What’s Next.</Tr></span>
             </h1>
             <p data-hero="copy" className="mt-6 max-w-xl text-lg leading-relaxed text-muted">
               vetra.oxo1.com captures user activity automatically, explains behaviour with AI, and triggers intelligent workflows in real time, with privacy built in from the first byte.
             </p>
             <div data-hero="cta" className="mt-8 flex flex-col gap-3 sm:flex-row">
-              <Button size="lg" onClick={() => openAuth('signup')}>Start free trial <ArrowRight className="h-4 w-4" /></Button>
-              <ButtonLink to="/demo" size="lg" variant="secondary"><PlayCircle className="h-4 w-4" /> Explore live demo</ButtonLink>
+              <ButtonLink to="/analytics" size="lg"><PlayCircle className="h-4 w-4" /> Explore live demo</ButtonLink>
+              <ButtonLink to="/book-a-demo" size="lg" variant="secondary">Book a demo <ArrowRight className="h-4 w-4" /></ButtonLink>
             </div>
             <ul data-hero="ticks" className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted">
               {[TRIAL_LABEL, `Plans ${PRICE_FROM}`, 'SOC 2 Type II', '5-minute setup'].map((t) => (
@@ -240,6 +240,8 @@ export default function HomePage() {
         </div>
       </section>
 
+      {/* AWARDS & RECOGNITION: directly below the hero (awards live in src/data/awards.ts) */}
+      <AwardsSection />
 
       {/* STATS + 3D METRIC CUBE */}
       <section className="container-x mt-20 grid items-center gap-10 lg:grid-cols-[1fr_auto]">
@@ -281,7 +283,7 @@ export default function HomePage() {
         <SectionHeading eyebrow="Architecture" title={<>From code to <span className="text-gradient">action</span></>}
           subtitle="Events flow from every SDK through our edge network, get extra context and AI scoring, and land in dashboards, alerts and workflows in under a second." />
         <Reveal className="glass mx-auto mt-12 max-w-6xl p-4 sm:p-8"><PipelineFlow /></Reveal>
-        <div className="mt-6 text-center"><ButtonLink to="/architecture" variant="ghost">Explore the architecture <ArrowRight className="h-4 w-4" /></ButtonLink></div>
+        <div className="mt-6 text-center"><ButtonLink to="/analytics/architecture" variant="ghost">Explore the architecture <ArrowRight className="h-4 w-4" /></ButtonLink></div>
       </section>
 
       <HomeSteps />
@@ -400,7 +402,7 @@ export default function HomePage() {
           </ul>
           <div className="mt-8 flex flex-wrap gap-3">
             <ButtonLink to="/docs/quickstart-in-5-minutes">Read the quickstart</ButtonLink>
-            <ButtonLink to="/integrations" variant="secondary">Browse SDKs</ButtonLink>
+            <ButtonLink to="/sdks" variant="secondary">Browse SDKs</ButtonLink>
           </div>
         </Reveal>
         <Reveal delay={0.1}><CodeBlock tabs={CODE_TABS} /></Reveal>
@@ -454,7 +456,7 @@ export default function HomePage() {
               );
             })}
           </div>
-          <ButtonLink to="/security" variant="secondary" className="mt-6">Visit the Trust Center</ButtonLink>
+          <ButtonLink to="/about/security" variant="secondary" className="mt-6">Visit the Trust Center</ButtonLink>
         </Reveal>
       </section>
 
@@ -464,7 +466,7 @@ export default function HomePage() {
       <section className="container-x mt-28">
         <SectionHeading eyebrow="Integrations" title={`${integrationsData.length}+ SDKs and integrations`} subtitle="Plug into your stack: frameworks, warehouses, clouds, identity providers and collaboration tools." />
         <IntegrationPills />
-        <div className="mt-8 text-center"><ButtonLink to="/integrations" variant="secondary">Browse all integrations</ButtonLink></div>
+        <div className="mt-8 text-center"><ButtonLink to="/sdks" variant="secondary">Browse all integrations</ButtonLink></div>
       </section>
 
       <HomeTimeline />

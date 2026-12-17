@@ -1,0 +1,104 @@
+import { canonicalAliasPath } from '../lib/routeAlias';
+
+/**
+ * THE awards list for the home page "Awards & Recognition" section and the award cards on /recognition.
+ * Edit this one array to swap awards: no layout code needs to change.
+ *
+ * HONESTY RULE: the entries below are PLACEHOLDERS (`placeholder: true`). Vetra never claims awards it has
+ * not earned (see data/recognition.ts), so placeholder awards are shown only in development (`npm run dev`)
+ * or when VITE_SHOW_PLACEHOLDER_AWARDS=true is set for a preview build. In a normal production build they are
+ * hidden, and the home section disappears until at least one real award is listed.
+ *
+ * To add a real award: replace a placeholder with the real details, remove `placeholder: true`, and set
+ * `proofUrl` to the page on the issuer's own site that verifies it.
+ */
+
+export type AwardIcon = 'trophy' | 'laurel' | 'star' | 'medal';
+
+export interface Award {
+  /** URL-safe id: the card on /recognition is #award-<slug> (also ?award=<slug>). */
+  slug: string;
+  title: string;
+  /** Short honour label, e.g. "Winner", "Leader", "Top Rated". */
+  badge: string;
+  year: number;
+  /** Issuing organisation or platform. */
+  issuer: string;
+  /** The headline figure on the card, e.g. "4.8 / 5", "Top 10", "98% CSAT". */
+  shortMetric: string;
+  /** One or two sentences: what it was awarded for. */
+  summary: string;
+  /** Certificate or listing ID shown on /recognition. */
+  verificationId?: string;
+  /** Link that verifies the award on the issuer's own site (real awards). */
+  proofUrl?: string;
+  /** Emblem drawn when there is no image. */
+  icon: AwardIcon;
+  /** Optional badge artwork: self-hosted HD WebP under /public, with alt text. Replaces the emblem. */
+  image?: { src: string; alt: string };
+  /** Sample entry: hidden in production builds (see the honesty rule above). */
+  placeholder?: boolean;
+}
+
+/** Where every award links. An alias of the canonical /about/recognition page (lib/routeAlias.ts). */
+export const DEFAULT_RECOGNITION_ROUTE = '/recognition';
+
+export const AWARDS_DATA: Award[] = [
+  {
+    slug: 'top-rated-analytics-platform',
+    title: 'Top Rated Analytics Platform',
+    badge: 'Winner',
+    year: 2026,
+    issuer: 'Placeholder Issuer A',
+    shortMetric: '4.8 / 5',
+    summary: 'Sample award. Replace with your real award: who gave it, for what and when.',
+    verificationId: 'PH-0001',
+    icon: 'trophy',
+    placeholder: true,
+  },
+  {
+    slug: 'best-ai-workflow-automation',
+    title: 'Best AI Workflow Automation',
+    badge: 'Leader',
+    year: 2026,
+    issuer: 'Placeholder Issuer B',
+    shortMetric: 'Top 10',
+    summary: 'Sample award. Replace with your real award: who gave it, for what and when.',
+    verificationId: 'PH-0002',
+    icon: 'laurel',
+    placeholder: true,
+  },
+  {
+    slug: 'customer-choice-award',
+    title: 'Customer Choice Award',
+    badge: 'Top Rated',
+    year: 2026,
+    issuer: 'Placeholder Issuer C',
+    shortMetric: '98% CSAT',
+    summary: 'Sample award. Replace with your real award: who gave it, for what and when.',
+    verificationId: 'PH-0003',
+    icon: 'star',
+    placeholder: true,
+  },
+];
+
+/**
+ * True in the browser under `npm run dev`, or in any build with VITE_SHOW_PLACEHOLDER_AWARDS=true.
+ * `!SSR` matters: scripts/prerender.mjs renders pages through a Vite dev server (DEV is true there), and the
+ * prerendered HTML must match the production client, which hides placeholders.
+ */
+export const SHOW_PLACEHOLDER_AWARDS = (import.meta.env.DEV && !import.meta.env.SSR) || import.meta.env.VITE_SHOW_PLACEHOLDER_AWARDS === 'true';
+
+/** The awards that may be shown on this build: real ones always, placeholders only per the honesty rule. */
+export function visibleAwards(): Award[] {
+  return AWARDS_DATA.filter((a) => !a.placeholder || SHOW_PLACEHOLDER_AWARDS);
+}
+
+/** Element id of an award's card on /recognition. */
+export const awardAnchor = (slug: string) => `award-${slug}`;
+
+/** Link to one award (or the whole page): the canonical recognition path plus #award-<slug>. */
+export function recognitionHref(slug?: string): string {
+  const base = canonicalAliasPath(DEFAULT_RECOGNITION_ROUTE);
+  return slug ? `${base}#${awardAnchor(slug)}` : base;
+}

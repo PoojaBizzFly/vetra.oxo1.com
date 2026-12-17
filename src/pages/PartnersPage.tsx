@@ -188,7 +188,7 @@ export default function PartnersPage() {
           {visiblePartners.map((i) => (
             <Link
               key={i.slug}
-              to={`/integrations/${i.slug}`}
+              to={`/sdks/${i.slug}`}
               className="glass focus-ring group relative flex h-full flex-col overflow-hidden p-5 transition-[transform,border-color,box-shadow] duration-300 hover:-translate-y-1 hover:border-brand/45 hover:shadow-[0_18px_40px_-22px_rgba(79,70,229,0.35)] motion-reduce:transition-none motion-reduce:hover:translate-y-0 dark:hover:border-indigo-400/45"
             >
               <div className="flex items-center justify-between gap-3">

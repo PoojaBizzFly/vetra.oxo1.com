@@ -5,15 +5,14 @@
  */
 
 /** Letters (any language), spaces, apostrophes, dots and hyphens only; no digits or symbols. */
-const NAME_RE = /^[\p{L}][\p{L}\p{M}\s.'-]*$/u;
+const NAME_RE = /^[\p{L}][\p{L}\p{M}\s.'’-]*$/u;
 const EMAIL_RE = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?)*\.[A-Za-z]{2,}$/;
 const URL_RE = /^https?:\/\/[^\s.]+\.[^\s]{2,}$/i;
 
 export function validateName(value: string, label = 'name'): string | undefined {
   const v = value.trim();
   if (!v) return `Please enter your ${label}`;
-  if (/\d/.test(v)) return `Your ${label} cannot contain numbers`;
-  if (!NAME_RE.test(v)) return `Please use letters only in your ${label}`;
+  if (/\d/.test(v) || !NAME_RE.test(v)) return 'Please enter letters only';
   if (v.replace(/[^\p{L}]/gu, '').length < 2) return `Please enter your full ${label}`;
   return undefined;
 }
@@ -109,8 +108,9 @@ export const maxPhoneLength = (c: Country) => Math.max(...c.lengths);
 export function validatePhone(country: Country, digits: string, required = true): string | undefined {
   const d = digits.replace(/\D/g, '');
   if (!d) return required ? 'Please enter your contact number' : undefined;
-  if (!country.lengths.includes(d.length)) return `Enter a valid ${country.name} number: ${country.hint}`;
-  if (country.pattern && !country.pattern.test(d)) return `Enter a valid ${country.name} number: ${country.hint}`;
+  const where = `${country.name} (${country.dial})`;
+  if (!country.lengths.includes(d.length)) return `${where}: enter a ${country.hint} (you entered ${d.length} digit${d.length === 1 ? '' : 's'})`;
+  if (country.pattern && !country.pattern.test(d)) return `${where}: enter a ${country.hint}`;
   return undefined;
 }
 

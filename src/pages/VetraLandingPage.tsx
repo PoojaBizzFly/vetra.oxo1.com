@@ -5,23 +5,24 @@ import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
 import { Reveal } from '../components/landing/KitReveal';
 import { LandingDemoVisual, LandingEngineVisual, LandingHubVisual } from '../components/landing/LandingVisuals';
-import { Scene } from '../components/landing/three/SceneHost';
+import { TiltSurface } from '../components/ui/Interactive3D';
+import { FinalBoard, FinalSignals } from '../components/landing/FinalBoard';
 import { Dash, dashTitle, dashUrl, type DashKind } from '../components/landing/Dash';
 import { PromoPopup } from '../components/landing/PromoPopup';
 import { StepsBento } from '../components/landing/StepsBento';
 import { LandingFooter, scrollToSection } from '../components/landing/LandingFooter';
 import { LiveSimulator } from '../components/sections/LiveSimulator';
-import { FairPricePromo, PlanCards } from '../components/sections/PlanCards';
+import { PlanCards } from '../components/sections/PlanCards';
+import { PricingAssurance } from '../components/sections/PricingAssurance';
 import { FaqList } from '../components/sections/FaqList';
 import { TypedText } from '../components/ui/TypedText';
 import { Icon as SiteIcon } from '../components/ui/Icon';
 import { LogoMark } from '../components/ui/Logo';
 import { integrationsData } from '../data/integrationsData';
 import { usePageMeta } from '../hooks/usePageMeta';
-import { useModals } from '../hooks/useModals';
 import { softwareLd, useJsonLd } from '../lib/seo';
 import { lockScroll } from '../lib/smoothScroll';
-import { TRIAL_DAYS, TRIAL_LABEL, PAID_PLANS, PAID_PLAN_NAMES, ENTRY_PRICE, TOP_PLAN } from '../data/plans.config';
+import { TRIAL_DAYS, TRIAL_LABEL, PAID_PLAN_NAMES, ENTRY_PRICE } from '../data/plans.config';
 
 /* /vetra: "The Vetra Platform" landing page. A single premium page that explains the whole product.
    Every capability, plan note, integration and answer comes from the existing site content (featuresData,
@@ -180,6 +181,7 @@ function TelemetryStage() {
 
   return (
     <div className="l3-tstage" ref={wrap} data-step={step} aria-hidden="true">
+      <TiltSurface max={7} perspective={1400}>
       <div className="l3-tstage-in">
         <svg className="l3-tsvg" viewBox="0 0 600 560" width="600" height="560">
           <defs>
@@ -194,17 +196,11 @@ function TelemetryStage() {
               <path d={d} className="l3-tpath-flow" />
             </g>
           ))}
-          {!reduce && (
-            <circle key={`${tick}-${hold}`} r="4.5" className="l3-tpkt">
-              <animateMotion dur="1.5s" repeatCount="indefinite" path={TPATH[step]} />
-            </circle>
-          )}
         </svg>
 
         <span className="l3-thub-label">Vetra AI Engine</span>
         <div className="l3-thub" data-on={step === 3}>
-          <i className="l3-tsonar" /><i className="l3-tsonar" style={{ animationDelay: '1.3s' }} />
-          <svg className="l3-thub-ring" viewBox="0 0 120 120"><circle cx="60" cy="60" r="57" fill="none" stroke="url(#l3-tg)" strokeWidth="1.2" strokeDasharray="3 7" /></svg>
+          <i className="l3-thub-slab" /><i className="l3-thub-slab" />
           <LogoMark className="l3-thub-logo" />
         </div>
 
@@ -228,6 +224,7 @@ function TelemetryStage() {
           <span><b key={trig.trig}>Trigger: {trig.trig}</b><small>Workflow fired · {trig.ms} ms</small></span>
         </div>
       </div>
+      </TiltSurface>
     </div>
   );
 }
@@ -256,11 +253,11 @@ function Hero() {
             time, with privacy built in from the first byte. One SDK covers web, mobile and server.
           </p>
           <div className="l3-actions l3-in" style={d(0.52)}>
-            <Btn lg to={SIGNUP_URL}>Start Free</Btn>
-            <Btn lg kind="ghost" onClick={() => scrollToId('showcase')}>Explore The Platform</Btn>
+            <Btn lg kind="primary" onClick={() => scrollToId('showcase')}>Explore The Platform</Btn>
+            <Btn lg kind="ghost" to="/book-a-demo">Book a Demo</Btn>
           </div>
           <ul className="l3-ticks">
-            {[`${TRIAL_DAYS}-Day Free Trial`, `${PAID_PLANS.length} Monthly Plans`, `From ${ENTRY_PRICE} / Month`].map((t, i) => (
+            {[`${TRIAL_DAYS}-Day Free Trial`, 'Free, Pro & Custom Plans', `From ${ENTRY_PRICE} / Month`].map((t, i) => (
               <li key={t} className="l3-in" style={d(0.62 + i * 0.07)}><Icon d={P.check} size={15} /> {t}</li>
             ))}
           </ul>
@@ -338,7 +335,7 @@ function Demo() {
               <LiveSimulator autoPlay={seen} />
             </Reveal>
             <p className="l3-note">Illustrative simulation with sample data. Data residency regions: EU (Frankfurt), US (Virginia) and India (Mumbai).</p>
-            <div className="l3-cta-row"><Btn to={SIGNUP_URL}>Capture Your First Events</Btn></div>
+            <div className="l3-cta-row"><Btn to="/analytics">Explore Live Simulator</Btn></div>
           </div>
         </div>
       </div>
@@ -429,7 +426,7 @@ const TABS: { key: string; label: string; icon: string; title: string; body: str
   { key: 'nlq', label: 'Ask In English', icon: P.chat, title: 'Natural Language Queries', body: 'Type “Which roles were idle most last week?” and get a chart, SQL and a summary.', note: 'Natural-language queries use the AI assistant included on every plan.', to: '/features/natural-language-queries', view: { flow: ['Your question in English', 'Chart + SQL', 'Plain-language summary'] } },
   { key: 'workflows', label: 'Workflows', icon: P.workflow, title: 'Workflow Automation Builder', body: 'Chain triggers, conditions and actions visually to automate operations on live behaviour.', note: 'Growth includes 25 workflows; Enterprise is unlimited.', to: '/features/workflow-automation-builder', view: { flow: ['Trigger', 'Condition', 'Action'] } },
   { key: 'alerts', label: 'Alerts', icon: P.bell, title: 'Real-Time Alerts', body: 'Trigger alerts on any metric, threshold or anomaly to Slack, email, PagerDuty or webhooks.', to: '/features/real-time-alerts', view: { flow: ['Metric or anomaly', 'Alert rule', 'Slack · email · PagerDuty · webhooks'] } },
-  { key: 'residency', label: 'Data Residency', icon: P.globe, title: 'Data Residency Controls', body: 'Keep data in the region your compliance rules require (EU, US or India), with no copying between regions.', note: 'Choose the EU, US or India region when you create your workspace.', to: '/features/data-residency-controls', view: { shot: 'globe' } },
+  { key: 'residency', label: 'Data Residency', icon: P.globe, title: 'Data Residency Controls', body: 'Keep data in the region your compliance rules require (EU, US or India), with no copying between regions.', note: 'Choose the EU, US or India region when you create your workspace.', to: '/features/data-residency-controls', view: { shot: 'residency' } },
   { key: 'privacy', label: 'PII Masking', icon: P.eye, title: 'PII Masking & Redaction', body: 'Mask sensitive fields client-side before data ever leaves the browser.', to: '/features/pii-masking-and-redaction', view: { rows: [['Where', 'On the device, at the edge'], ['What', 'Sensitive form fields and text'], ['Result', 'Raw values never reach Vetra']] } },
   { key: 'rbac', label: 'Access Control', icon: P.key, title: 'RBAC Permissions', body: 'Role-based access with project, dashboard and property-level permissions.', note: 'Starter: basic roles · Growth: advanced roles · Enterprise: custom roles, SSO and SCIM.', to: '/features/rbac-permissions', view: { rows: [['Starter', 'Basic roles'], ['Growth', 'Advanced roles'], ['Enterprise', 'Custom roles · SSO · SCIM']] } },
   { key: 'warehouse', label: 'Warehouse Export', icon: P.database, title: 'Data Warehouse Export', body: 'Continuously export raw and modelled data to Snowflake, BigQuery, Redshift or Postgres.', to: '/features/data-warehouse-export', view: { flow: ['Vetra events', 'Hourly export', 'Snowflake · BigQuery · Redshift · Postgres'] } },
@@ -502,8 +499,7 @@ function Showcase({ tab, setTab }: { tab: string; setTab: (k: string) => void })
           </div>
         </div>
         <div className="l3-cta-row l3-cta-c">
-          <Btn to={SIGNUP_URL}>Try Vetra Free</Btn>
-          <Btn kind="ghost" to="/features">Explore All Features</Btn>
+          <Btn to="/features">Explore All Features</Btn>
         </div>
       </div>
     </section>
@@ -527,11 +523,11 @@ function Integrations() {
           {HUB.map((h) => (
             <li key={h.slug}>
               <span className="l3-hub-ico" style={{ color: h.color }}><SiteIcon name={h.icon} className="h-5 w-5" /></span>
-              <div><Link to={`/integrations/${h.slug}`} className="l3-hub-name">{h.name}</Link> <em>{h.category}</em><p>{h.summary}</p></div>
+              <div><Link to={`/sdks/${h.slug}`} className="l3-hub-name">{h.name}</Link> <em>{h.category}</em><p>{h.summary}</p></div>
             </li>
           ))}
         </ul>
-        <div className="l3-cta-row l3-cta-c"><Btn to="/integrations">Browse All Integrations</Btn></div>
+        <div className="l3-cta-row l3-cta-c"><Btn to="/sdks">Browse All Integrations</Btn></div>
       </div>
     </section>
   );
@@ -544,7 +540,7 @@ function HowItWorks() {
   return (
     <StepsBento
       head={<><span className="l3-kicker"><i />Step By Step</span><h2 className="l3-h2 sb-h2"><Words text="From Install To Impact" accent="In Four Steps." /></h2></>}
-      cta={<Btn to={SIGNUP_URL}>Create Your Free Workspace</Btn>}
+      cta={<Btn to="/analytics">Try Interactive Demo</Btn>}
     />
   );
 }
@@ -601,7 +597,7 @@ function Compare() {
             </div>
           </div>
         </Reveal>
-        <div className="l3-cta-row l3-cta-c"><Btn to={SIGNUP_URL}>Stop Tagging By Hand</Btn></div>
+        <div className="l3-cta-row l3-cta-c"><Btn to="/features/auto-event-tracking">See Auto-Capture In Action</Btn></div>
       </div>
     </section>
   );
@@ -611,10 +607,10 @@ function Compare() {
 
 const AUDIENCE = [
   { icon: P.chart, name: 'Product & Growth Teams', body: 'Understand which features drive activation and retention, find exactly where users drop off, and measure every release against a clear baseline.', to: '/solutions/product-led-growth' },
-  { icon: P.code, name: 'Engineering Teams', body: 'Ship typed SDKs instead of fragile tracking code, connect errors to real user impact, and keep schemas reviewable in pull requests.', to: '/integrations' },
+  { icon: P.code, name: 'Engineering Teams', body: 'Ship typed SDKs instead of fragile tracking code, connect errors to real user impact, and keep schemas reviewable in pull requests.', to: '/sdks' },
   { icon: P.cog, name: 'Operations Teams', body: 'Watch live operational KPIs, detect bottlenecks in internal tools and processes, and automate the response before SLAs are breached.', to: '/solutions/operational-dashboards' },
   { icon: P.headset, name: 'Customer Experience', body: 'See the journey behind every ticket, replay sessions with sensitive fields masked, and reduce repeat questions with better self-service.', to: '/solutions/call-center-performance' },
-  { icon: P.shield, name: 'Security & Compliance', body: 'Detect risky access patterns, keep tamper-proof audit trails, and work towards DPDP, GDPR, SOC 2 and ISO 27001 requirements.', to: '/security' },
+  { icon: P.shield, name: 'Security & Compliance', body: 'Detect risky access patterns, keep tamper-proof audit trails, and work towards DPDP, GDPR, SOC 2 and ISO 27001 requirements.', to: '/about/security' },
 ];
 
 function Tilt({ children, className }: { children: ReactNode; className?: string }) {
@@ -663,32 +659,31 @@ function Audience() {
 const FAQ_ITEMS = [
   { q: 'What is Vetra?', a: 'Vetra captures user activity automatically, explains behaviour with AI, and triggers intelligent workflows in real time, with privacy built in from the first byte.' },
   { q: 'What counts as an event?', a: 'Any call to track(), an auto-captured interaction, or a server-side event. Each plan includes a monthly event allowance, listed on the pricing page.' },
-  { q: 'What happens if I exceed my volume?', a: `Move up to a larger plan when you need more. If you need more than ${TOP_PLAN.name} includes, talk to our team.` },
+  { q: 'What happens if I exceed my volume?', a: `Move up to a larger plan when you need more. If you need more than Pro includes, talk to our team about Custom.` },
   { q: 'Can I switch plans anytime?', a: 'Yes. You can move to a larger or smaller plan from your workspace billing settings as your usage changes.' },
   { q: 'Can data stay in our region?', a: 'Yes. Choose US, EU or India residency, or run the edge relay inside your own VPC so raw events never leave your network.' },
   { q: 'Is there a self-hosted option?', a: 'Self-hosted edge relays and single-tenant deployments are available by custom agreement. Talk to our team.' },
-  { q: 'Do you offer discounts?', a: 'We offer startup, education and non-profit programmes, and country-based Fair Pricing is being prepared.' },
+  { q: 'Do you offer discounts?', a: 'We offer startup, education and non-profit programmes, and the Fair Price Guarantee gives qualifying smaller companies a lifetime discount on annual plans based on their country.' },
 ];
 
 /* ========================================================== 11. FINAL CTA */
 
 function FinalCta() {
+  const sec = useRef<HTMLElement>(null);
   return (
-    <section className="l3-final" data-section="final" id="get-started">
-      <Scene kind="globe" speed={0.035} distance={6.4} className="l3-final-scene" />
+    <section className="l3-final" data-section="final" id="get-started" ref={sec}>
       <div className="l3-final-shade" aria-hidden="true" />
-      <div className="l3-chip-float l3-cf-a" aria-hidden="true"><Icon d={P.click} size={14} /> Event captured</div>
-      <div className="l3-chip-float l3-cf-b" aria-hidden="true"><Icon d={P.radar} size={14} /> Anomaly flagged</div>
-      <div className="l3-chip-float l3-cf-c" aria-hidden="true"><Icon d={P.workflow} size={14} /> Workflow triggered</div>
+      <FinalBoard host={sec} />
       <div className="lpx-container l3-final-in">
         <Reveal>
           <span className="l3-kicker"><i />Get started</span>
           <h2 className="l3-h2 l3-final-h"><Words text="Every Action Counts." accent="Start Capturing Today." /></h2>
           <p className="l3-lead">Create a free workspace, install one SDK and see your first events in minutes. No credit card required.</p>
           <div className="l3-actions l3-actions-c">
-            <Btn lg to={SIGNUP_URL}>Start Your Free Workspace</Btn>
+            <Btn lg to="/book-a-demo">Book A Demo</Btn>
             <Btn lg kind="ghost" to="/contact-us">Talk To Our Team</Btn>
           </div>
+          <FinalSignals />
         </Reveal>
       </div>
     </section>
@@ -698,7 +693,6 @@ function FinalCta() {
 /* ----------------------------------------------------- sticky CTA */
 
 function StickyCta() {
-  const { openAuth } = useModals();
   const [show, setShow] = useState(false);
   useEffect(() => {
     const f = () => {
@@ -715,7 +709,7 @@ function StickyCta() {
       <span className="l7-sticky-text"><span className="l7-dot" /> Start your {TRIAL_LABEL}</span>
       <div className="l7-sticky-actions">
         <button type="button" className="l7-btn l7-btn-ghost" tabIndex={show ? 0 : -1} onClick={() => scrollToId('pricing')}>Pricing</button>
-        <button type="button" className="l7-btn l7-btn-primary" tabIndex={show ? 0 : -1} onClick={() => openAuth('signup')}>Get Started Free</button>
+        <Link to="/book-a-demo" className="l7-btn l7-btn-primary" tabIndex={show ? 0 : -1}>Book a Demo</Link>
       </div>
     </div>
   );
@@ -741,7 +735,7 @@ export default function VetraLandingPage() {
         <div className="lpx-container">
           <Head center kicker="Pricing" title="Start Free." accent="Scale When You Are Ready." lead={`The same plans as our pricing page and the app: a ${TRIAL_LABEL}, then ${PAID_PLAN_NAMES}, billed monthly.`} />
           <PlanCards />
-          <FairPricePromo className="mt-6" />
+          <PricingAssurance className="mt-10" />
         </div>
       </section>
       <section className="l3-sec l3-faq" data-section="faq" id="faq">

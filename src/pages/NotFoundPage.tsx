@@ -18,7 +18,7 @@ export default function NotFoundPage() {
       <div className="mt-8 flex flex-wrap justify-center gap-3">
         <Button onClick={openSearch}><Search className="h-4 w-4" /> Search pages</Button>
         <ButtonLink to="/" variant="secondary">Back to home</ButtonLink>
-        <ButtonLink to="/sitemap" variant="ghost">View sitemap</ButtonLink>
+        <ButtonLink to="/resources/sitemap" variant="ghost">View sitemap</ButtonLink>
       </div>
     </section>
     <PageContent copy={PAGE_COPY.notFound} />

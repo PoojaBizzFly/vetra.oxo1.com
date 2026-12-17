@@ -1,5 +1,5 @@
 import { PAGE_COUNTS } from './pagesRegistry';
-import { TRIAL_DAYS, TRIAL_LABEL, PAID_PLANS, PAID_PLAN_NAMES, PLAN_CURRENCY, ENTRY_PRICE } from './plans.config';
+import { TRIAL_DAYS, TRIAL_LABEL, ENTRY_PRICE } from './plans.config';
 import { canonicalAliasPath } from '../lib/routeAlias';
 
 /**
@@ -27,7 +27,7 @@ const EXACT: Record<string, HeroExtras> = {
     ],
     facts: [['2,400+', 'Customers'], ['27', 'Countries'], ['4B+', 'Events a day']],
   },
-  '/careers': {
+  '/about/careers': {
     points: [
       'Hybrid and remote roles across engineering, design and customer success',
       'Small, senior teams that own problems end to end',
@@ -39,11 +39,11 @@ const EXACT: Record<string, HeroExtras> = {
   '/pricing': {
     points: [
       `Start with a ${TRIAL_LABEL}`,
-      `${PAID_PLAN_NAMES} plans, billed monthly in ${PLAN_CURRENCY}`,
+      `Free, Pro and Custom plans, with prices in your own currency`,
       'Auto-capture, funnels and dashboards on every plan',
-      'A plan finder that recommends the smallest plan that fits',
+      'Seasonal deals and a Fair Price Guarantee for every country',
     ],
-    facts: [[`${TRIAL_DAYS} days`, 'Free trial'], [String(PAID_PLANS.length), 'Monthly plans'], [ENTRY_PRICE, 'Starting price']],
+    facts: [[`${TRIAL_DAYS} days`, 'Free trial'], ['3', 'Plans'], [ENTRY_PRICE, 'Pro from']],
   },
   '/features': {
     points: [
@@ -63,7 +63,7 @@ const EXACT: Record<string, HeroExtras> = {
     ],
     facts: [[String(PAGE_COUNTS.solutions), 'Solutions & use cases'], ['2–4 weeks', 'Typical rollout'], ['3', 'Data regions']],
   },
-  '/integrations': {
+  '/sdks': {
     points: [
       'Official SDKs for web, mobile, backend and data tools',
       'Typed event schemas and offline buffering in every SDK',
@@ -81,7 +81,7 @@ const EXACT: Record<string, HeroExtras> = {
     ],
     facts: [[String(PAGE_COUNTS.docs), 'Articles & guides'], ['5 min', 'Quickstart'], ['24×7', 'Searchable']],
   },
-  '/security': {
+  '/about/security': {
     points: [
       'SOC 2 Type II, ISO 27001, GDPR and DPDP Act compliance',
       'Sensitive fields masked on the device before data leaves it',
@@ -90,7 +90,7 @@ const EXACT: Record<string, HeroExtras> = {
     ],
     facts: [['SOC 2', 'Type II certified'], ['AES-256', 'Encryption at rest'], ['3', 'Data regions']],
   },
-  '/architecture': {
+  '/analytics/architecture': {
     points: [
       'Edge data collection in about 4 ms at the median (p50)',
       'Reliable queues that process each event exactly once',
@@ -99,7 +99,7 @@ const EXACT: Record<string, HeroExtras> = {
     ],
     facts: [['4.1 ms', 'Median collection time'], ['4B+', 'Events a day'], ['99.99%', 'Uptime']],
   },
-  '/how-it-works': {
+  '/analytics/how-it-works': {
     points: [
       'Install one SDK or snippet in minutes',
       'Every interaction captured, with context added automatically',
@@ -108,7 +108,7 @@ const EXACT: Record<string, HeroExtras> = {
     ],
     facts: [['1', 'Line of code'], ['~10 min', 'To first events'], ['< 1 s', 'Event to action']],
   },
-  '/demo': {
+  '/analytics': {
     points: [
       'Explore real dashboards loaded with sample data',
       'Try funnels, journeys, heatmaps and alerts yourself',
@@ -116,7 +116,7 @@ const EXACT: Record<string, HeroExtras> = {
       'Book a guided walkthrough with our team at any time',
     ],
   },
-  '/partners': {
+  '/about/partners': {
     points: [
       'Referral, reseller and technology partner programmes',
       'Co-marketing, deal registration and partner pricing',
@@ -133,7 +133,7 @@ const EXACT: Record<string, HeroExtras> = {
     ],
     facts: [[String(PAGE_COUNTS.caseStudies), 'Customer stories'], ['41%', 'Best completion lift'], ['2 quarters', 'Typical time to results']],
   },
-  '/status': {
+  '/resources/status': {
     points: [
       'Live status of data collection, processing, dashboards and APIs',
       'Incident history with root-cause summaries',
@@ -141,7 +141,7 @@ const EXACT: Record<string, HeroExtras> = {
       '99.99% uptime SLA by custom agreement',
     ],
   },
-  '/recognition': {
+  '/about/recognition': {
     points: [
       'SOC 2 Type II and ISO/IEC 27001 certified by accredited auditors',
       'Ready for India’s DPDP Act 2023, GDPR and HIPAA',
@@ -159,7 +159,7 @@ const EXACT: Record<string, HeroExtras> = {
     ],
     facts: [['20%', 'Annual saving'], ['₹0', 'Migration fee'], [`${TRIAL_DAYS} days`, 'Free trial']],
   },
-  '/sitemap': {
+  '/resources/sitemap': {
     points: [
       'Every page on the site, grouped by section',
       'Features, solutions, SDKs, documentation and legal pages',
@@ -183,7 +183,7 @@ const PREFIX: [string, HeroExtras][] = [
     'Workflows that alert the right team in real time',
     'Typical rollout in two to four weeks',
   ] }],
-  ['/integrations/', { points: [
+  ['/sdks/', { points: [
     'Official SDK maintained by our engineering team',
     'Auto-capture plus typed custom events',
     'Offline buffering and automatic retries',

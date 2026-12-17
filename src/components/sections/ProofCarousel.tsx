@@ -13,18 +13,26 @@ import { TC } from '../../lib/titleCase';
  * one grid cell, so the card always takes the height of the tallest slide: no layout shift.
  */
 
-type Visual = 'bars' | 'ring' | 'radar' | 'stream' | 'grid';
+type Visual = 'bars' | 'meter' | 'alerts' | 'stream' | 'grid';
 interface Slide { visual: Visual; label: string; icon: IconName; heading: string; caseSlug: string; metric: string; metricLabel: string; solutions: string[] }
 
 const SLIDES: Slide[] = [
   { visual: 'bars', label: 'HR & Payroll', icon: 'briefcase', heading: 'Fewer Payroll Errors', caseSlug: 'northwind-hr-cloud', metric: '−63%', metricLabel: 'Payroll Errors', solutions: ['hr-and-payroll-systems', 'saas-platforms', 'enterprise-it-security'] },
-  { visual: 'ring', label: 'EdTech', icon: 'edu', heading: 'More Courses Completed', caseSlug: 'lumen-learning', metric: '+41%', metricLabel: 'Course Completion', solutions: ['edtech-and-lms-systems', 'saas-platforms', 'ai-and-ml-products'] },
-  { visual: 'radar', label: 'Security & FinTech', icon: 'shieldCheck', heading: 'Fraud Stopped In Real Time', caseSlug: 'kestrel-pay', metric: '$4.2M', metricLabel: 'Fraud Prevented', solutions: ['fintech', 'enterprise-it-security', 'banking'] },
+  { visual: 'meter', label: 'EdTech', icon: 'edu', heading: 'More Courses Completed', caseSlug: 'lumen-learning', metric: '+41%', metricLabel: 'Course Completion', solutions: ['edtech-and-lms-systems', 'saas-platforms', 'ai-and-ml-products'] },
+  { visual: 'alerts', label: 'Security & FinTech', icon: 'shieldCheck', heading: 'Fraud Stopped In Real Time', caseSlug: 'kestrel-pay', metric: '$4.2M', metricLabel: 'Fraud Prevented', solutions: ['fintech', 'enterprise-it-security', 'banking'] },
   { visual: 'stream', label: 'Developer Tools & AI/ML', icon: 'terminal', heading: 'Retention From CLI Insights', caseSlug: 'nimbus-devtools', metric: '+31%', metricLabel: '90-Day Retention', solutions: ['developer-tools', 'ai-and-ml-products', 'saas-platforms'] },
   { visual: 'grid', label: 'Marketplaces & Enterprise', icon: 'store', heading: 'Revenue Won Back At Checkout', caseSlug: 'quanta-commerce', metric: '$11M', metricLabel: 'Revenue Recovered / Yr', solutions: ['marketplaces', 'e-commerce', 'saas-platforms'] },
 ];
 
 const INTERVAL = 4500;
+
+const MODULES: [string, number][] = [['Module 1', 96], ['Module 2', 88], ['Module 3', 79], ['Final', 71]];
+const ALERTS = [
+  { name: 'Card testing burst', sev: 94, level: 'high', act: 'Blocked' },
+  { name: 'Account takeover', sev: 81, level: 'high', act: 'Blocked' },
+  { name: 'Impossible travel', sev: 58, level: 'mid', act: 'Review' },
+  { name: 'Promo abuse', sev: 32, level: 'low', act: 'Watch' },
+];
 
 function VisualPanel({ kind }: { kind: Visual }) {
   switch (kind) {
@@ -36,30 +44,29 @@ function VisualPanel({ kind }: { kind: Visual }) {
           <div className="pc-meter"><span>After</span><b className="pc-meter-after" style={{ width: '37%' }} /></div>
         </div>
       );
-    case 'ring':
+    case 'meter':
       return (
-        <div className="pc-vis pc-ring">
-          <svg viewBox="0 0 120 120" className="pc-ring-svg">
-            <circle cx="60" cy="60" r="48" className="pc-ring-track" />
-            <circle cx="60" cy="60" r="48" className="pc-ring-glow" pathLength={100} />
-            <circle cx="60" cy="60" r="48" className="pc-ring-fill" pathLength={100} />
-          </svg>
+        <div className="pc-vis pc-bars">
+          <p className="sm-vis-title">Course completion by module</p>
+          {MODULES.map(([name, pct]) => (
+            <div key={name} className="pc-meter"><span>{name}</span><b className="pc-meter-after" style={{ width: `${pct}%` }} /></div>
+          ))}
           <svg viewBox="0 0 200 60" className="pc-spark" preserveAspectRatio="none">
             <path d="M0 50 L25 46 L50 48 L75 36 L100 38 L125 26 L150 22 L175 14 L200 8" pathLength={100} />
           </svg>
         </div>
       );
-    case 'radar':
+    case 'alerts':
       return (
-        <div className="pc-vis pc-radar">
-          <div className="pc-radar-dish">
-            <span className="pc-radar-sweep" />
-            {[18, 34, 50].map((r) => <span key={r} className="pc-radar-ring" style={{ inset: `${r - 18}%` }} />)}
-            <span className="pc-blip" style={{ left: '68%', top: '30%' }} />
-            <span className="pc-blip" style={{ left: '28%', top: '62%', animationDelay: '1.1s' }} />
-            <span className="pc-blip" style={{ left: '58%', top: '72%', animationDelay: '1.9s' }} />
-            <span className="pc-radar-core"><Icon name="shieldCheck" className="h-6 w-6" /></span>
-          </div>
+        <div className="pc-vis sm-alerts">
+          <p className="sm-alerts-head"><span>Live fraud alerts</span><b>{ALERTS.filter((a) => a.act === 'Blocked').length} blocked</b></p>
+          {ALERTS.map((a, i) => (
+            <div key={a.name} className={cn('sm-alert', `sm-sev-${a.level}`)} style={{ ['--d' as string]: `${0.15 + i * 0.12}s` }}>
+              <span className="sm-alert-name">{a.name}</span>
+              <span className="sm-alert-bar"><i style={{ width: `${a.sev}%` }} /></span>
+              <span className="sm-alert-act">{a.act}</span>
+            </div>
+          ))}
         </div>
       );
     case 'stream': {

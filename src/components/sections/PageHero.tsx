@@ -4,15 +4,19 @@ import { m as motion } from 'framer-motion';
 import { CircleCheck } from 'lucide-react';
 import { Breadcrumbs, type Crumb } from '../ui/Breadcrumbs';
 import { Scene3D, sceneFor, type SceneName } from '../ui/Scenes';
+import { TiltSurface } from '../ui/Interactive3D';
 import { cn } from '../../lib/utils';
 import { isFirstPage } from '../../lib/hydration';
 import { heroExtrasFor } from '../../data/heroExtras';
 import { canonicalAliasPath } from '../../lib/routeAlias';
 import { Accent, TC } from '../../lib/titleCase';
+import { useT } from '../../i18n';
 
 /**
- * Page hero with a per-page 3D scene. Core pages use a hand-picked scene; detail pages derive one
- * from their path, so neighbouring pages rarely share the same motion. Pass scene={false} to opt out.
+ * Page hero with a per-page interactive 3D scene (tilt, drag, flip; see ui/Scenes.tsx). Core pages use a
+ * hand-picked scene; other pages get one matched to their topic from the path, so neighbouring pages rarely
+ * share the same visual. Desktop: beside the copy. Phones / tablets: below the copy, full opacity, so it can be
+ * tapped and dragged. Pages with an `aside` show the aside instead. Pass scene={false} to opt out.
  */
 /**
  * `stagger`: CSS entrance in which the eyebrow, title, copy, each point, each fact and the buttons fade up one
@@ -24,6 +28,7 @@ export function PageHero({ crumbs, eyebrow, title, subtitle, children, aside, cl
   scene?: SceneName | false; palette?: number; extras?: boolean; stagger?: boolean;
 }) {
   const { pathname } = useLocation();
+  const t = useT();
   const more = extras ? heroExtrasFor(pathname) : undefined;
   const auto = sceneFor(canonicalAliasPath(pathname));
   const name = scene === false ? null : scene ?? auto.scene;
@@ -39,26 +44,13 @@ export function PageHero({ crumbs, eyebrow, title, subtitle, children, aside, cl
       <div className="grid-bg pointer-events-none absolute inset-0 opacity-70" aria-hidden="true" />
       <div className="pointer-events-none absolute -top-40 left-1/2 h-80 w-[48rem] -translate-x-1/2 rounded-full bg-brand/25 blur-[110px]" aria-hidden="true" />
 
-      {/* Mobile / tablet: the scene sits softly behind the copy. */}
-      {name && (
-        <div className="pointer-events-none absolute -right-24 -top-6 w-[340px] opacity-35 sm:-right-10 sm:w-[440px] lg:hidden" aria-hidden="true">
-          <Scene3D scene={name} palette={pal} />
-        </div>
-      )}
-      {/* Desktop with an aside (photo/visual): the scene halos around it. */}
-      {name && aside && (
-        <div className="pointer-events-none absolute right-[-2%] top-1/2 hidden w-[54%] max-w-[780px] -translate-y-1/2 opacity-70 lg:block" aria-hidden="true">
-          <Scene3D scene={name} palette={pal} />
-        </div>
-      )}
-
       <div className="container-x relative">
         {crumbs && <Breadcrumbs items={crumbs} />}
         <div className={cn('grid gap-10', (Boolean(aside) || sideScene) && 'lg:grid-cols-[1.1fr_1fr] lg:items-center')}>
           <motion.div initial={first ? false : { opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}>
             {eyebrow && <div {...hs('eyebrow')}><TC>{eyebrow}</TC></div>}
             <h1 {...hs('mt-4 text-4xl font-bold tracking-tight text-fg sm:text-5xl lg:text-[3.4rem] lg:leading-[1.05]')}><Accent>{title}</Accent></h1>
-            {subtitle && <p {...hs('mt-5 max-w-2xl text-lg leading-relaxed text-muted')}>{subtitle}</p>}
+            {subtitle && <p {...hs('mt-5 max-w-2xl text-lg leading-relaxed text-muted')}>{typeof subtitle === 'string' ? t(subtitle) : subtitle}</p>}
             {more && (
               <ul className="mt-6 grid max-w-2xl gap-x-6 gap-y-3 sm:grid-cols-2">
                 {more.points.map((p) => (
@@ -82,11 +74,11 @@ export function PageHero({ crumbs, eyebrow, title, subtitle, children, aside, cl
           </motion.div>
           {aside && (
             <motion.div className="relative mx-auto w-full max-w-2xl lg:ml-auto lg:mr-0" initial={first ? false : { opacity: 0, y: 30, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ duration: 0.7, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}>
-              {aside}
+              <TiltSurface max={4} idle={false} perspective={1600}>{aside}</TiltSurface>
             </motion.div>
           )}
           {sideScene && name && (
-            <motion.div className="relative mx-auto hidden w-full max-w-[520px] lg:block" initial={first ? false : { opacity: 0, scale: 0.9, rotateX: 12 }} animate={{ opacity: 1, scale: 1, rotateX: 0 }}
+            <motion.div className="relative mx-auto w-full max-w-[340px] sm:max-w-[420px] lg:max-w-[520px]" initial={first ? false : { opacity: 0, scale: 0.9, rotateX: 12 }} animate={{ opacity: 1, scale: 1, rotateX: 0 }}
               transition={{ duration: 0.9, delay: 0.15, ease: [0.22, 1, 0.36, 1] }} style={{ transformPerspective: 1200 }}>
               <Scene3D scene={name} palette={pal} />
             </motion.div>

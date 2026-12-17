@@ -1,0 +1,81 @@
+/* ── Page text entrances ──
+   One family of one-shot text entrances per kind of page. The route wrapper carries data-fx-page (lib/fxPage.ts);
+   FxEnhancer.tsx tags h2 / h3 / h4, the intro paragraph right after one (data-fx=lead) and price figures
+   (data-fx=fig) and plays them once as they enter the viewport. The page title (h1) and its subcopy (h1 + p) are
+   pure CSS, so they also play on the prerendered first paint and can never be left hidden.
+
+   Rules: transform and opacity only (GPU-friendly, no layout shift); every animation runs once (no spin, bounce,
+   pulse or loop); colours are untouched, so light and dark surfaces stay as they are. Everything sits behind
+   prefers-reduced-motion: no-preference, so reduced-motion visitors get the text at once. Headings that type
+   themselves (.tt-c) keep their own effect. Sideways slides follow the reading direction (--fx-x flips in RTL) and
+   centred text rises instead of sliding sideways. */
+
+:root { --fx-x: 1; --fx-ease: cubic-bezier(.22, 1, .36, 1); }
+[dir=rtl] { --fx-x: -1; }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* ── Default (secondary pages, footer): a gentle 3D lift ── */
+  h1:not(:has(.tt-c)) { transform-origin: 50% 100%; animation: fx-t-lift .9s var(--fx-ease) .08s backwards; }
+  h1:not(:has(.tt-c)) + p { animation: fx-t-up .8s var(--fx-ease) .3s backwards; }
+  [data-fx-play][data-fx=h2] { transform-origin: 50% 100%; animation: fx-t-lift .8s var(--fx-ease) var(--fx-d, 0ms) both; }
+  [data-fx-play]:is([data-fx=h3], [data-fx=fig]) { animation: fx-t-up .6s var(--fx-ease) var(--fx-d, 0ms) both; }
+  [data-fx-play][data-fx=lead] { animation: fx-t-up .7s var(--fx-ease) calc(var(--fx-d, 0ms) + 120ms) both; }
+
+  /* ── Home / landing: crisp upward slide-and-settle; headline first, then the subcopy ── */
+  [data-fx-page=home] h1:not(:has(.tt-c)) { animation: fx-t-rise .85s var(--fx-ease) .08s backwards; }
+  [data-fx-page=home] h1:not(:has(.tt-c)) + p { animation: fx-t-rise-sm .75s var(--fx-ease) .32s backwards; }
+  [data-fx-page=home] [data-fx-play][data-fx=h2] { animation: fx-t-rise .8s var(--fx-ease) var(--fx-d, 0ms) both; }
+  [data-fx-page=home] [data-fx-play]:is([data-fx=h3], [data-fx=fig]) { animation: fx-t-rise-sm .6s var(--fx-ease) var(--fx-d, 0ms) both; }
+  [data-fx-page=home] [data-fx-play][data-fx=lead] { animation: fx-t-rise-sm .7s var(--fx-ease) calc(var(--fx-d, 0ms) + 140ms) both; }
+
+  /* ── Product / features / how it works: 3D tilt-and-settle titles, directional slides for steps and copy ── */
+  [data-fx-page=product] h1:not(:has(.tt-c)) { transform-origin: 50% 100%; animation: fx-t-tilt 1s var(--fx-ease) .08s backwards; }
+  [data-fx-page=product] h1:not(:has(.tt-c)) + p { animation: fx-t-slide-sm .8s var(--fx-ease) .34s backwards; }
+  [data-fx-page=product] [data-fx-play][data-fx=h2] { transform-origin: 50% 100%; animation: fx-t-tilt .9s var(--fx-ease) var(--fx-d, 0ms) both; }
+  [data-fx-page=product] [data-fx-play]:is([data-fx=h3], [data-fx=fig]) { animation: fx-t-slide .65s var(--fx-ease) var(--fx-d, 0ms) both; }
+  [data-fx-page=product] [data-fx-play][data-fx=lead] { animation: fx-t-slide-sm .7s var(--fx-ease) calc(var(--fx-d, 0ms) + 120ms) both; }
+
+  /* ── Pricing: plan names, price figures and highlight labels unfold from their top edge ── */
+  [data-fx-page=pricing] h1:not(:has(.tt-c)) { transform-origin: 50% 0; animation: fx-t-unfold .95s var(--fx-ease) .08s backwards; }
+  [data-fx-page=pricing] h1:not(:has(.tt-c)) + p { animation: fx-t-up .75s var(--fx-ease) .32s backwards; }
+  [data-fx-page=pricing] [data-fx-play][data-fx=h2] { transform-origin: 50% 0; animation: fx-t-unfold .85s var(--fx-ease) var(--fx-d, 0ms) both; }
+  [data-fx-page=pricing] [data-fx-play]:is([data-fx=h3], [data-fx=fig]) { transform-origin: 50% 0; animation: fx-t-flip .7s var(--fx-ease) var(--fx-d, 0ms) both; }
+  [data-fx-page=pricing] [data-fx-play][data-fx=fig] { animation-delay: calc(var(--fx-d, 0ms) + 90ms); }
+  [data-fx-page=pricing] [data-fx-play][data-fx=lead] { animation: fx-t-up .65s var(--fx-ease) calc(var(--fx-d, 0ms) + 120ms) both; }
+
+  /* ── Solutions / integrations / resources / deals: titles slide in along the reading direction, card titles
+        step in top to bottom ── */
+  [data-fx-page=catalog] h1:not(:has(.tt-c)) { animation: fx-t-slide-lg .85s var(--fx-ease) .08s backwards; }
+  [data-fx-page=catalog] h1:not(:has(.tt-c)) + p { animation: fx-t-slide .75s var(--fx-ease) .28s backwards; }
+  [data-fx-page=catalog] [data-fx-play][data-fx=h2] { animation: fx-t-slide-lg .8s var(--fx-ease) var(--fx-d, 0ms) both; }
+  [data-fx-page=catalog] [data-fx-play]:is([data-fx=h3], [data-fx=fig]) { animation: fx-t-rise-sm .6s var(--fx-ease) var(--fx-d, 0ms) both; }
+  [data-fx-page=catalog] [data-fx-play][data-fx=lead] { animation: fx-t-slide-sm .65s var(--fx-ease) calc(var(--fx-d, 0ms) + 110ms) both; }
+
+  /* ── About / company / recognition / contact / demo: editorial block slide-in, line after line ── */
+  [data-fx-page=editorial] h1:not(:has(.tt-c)) { animation: fx-t-block 1s var(--fx-ease) .08s backwards; }
+  [data-fx-page=editorial] h1:not(:has(.tt-c)) + p { animation: fx-t-block-sm .85s var(--fx-ease) .38s backwards; }
+  [data-fx-page=editorial] [data-fx-play][data-fx=h2] { animation: fx-t-block .9s var(--fx-ease) var(--fx-d, 0ms) both; }
+  [data-fx-page=editorial] [data-fx-play]:is([data-fx=h3], [data-fx=fig]) { animation: fx-t-block-sm .65s var(--fx-ease) var(--fx-d, 0ms) both; }
+  [data-fx-page=editorial] [data-fx-play][data-fx=lead] { animation: fx-t-block-sm .8s var(--fx-ease) calc(var(--fx-d, 0ms) + 180ms) both; }
+
+  /* Centred text never slides sideways: in the two sliding families it rises instead (same timing). */
+  [data-fx-page=catalog] [data-fx-play][data-fx-center][data-fx=h2] { animation-name: fx-t-rise; }
+  [data-fx-page=catalog] [data-fx-play][data-fx-center][data-fx=lead],
+  [data-fx-page=product] [data-fx-play][data-fx-center]:is([data-fx=h3], [data-fx=fig], [data-fx=lead]) { animation-name: fx-t-rise-sm; }
+  [data-fx-page=catalog] h1:not(:has(.tt-c)):is(.text-center, .text-center *) { animation-name: fx-t-rise; }
+  :is([data-fx-page=catalog], [data-fx-page=product]) h1:not(:has(.tt-c)):is(.text-center, .text-center *) + p { animation-name: fx-t-rise-sm; }
+}
+
+/* Settle states are the element's own (no fill after the end), so nothing here can leave text moved or faded. */
+@keyframes fx-t-up       { from { opacity: 0; transform: translateY(14px); } }
+@keyframes fx-t-lift     { from { opacity: 0; transform: perspective(900px) translateY(22px) rotateX(16deg); } }
+@keyframes fx-t-rise     { from { opacity: 0; transform: translateY(34px); } }
+@keyframes fx-t-rise-sm  { from { opacity: 0; transform: translateY(16px); } }
+@keyframes fx-t-tilt     { from { opacity: 0; transform: perspective(800px) translateY(18px) rotateX(34deg); } }
+@keyframes fx-t-slide    { from { opacity: 0; transform: translateX(calc(var(--fx-x) * -24px)); } }
+@keyframes fx-t-slide-sm { from { opacity: 0; transform: translateX(calc(var(--fx-x) * -16px)); } }
+@keyframes fx-t-slide-lg { from { opacity: 0; transform: translateX(calc(var(--fx-x) * -40px)); } }
+@keyframes fx-t-unfold   { from { opacity: 0; transform: perspective(700px) rotateX(-62deg); } }
+@keyframes fx-t-flip     { from { opacity: 0; transform: perspective(500px) translateY(-6px) rotateX(-84deg); } }
+@keyframes fx-t-block    { from { opacity: 0; transform: translateY(.75em); } 60% { opacity: 1; } }
+@keyframes fx-t-block-sm { from { opacity: 0; transform: translateY(20px); } 55% { opacity: 1; } }

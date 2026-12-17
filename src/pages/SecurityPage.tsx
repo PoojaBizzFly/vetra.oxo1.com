@@ -15,8 +15,8 @@ import { TopicScene } from '../components/ui/TopicScene';
 import { FlipCard } from '../components/ui/Motion3D';
 
 const CERTS = [
-  { name: 'SOC 2 Type II', detail: 'Annual audit · Security, Availability, Confidentiality', specs: ['Independent CPA audit every year', '120+ controls tested continuously', 'Report shared under NDA'], to: '/architecture', cta: 'See the architecture' },
-  { name: 'ISO 27001', detail: 'Certified security management system (ISMS) in all regions', specs: ['ISMS scope covers every region', 'Annual follow-up audits', 'Risk register reviewed quarterly'], to: '/architecture', cta: 'How we run it' },
+  { name: 'SOC 2 Type II', detail: 'Annual audit · Security, Availability, Confidentiality', specs: ['Independent CPA audit every year', '120+ controls tested continuously', 'Report shared under NDA'], to: '/analytics/architecture', cta: 'See the architecture' },
+  { name: 'ISO 27001', detail: 'Certified security management system (ISMS) in all regions', specs: ['ISMS scope covers every region', 'Annual follow-up audits', 'Risk register reviewed quarterly'], to: '/analytics/architecture', cta: 'How we run it' },
   { name: 'GDPR', detail: 'DPA, SCCs and EU data residency', specs: ['Frankfurt-only EU storage', 'Data deletion requests (DSAR) via API in under 24h', 'SCCs built into the DPA'], to: '/legal/dpa', cta: 'Read the DPA' },
   { name: 'HIPAA', detail: 'BAA by custom agreement', specs: ['Signed BAA by custom agreement', 'PHI masked before it leaves the device', 'Audit log of every PHI access'], to: '/solutions/healthcare', cta: 'Healthcare solution' },
   { name: 'CCPA / CPRA', detail: 'Consumer rights automation', specs: ['"Do not sell" signals honoured', 'Opt-out synced across SDKs', 'Automated access requests'], to: '/legal/privacy', cta: 'Privacy policy' },

@@ -1,9 +1,9 @@
-import { useEffect, useId, useState, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useId, useState, type ReactNode } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { AnimatePresence, m as motion, useReducedMotion } from 'framer-motion';
-import { ArrowRight, CheckCircle2, Clock, Gift, Globe2, Layers, Lock, ShieldCheck, Sparkles, Users } from 'lucide-react';
+import { ArrowRight, CheckCircle2, Clock, Gift, Layers, ShieldCheck, Sparkles, Users } from 'lucide-react';
 import { PageHero } from '../components/sections/PageHero';
-import { FaqList } from '../components/sections/FaqList';
+import { PageFaq } from '../components/sections/PageContent';
 import { CTASection } from '../components/sections/CTASection';
 import { SectionHeading } from '../components/ui/SectionHeading';
 import { ButtonLink } from '../components/ui/Button';
@@ -55,7 +55,7 @@ function EntryView({ entry }: { entry: ArchEntry }) {
     ? [{ label: 'About', to: '/about' }, { label: entry.title }]
     : entry.path === '/resources'
       ? [{ label: 'Resources' }]
-      : [{ label: 'Site Directory', to: '/sitemap' }, { label: entry.category }, { label: entry.title }];
+      : [{ label: 'Site Directory', to: '/resources/sitemap' }, { label: entry.category }, { label: entry.title }];
 
   return (
     <div className={`dx dx-${fam}`}>
@@ -64,7 +64,7 @@ function EntryView({ entry }: { entry: ArchEntry }) {
         eyebrow={<><FamilyIcon fam={fam} /> {entry.category} · No. {entry.srNo}</>}
         title={entry.title}
         subtitle={entry.purpose}
-        aside={<HeroAside entry={entry} copy={copy} />}
+        aside={copy.family === 'promo' ? <OfferCard entry={entry} /> : undefined}
       >
         <div className="flex flex-wrap gap-3">
           <ButtonLink to={copy.next.to}>{copy.next.label} <ArrowRight className="h-4 w-4" /></ButtonLink>
@@ -90,10 +90,7 @@ function EntryView({ entry }: { entry: ArchEntry }) {
       {fam === 'trust' && <TrustBlocks entry={entry} copy={copy} />}
       {fam === 'promo' && <PromoSteps entry={entry} copy={copy} />}
 
-      <section id="faq" className="container-x mt-24 max-w-4xl">
-        <SectionHeading eyebrow="FAQ" title="Frequently asked questions" subtitle={`Quick answers about ${entry.title}. Can’t find yours? Our team is one message away.`} />
-        <FaqList className="mt-10" items={faqs} />
-      </section>
+      <PageFaq id="faq" faqs={faqs} subtitle={`Quick answers about ${entry.title}. Can’t find yours? Our team is one message away.`} />
 
       {related.length > 0 && (
         <section id="related" className="container-x mt-24">
@@ -134,62 +131,6 @@ function FamilyIcon({ fam }: { fam: string }) {
 }
 
 /* ------------------------------------------------------------------ hero asides */
-
-function HeroAside({ entry, copy }: { entry: ArchEntry; copy: CategoryCopy }) {
-  if (copy.family === 'promo') return <OfferCard entry={entry} />;
-  if (copy.family === 'trust') {
-    return (
-      <div className="dx-pop rounded-3xl border-2 border-fg/15 bg-card p-6 shadow-xl shadow-slate-900/10 dark:border-white/20">
-        <p className="flex items-center gap-2 text-sm font-bold text-fg"><ShieldCheck className="h-5 w-5 text-brand dark:text-indigo-300" /> How we handle this</p>
-        <ul className="mt-5 space-y-4">
-          {copy.howItWorks.map(([t, d], i) => (
-            <li key={t} className="dx-check flex gap-3" style={{ '--i': i } as CSSProperties}>
-              <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-emerald-600 dark:text-emerald-400" />
-              <span><b className="block text-sm text-fg">{t}</b><span className="text-sm leading-relaxed text-muted">{d}</span></span>
-            </li>
-          ))}
-        </ul>
-        <p className="mt-5 flex items-center gap-2 rounded-xl bg-fg/[0.04] px-3 py-2 text-xs font-medium text-fg dark:bg-white/[0.06]"><Lock className="h-3.5 w-3.5" /> Confidential and handled by the responsible team</p>
-      </div>
-    );
-  }
-  if (copy.family === 'product') {
-    return (
-      <div className="dx-pop rounded-3xl border border-line bg-card p-6 shadow-xl shadow-slate-900/10">
-        <p className="text-xs font-bold uppercase tracking-[0.14em] text-subtle">Route map</p>
-        <div className="mt-5 grid gap-3">
-          <Node label="Address" value={entry.urlFormat.replace('domain.com', 'vetra.oxo1.com')} />
-          <span className="dx-flow mx-auto h-6 w-px" aria-hidden="true" />
-          <Node label="Served at" value={`vetra.oxo1.com${entry.path}`} accent />
-          <span className="dx-flow mx-auto h-6 w-px" aria-hidden="true" />
-          <div className="flex flex-wrap justify-center gap-2">
-            {entry.topics.map((t, i) => <span key={t} className="dx-badge rounded-full border border-line bg-card-2 px-3 py-1 text-xs font-medium text-fg" style={{ '--i': i } as CSSProperties}>{t}</span>)}
-          </div>
-        </div>
-      </div>
-    );
-  }
-  return (
-    <div className="dx-pop rounded-3xl border border-line bg-card p-6 shadow-xl shadow-slate-900/10">
-      <p className="text-xs font-bold uppercase tracking-[0.14em] text-subtle">On this page</p>
-      <ol className="mt-4 space-y-2.5">
-        {[['#covers', 'What this page covers'], ['#details', 'Why it matters'], ['#faq', 'Common questions'], ['#related', 'Related pages']].map(([h, l], i) => (
-          <li key={h}><a href={h} className="focus-ring group flex items-center gap-3 rounded-lg text-sm font-medium text-fg transition hover:text-brand"><span className="font-mono text-xs text-subtle">0{i + 1}</span>{l}<ArrowRight className="ml-auto h-3.5 w-3.5 opacity-0 transition group-hover:opacity-100" /></a></li>
-        ))}
-      </ol>
-      <p className="mt-5 flex items-center gap-2 rounded-xl bg-fg/[0.04] px-3 py-2 font-mono text-xs text-muted dark:bg-white/[0.06]"><Globe2 className="h-3.5 w-3.5 shrink-0" /><span className="truncate">vetra.oxo1.com{entry.path}</span></p>
-    </div>
-  );
-}
-
-function Node({ label, value, accent }: { label: string; value: string; accent?: boolean }) {
-  return (
-    <div className={cn('rounded-2xl border px-4 py-3 text-center', accent ? 'border-brand/40 bg-brand/[0.06]' : 'border-line bg-card-2/60')}>
-      <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-subtle">{label}</p>
-      <p className="mt-1 break-all font-mono text-sm font-semibold text-fg">{value}</p>
-    </div>
-  );
-}
 
 /* ------------------------------------------------------------------ editorial */
 

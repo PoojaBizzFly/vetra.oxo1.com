@@ -18,6 +18,7 @@ import { Counter } from '../components/ui/Counter';
 import { usePageMeta } from '../hooks/usePageMeta';
 import { DeepDive } from '../components/sections/DeepDive';
 import { AboutMissionCanvas } from '../components/sections/AboutMissionCanvas';
+import { AwardsRecognition, CompanyExcellence } from '../components/sections/CompanyCredibility';
 import { TC } from '../lib/titleCase';
 import { useScrollProgress } from '../lib/motion';
 import { cn } from '../lib/utils';
@@ -417,7 +418,10 @@ export default function AboutPage() {
         </div>
       </section>
 
-      {/* SECTION 3: INTERACTIVE STORY TIMELINE ("FROM PAIN POINT TO PLATFORM", 2021-2026) */}
+      {/* SECTION 3: COMPANY EXCELLENCE (engineering standards, reliability metrics, customer impact) */}
+      <CompanyExcellence />
+
+      {/* SECTION 4: INTERACTIVE STORY TIMELINE ("FROM PAIN POINT TO PLATFORM", 2021-2026) */}
       <section ref={storyRef} className="container-x mt-24 max-w-4xl" aria-labelledby="about-story-title">
         <div className="mx-auto max-w-2xl text-center">
           <span className="eyebrow">
@@ -599,6 +603,9 @@ export default function AboutPage() {
           })}
         </ol>
       </section>
+
+      {/* SECTION 5: AWARDS & RECOGNITION (verified awards only, certifications, milestones) */}
+      <AwardsRecognition milestones={TIMELINE.map(({ year, phase, metric }) => ({ year, phase, text: metric }))} />
 
       <DeepDive kind="platform" name="behaviour intelligence" topic="saas" slug="about" scene="stack" sections={['overview', 'guide', 'how', 'architecture', 'benchmarks', 'faq', 'next']} />
       <CTASection />

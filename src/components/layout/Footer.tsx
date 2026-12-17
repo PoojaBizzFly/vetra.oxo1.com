@@ -1,10 +1,13 @@
 import { Link } from 'react-router-dom';
-import { useModals } from '../../hooks/useModals';
-import { ArrowRight, BadgeCheck, Gauge, Globe2, Mail, ShieldCheck, Sparkles, Zap } from 'lucide-react';
-import { LogoMark } from '../ui/Logo';
+import { Mail, Sparkles } from 'lucide-react';
 import { SocialIcons } from '../ui/SocialIcons';
 import { FooterDirectory } from './FooterDirectory';
-import { TRIAL_DAYS, ENTRY_PRICE } from '../../data/plans.config';
+import { FooterBottomBar } from './FooterBottomBar';
+import { FooterHeading } from './FooterHeading';
+import { headingCls, linkCls, listCls } from './footerStyles';
+import { cn } from '../../lib/utils';
+import { hasActiveDeals } from '../../data/deals';
+import { useT } from '../../i18n';
 
 type LinkItem = { label: string; to: string };
 type Column = { title: string; links: LinkItem[] };
@@ -32,7 +35,7 @@ const COLUMNS: Column[] = [
     { label: 'Real-Time Alerts', to: '/features/real-time-alerts' },
     { label: 'Feature Flags & Experiments', to: '/features/feature-flags-and-experiments' },
     { label: 'Custom Report Builder', to: '/features/custom-report-builder' },
-    { label: 'Live Interactive Demo', to: '/demo' },
+    { label: 'Live Interactive Demo', to: '/analytics' },
     { label: 'View All Features →', to: '/features' },
   ] },
   { title: 'Solutions By Industry', links: [
@@ -54,38 +57,39 @@ const COLUMNS: Column[] = [
     { label: 'View All Solutions →', to: '/solutions' },
   ] },
   { title: 'SDKs & Integrations', links: [
-    { label: 'React & Next.js SDK', to: '/integrations/react' },
-    { label: 'Node.js & NestJS SDK', to: '/integrations/nodejs' },
-    { label: 'Python & FastAPI SDK', to: '/integrations/python' },
-    { label: 'Java Spring Boot & Go', to: '/integrations/java-spring-boot' },
-    { label: 'Mobile SDKs (React Native, Android, Kotlin)', to: '/integrations/react-native' },
-    { label: 'Warehouses & Auth (BigQuery, OAuth, Auth0, Stripe)', to: '/integrations/google-bigquery' },
-    { label: 'Vue.js & Nuxt SDK', to: '/integrations/vuejs' },
-    { label: 'Angular SDK', to: '/integrations/angular' },
-    { label: 'Flutter SDK', to: '/integrations/flutter' },
-    { label: 'iOS (Swift) SDK', to: '/integrations/ios-swift' },
-    { label: 'Snowflake & Databricks', to: '/integrations/snowflake' },
-    { label: 'Slack & Microsoft Teams', to: '/integrations/slack' },
-    { label: 'Salesforce & HubSpot', to: '/integrations/salesforce' },
-    { label: 'Browse All 78+ Integrations →', to: '/integrations' },
+    { label: 'React & Next.js SDK', to: '/sdks/react' },
+    { label: 'Node.js & NestJS SDK', to: '/sdks/nodejs' },
+    { label: 'Python & FastAPI SDK', to: '/sdks/python' },
+    { label: 'Java Spring Boot & Go', to: '/sdks/java-spring-boot' },
+    { label: 'Mobile SDKs (React Native, Android, Kotlin)', to: '/sdks/react-native' },
+    { label: 'Warehouses & Auth (BigQuery, OAuth, Auth0, Stripe)', to: '/sdks/google-bigquery' },
+    { label: 'Vue.js & Nuxt SDK', to: '/sdks/vuejs' },
+    { label: 'Angular SDK', to: '/sdks/angular' },
+    { label: 'Flutter SDK', to: '/sdks/flutter' },
+    { label: 'iOS (Swift) SDK', to: '/sdks/ios-swift' },
+    { label: 'Snowflake & Databricks', to: '/sdks/snowflake' },
+    { label: 'Slack & Microsoft Teams', to: '/sdks/slack' },
+    { label: 'Salesforce & HubSpot', to: '/sdks/salesforce' },
+    { label: 'Browse All 78+ Integrations →', to: '/sdks' },
   ] },
   { title: 'Company & Community', links: [
     { label: 'Home', to: '/' },
     { label: 'Landing Page', to: '/landing_page' },
     { label: 'About Vetra', to: '/about' },
-    { label: 'How It Works', to: '/how-it-works' },
-    { label: 'Architecture', to: '/architecture' },
+    { label: 'How It Works', to: '/analytics/how-it-works' },
+    { label: 'Architecture', to: '/analytics/architecture' },
     { label: 'Customers & Case Studies', to: '/case-studies' },
     { label: 'Pricing', to: '/pricing' },
     { label: 'Fair Pricing', to: '/pricing/fair-price-guarantee' },
-    { label: 'Offers & Deals', to: '/deals' },
-    { label: 'Careers', to: '/careers' },
-    { label: 'Partners', to: '/partners' },
-    { label: 'Awards & Recognition', to: '/recognition' },
+    // Deal links appear while deals are enabled (data/deals.ts).
+    ...(hasActiveDeals ? [{ label: 'Live & Upcoming Deals', to: '/deals' }, { label: 'Seasonal Pricing Offers', to: '/pricing#deals-offers' }] : []),
+    { label: 'Careers', to: '/about/careers' },
+    { label: 'Partners', to: '/about/partners' },
+    { label: 'Awards & Recognition', to: '/about/recognition' },
     { label: 'Documentation', to: '/docs' },
     { label: 'Quickstart Guide', to: '/docs/quickstart-in-5-minutes' },
     { label: 'Resources & Blog', to: '/docs/how-we-ingest-4-billion-events-a-day-at-4ms' },
-    { label: 'System Status', to: '/status' },
+    { label: 'System Status', to: '/resources/status' },
     { label: 'Contact Us', to: '/contact-us' },
   ] },
 ];
@@ -93,58 +97,75 @@ const COLUMNS: Column[] = [
 const LEGAL: LinkItem[] = [
   { label: 'Privacy Policy', to: '/legal/privacy' },
   { label: 'Terms & Conditions', to: '/legal/terms' },
-  { label: 'Security', to: '/security' },
+  { label: 'Security', to: '/about/security' },
   { label: 'Acceptable Use Policy', to: '/legal/acceptable-use' },
   { label: 'Cookie Policy', to: '/legal/cookies' },
   { label: 'Data Processing Agreement', to: '/legal/dpa' },
   { label: 'Service Level Agreement', to: '/legal/sla' },
-  { label: 'Sitemap', to: '/sitemap' },
+  { label: 'Sitemap', to: '/resources/sitemap' },
 ];
 
-const BOTTOM_LINKS: LinkItem[] = [
-  { label: 'Pricing', to: '/pricing' },
-  { label: 'Security', to: '/security' },
-  { label: 'Privacy Policy', to: '/legal/privacy' },
-  { label: 'Terms & Conditions', to: '/legal/terms' },
-  { label: 'Deals & Offers', to: '/deals' },
-  { label: 'Sitemap', to: '/sitemap' },
-  { label: 'Contact Us', to: '/contact-us' },
-];
+const isViewAll = (l: LinkItem) => /→\s*$/.test(l.label);
 
-const TRUST = [
-  { icon: Zap, label: `${TRIAL_DAYS}-Day Free Trial` },
-  { icon: ShieldCheck, label: 'SOC 2 Type II & ISO 27001' },
-  { icon: Globe2, label: 'India, EU & US Data Residency' },
-];
-
-const STATS = [
-  { icon: Gauge, label: '4.1ms Event Latency' },
-  { icon: BadgeCheck, label: '99.99% Uptime SLA' },
-  { icon: Sparkles, label: `Plans From ${ENTRY_PRICE}` },
-];
-
-/** Footer link text: darker and medium weight in both themes so it reads clearly (well above 4.5:1). */
-const linkCls = 'footer-link focus-ring inline-block rounded text-sm font-medium leading-snug transition-colors';
-const pillCls = 'footer-pill inline-flex items-center gap-1.5 rounded-full border border-line bg-card/70 px-2.5 py-1 text-xs font-semibold';
-
-function Heading({ children }: { children: string }) {
+/**
+ * One whole link group (never split across columns): heading, links, then its "View all" link as a
+ * small pill chip under the list.
+ */
+function FooterGroup({ col, className }: { col: Column; className?: string }) {
+  const t = useT();
+  const links = col.links.filter((l) => !isViewAll(l));
+  const all = col.links.find(isViewAll);
   return (
-    <div className="border-t border-line pt-4">
-      <p className="footer-heading relative min-h-8 text-[12.5px] font-extrabold uppercase leading-4 tracking-[0.1em]">
-        <span className="absolute -top-[17px] left-0 h-0.5 w-8 rounded-full bg-gradient-to-r from-blue-600 to-cyan-400" aria-hidden="true" />
-        {children}
-      </p>
-    </div>
+    <nav aria-label={t(col.title)} className={cn('min-w-0', className)}>
+      <FooterHeading>{t(col.title)}</FooterHeading>
+      <ul className={`mt-4 ${listCls}`}>
+        {links.map((l) => (
+          <li key={l.to + l.label} className="leading-[21px]"><Link to={l.to} className={linkCls}>{t(l.label)}</Link></li>
+        ))}
+      </ul>
+      {all && (
+        <Link
+          to={all.to}
+          className="focus-ring mt-3.5 inline-flex items-center gap-1 rounded-full border border-blue-600/25 bg-blue-50 px-3 py-1 text-[11.5px] font-semibold leading-4 text-blue-700 transition-colors hover:border-blue-600/50 hover:bg-blue-100 dark:border-blue-400/25 dark:bg-blue-500/10 dark:text-blue-300 dark:hover:bg-blue-500/20"
+        >
+          {t(all.label.replace(/\s*→\s*$/, ''))} <span aria-hidden="true">→</span>
+        </Link>
+      )}
+    </nav>
   );
 }
 
 /**
- * Global master footer, shown on every page: accent banner, brand column (description, socials,
- * trust pills, email), a four-column link directory, a highlights + legal column, and a slim
- * copyright bar. Follows the light/dark theme. No phone numbers or street address by design.
+ * Global master footer, shown on every page: accent banner; section 1 in three zones (brand column with
+ * the intro, Follow Us, email, recognition and Legal & Compliance; the product grid of whole groups whose
+ * headings share one line; and the Company & Community column); section 2 (the standard site directory);
+ * and the bottom bar (payment badges, credit, legal links).
  */
 export function Footer() {
-  const { openAuth } = useModals();
+  const t = useT();
+  const [features, solutions, sdks, company] = COLUMNS;
+  const fixed = (
+    <>
+      <p className="footer-text m-0 max-w-md text-sm font-medium leading-6">
+        {t('vetra.oxo1.com captures user activity automatically, explains behaviour with AI, and triggers smart workflows in real time, with privacy built in from the first byte.')}
+      </p>
+      {/* Follow Us: the standard heading, 14px above one row of 44px brand tiles. */}
+      <p className={`${headingCls} mb-3.5 mt-6`}>{t('Follow Us')}</p>
+      <SocialIcons className="flex flex-nowrap gap-2.5" />
+      <a href="mailto:contact@vetra.oxo1.com" className="focus-ring mt-6 inline-flex max-w-full items-center gap-2 rounded text-sm font-medium text-fg transition-colors hover:text-blue-600 dark:hover:text-blue-400">
+        <Mail className="h-4 w-4 shrink-0 text-blue-600 dark:text-cyan-400" /><span className="min-w-0">contact@<wbr />vetra.oxo1.com</span>
+      </a>
+      {/* Recognition badge → /recognition (gold medallion; light sweep on hover; styles in styles/recognition.css) */}
+      <div>
+        <Link to="/about/recognition" className="vx fx-recog">
+          <span className="fx-recog-ico" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="8" r="6" /><path d="M15.48 12.89 17 22l-5-3-5 3 1.52-9.11" /></svg>
+          </span>
+          <span className="fx-recog-txt"><small>{t('Recognition')}</small><b>{t('View Our Recognition')}</b></span>
+        </Link>
+      </div>
+    </>
+  );
   return (
     <footer className="relative mt-24 border-t border-line bg-[#f4f7fc] dark:bg-[#07071a]">
       <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-blue-500/70 to-transparent" aria-hidden="true" />
@@ -153,96 +174,33 @@ export function Footer() {
           ring in the footer colour cuts the top border line so it never runs through the pill. */}
       <div className="relative z-10 flex justify-center px-4">
         <p className="footer-accent pointer-events-none -mt-4 inline-flex select-none items-center gap-2 rounded-full border-0 bg-gradient-to-r from-blue-700 via-blue-600 to-cyan-500 px-4 py-2 text-center text-xs font-semibold text-white no-underline shadow-lg shadow-blue-900/25 ring-[6px] ring-[#f4f7fc] dark:ring-[#07071a] sm:px-6 sm:text-sm">
-          <Sparkles className="h-3.5 w-3.5 shrink-0" /> Real-Time Activity Analytics & AI Workflow Automation
+          <Sparkles className="h-3.5 w-3.5 shrink-0" /> {t('Real-Time Activity Analytics & AI Workflow Automation')}
         </p>
       </div>
 
-      <div className="container-x grid grid-cols-2 gap-x-6 gap-y-10 pb-12 pt-12 sm:gap-x-8 md:grid-cols-3 lg:grid-cols-5 xl:grid-cols-[minmax(0,1.45fr)_repeat(4,minmax(0,1fr))_minmax(0,1.1fr)] xl:gap-x-8">
-        {/* Brand */}
-        <div className="col-span-2 md:col-span-3 lg:col-span-5 xl:col-span-1">
-          <Link to="/" className="focus-ring inline-flex items-center gap-3 rounded-lg" aria-label="Vetra Activity Analytics, home">
-            <LogoMark className="h-11 w-11 rounded-[14px] shadow-lg shadow-indigo-600/30" animated />
-            <span className="text-2xl font-bold tracking-tight text-fg" translate="no">Vetra</span>
-          </Link>
-          <p className="footer-text mt-4 max-w-md text-sm font-medium leading-6">
-            vetra.oxo1.com captures user activity automatically, explains behaviour with AI, and triggers smart workflows in real time, with privacy built in from the first byte.
-          </p>
-          <SocialIcons className="mt-5 flex gap-2.5" />
-          <ul className="mt-5 flex flex-wrap gap-2" aria-label="Platform highlights">
-            {TRUST.map(({ icon: Icon, label }) => (
-              <li key={label} className={pillCls}><Icon className="h-3.5 w-3.5 text-blue-600 dark:text-cyan-400" />{label}</li>
-            ))}
-          </ul>
-          <a href="mailto:contact@vetra.oxo1.com" className="focus-ring mt-5 inline-flex items-center gap-2 rounded text-sm font-medium text-fg transition-colors hover:text-blue-600 dark:hover:text-blue-400">
-            <Mail className="h-4 w-4 text-blue-600 dark:text-cyan-400" />contact@vetra.oxo1.com
-          </a>
-          {/* Recognition badge → /recognition (gold medallion; light sweep on hover; styles in styles/recognition.css) */}
-          <div>
-            <Link to="/recognition" className="vx fx-recog">
-              <span className="fx-recog-ico" aria-hidden="true">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="8" r="6" /><path d="M15.48 12.89 17 22l-5-3-5 3 1.52-9.11" /></svg>
-              </span>
-              <span className="fx-recog-txt"><small>Recognition</small><b>View Our Recognition</b></span>
-            </Link>
+      {/* Section 1, three zones (desktop): brand column | product grid (3 whole groups, headings on one
+          line) | Company & Community. Tablet: brand row on top, then the groups 2 by 2. Phone: one column. */}
+      <div className="container-x pb-12 pt-16">
+        <div
+          data-footer-s1
+          className="grid grid-cols-1 gap-x-8 gap-y-10 md:grid-cols-2 lg:grid-cols-[260px_repeat(3,minmax(0,1fr))] xl:grid-cols-[260px_repeat(3,minmax(0,1fr))_240px] xl:gap-x-10"
+        >
+          <div data-col="brand" className="grid min-w-0 content-start gap-x-8 gap-y-9 md:col-span-2 md:grid-cols-2 lg:col-span-1 lg:row-span-2 lg:grid-cols-1 xl:row-span-1">
+            <div className="min-w-0">{fixed}</div>
+            <FooterGroup col={{ title: 'Legal & Compliance', links: LEGAL }} />
           </div>
-        </div>
-
-        {/* Link directory */}
-        {COLUMNS.map((c) => (
-          <nav key={c.title} aria-label={c.title} className="min-w-0">
-            <Heading>{c.title}</Heading>
-            <ul className="mt-3 space-y-3">
-              {c.links.map((l) => <li key={l.to}><Link to={l.to} className={linkCls}>{l.label.replace(' →', '\u00a0→')}</Link></li>)}
-            </ul>
-          </nav>
-        ))}
-
-        {/* Highlights + legal */}
-        <div className="col-span-2 min-w-0 md:col-span-1 lg:col-span-1">
-          <Heading>Platform Highlights</Heading>
-          <ul className="mt-3 flex flex-wrap gap-2 xl:flex-col xl:items-start">
-            {STATS.map(({ icon: Icon, label }) => (
-              <li key={label} className={pillCls}><Icon className="h-3.5 w-3.5 text-blue-600 dark:text-cyan-400" />{label}</li>
-            ))}
-          </ul>
-          <button type="button" onClick={() => openAuth('signup')} className="focus-ring group mt-4 inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-blue-700 to-blue-500 px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-blue-700/25 transition hover:brightness-110">
-            Start Free Trial <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
-          </button>
-          <nav aria-label="Legal and compliance" className="mt-7">
-            <Heading>Legal & Compliance</Heading>
-            <ul className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2.5 md:grid-cols-1">
-              {LEGAL.map((l) => <li key={l.to}><Link to={l.to} className={linkCls}>{l.label}</Link></li>)}
-            </ul>
-          </nav>
+          <FooterGroup col={features} />
+          <FooterGroup col={solutions} />
+          <FooterGroup col={sdks} />
+          <FooterGroup col={company} />
         </div>
       </div>
 
-      {/* Full site directory under ONE divider line (its own border-t). Nothing below it draws another line. */}
+      {/* Section 2: the standard site directory, under ONE divider line (its own border-t). */}
       <FooterDirectory />
 
-      {/* Copyright and quick-links bar; extra bottom/right padding keeps clear of the floating buttons. */}
-      <div className="border-t border-line bg-card-2/65 dark:bg-[#050514]/75">
-        <div className="container-x flex flex-col items-center justify-between gap-4 pb-24 pt-5 md:flex-row md:py-5 md:pr-24">
-          <p className="footer-text text-center text-[13px] font-medium md:text-left">
-            Copyright © 2026 vetra.oxo1.com. All rights reserved.
-            <span className="mt-1 block font-semibold text-fg sm:ml-2 sm:mt-0 sm:inline">
-              Made with{' '}
-              <a href="https://mengo.si/" target="_blank" rel="noopener noreferrer" translate="no" className="notranslate font-bold lowercase text-brand underline underline-offset-2 transition-colors hover:text-cobalt dark:text-blue-400 dark:hover:text-blue-300">mengo.si</a>
-            </span>
-          </p>
-          <nav aria-label="Footer quick links" className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 md:justify-end">
-            {BOTTOM_LINKS.map((l) => (
-              <Link
-                key={l.to}
-                to={l.to}
-                className="footer-link focus-ring rounded text-[13px] font-semibold transition-colors"
-              >
-                {l.label}
-              </Link>
-            ))}
-          </nav>
-        </div>
-      </div>
+      {/* Payment badges, divider and copyright / legal bar: shared with the /landing_page footer. */}
+      <FooterBottomBar />
     </footer>
   );
 }

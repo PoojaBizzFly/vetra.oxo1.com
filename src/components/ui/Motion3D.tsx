@@ -1,45 +1,64 @@
 import { useId, useState, type ReactNode } from 'react';
-import { useReducedMotion } from 'framer-motion';
+import { m as motion, useReducedMotion } from 'framer-motion';
+import { TiltSurface, useInView, useTicker } from './Interactive3D';
 import { Icon, type IconName } from './Icon';
 import { Counter } from './Counter';
 import { cn } from '../../lib/utils';
 
 /**
- * Mouse-reactive 3D tilt with a soft glare. Disabled for touch devices and reduced-motion users,
- * where children render flat and untouched.
+ * Pointer-reactive 3D tilt (spring physics, see Interactive3D.TiltSurface) plus an optional hover lift.
+ * Touch: a tap tilts toward the finger and springs back. Reduced motion: flat. `glare` is accepted for
+ * compatibility and ignored.
  */
-export function Tilt3D({ children, className, lift = true }: { children: ReactNode; className?: string; max?: number; glare?: boolean; lift?: boolean }) {
-  // Calm by design: a small CSS lift on hover instead of a pointer-tracking 3D tilt with glare.
-  // (max/glare are accepted for compatibility and ignored.)
+export function Tilt3D({ children, className, max = 6, lift = true }: { children: ReactNode; className?: string; max?: number; glare?: boolean; lift?: boolean }) {
   return (
     <div className={cn('h-full transition-transform duration-300 ease-out motion-reduce:transition-none', lift && 'hover:-translate-y-1', className)}>
-      {children}
+      <TiltSurface max={max} idle={false} perspective={1400}>{children}</TiltSurface>
     </div>
   );
 }
 
-/** Rotating 3D metric cube / holographic data prism. Hover pauses it. */
+/**
+ * 3D metric cube that steps (flips 90°) from face to face instead of spinning. Swipe / drag sideways or use the
+ * arrow keys to turn it; a tap turns it one face. Auto-steps every few seconds while on screen until touched.
+ */
 export function MetricCube({ faces, size = 180, className }: { faces: { value: string; label: string; icon: IconName }[]; size?: number; className?: string }) {
   const half = size / 2;
-  const transforms = [`rotateY(0deg)`, `rotateY(90deg)`, `rotateY(180deg)`, `rotateY(-90deg)`, `rotateX(90deg)`, `rotateX(-90deg)`];
+  const reduce = useReducedMotion();
+  const { ref, on } = useInView<HTMLDivElement>();
+  const [idx, setIdx] = useState(0);
+  const [auto, setAuto] = useState(true);
+  useTicker(on && auto && !reduce, 3200, () => setIdx((v) => v + 1));
+  const turn = (d: number) => { setAuto(false); setIdx((v) => v + d); };
+  const sides = [0, 1, 2, 3].map((i) => faces[i % faces.length]);
+  const current = sides[((idx % 4) + 4) % 4];
   return (
-    <div className={cn('cube-wrap relative flex items-center justify-center', className)} style={{ height: size * 1.7 }} role="img" aria-label={`Live metrics: ${faces.map((f) => `${f.label} ${f.value}`).join(', ')}`}>
-      <div className="absolute bottom-2 h-6 rounded-[50%] bg-blue-500/30 blur-xl" style={{ width: size }} aria-hidden="true" />
-      <div className="cube-float [perspective:1100px]" aria-hidden="true">
-        <div className="cube-spin relative [transform-style:preserve-3d]" style={{ width: size, height: size }}>
-          {transforms.map((t, i) => {
-            const f = faces[i % faces.length];
-            return (
-              <div key={i} className="absolute inset-0 flex flex-col items-center justify-center gap-1 rounded-2xl border border-blue-400/40 bg-gradient-to-br from-blue-600/85 via-blue-600/75 to-sky-500/70 p-3 text-center text-white shadow-[inset_0_0_40px_rgba(255,255,255,.15)] backdrop-blur-sm [backface-visibility:hidden]"
-                style={{ transform: `${t} translateZ(${half}px)` }}>
-                <Icon name={f.icon} className="h-5 w-5 opacity-90" />
-                <p className="font-mono text-2xl font-bold leading-none sm:text-3xl">{f.value}</p>
-                <p className="text-[11px] font-medium uppercase tracking-wider text-blue-100">{f.label}</p>
-              </div>
-            );
-          })}
-        </div>
-      </div>
+    <div ref={ref} className={cn('cube-wrap relative flex items-center justify-center', className)} style={{ height: size * 1.7 }}>
+      <div className="absolute bottom-2 h-6 rounded-[50%] bg-indigo-500/25 blur-xl" style={{ width: size }} aria-hidden="true" />
+      <motion.div
+        className="cube-float cursor-grab touch-pan-y select-none outline-none [perspective:1100px] active:cursor-grabbing"
+        drag="x" dragConstraints={{ left: 0, right: 0 }} dragElastic={0.25}
+        onDragEnd={(_, info) => { if (Math.abs(info.offset.x) > 30) turn(info.offset.x < 0 ? 1 : -1); }}
+        onTap={() => turn(1)}
+        tabIndex={0}
+        role="button"
+        aria-label={`Metric cube showing ${current.label} ${current.value}. Press arrow keys or tap to turn.`}
+        onKeyDown={(e) => { if (e.key === 'ArrowRight' || e.key === 'Enter') turn(1); if (e.key === 'ArrowLeft') turn(-1); }}
+      >
+        <motion.div className="relative [transform-style:preserve-3d]" style={{ width: size, height: size }}
+          initial={false} animate={{ rotateX: -14, rotateY: -90 * idx }} transition={reduce ? { duration: 0 } : { type: 'spring', stiffness: 90, damping: 16 }}>
+          {sides.map((f, i) => (
+            <div key={i} className="absolute inset-0 flex flex-col items-center justify-center gap-1 rounded-2xl border border-indigo-300/40 bg-gradient-to-br from-indigo-600/90 via-indigo-600/80 to-violet-500/75 p-3 text-center text-white shadow-[inset_0_0_40px_rgba(255,255,255,.15)] [backface-visibility:hidden]"
+              style={{ transform: `rotateY(${i * 90}deg) translateZ(${half}px)` }} aria-hidden="true">
+              <Icon name={f.icon} className="h-5 w-5 opacity-90" />
+              <p className="font-mono text-2xl font-bold leading-none sm:text-3xl">{f.value}</p>
+              <p className="text-[11px] font-medium uppercase tracking-wider text-indigo-100">{f.label}</p>
+            </div>
+          ))}
+          {[90, -90].map((x) => <div key={x} className="absolute inset-0 rounded-2xl bg-indigo-700/80" style={{ transform: `rotateX(${x}deg) translateZ(${half}px)` }} aria-hidden="true" />)}
+        </motion.div>
+      </motion.div>
+      <p className="pointer-events-none absolute bottom-0 text-xs text-muted" aria-hidden="true">Swipe or tap to turn</p>
     </div>
   );
 }

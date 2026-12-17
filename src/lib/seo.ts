@@ -5,6 +5,7 @@
  */
 import { useEffect } from 'react';
 import { ENTRY_PLAN, TOP_PLAN, PAID_PLANS, PLAN_CURRENCY, PAID_PLAN_NAMES, TRIAL_LABEL } from '../data/plans.config';
+import { SOCIAL_LINKS } from '../data/site';
 
 export const SITE = {
   name: 'Vetra',
@@ -121,7 +122,7 @@ export const ORGANIZATION_LD = {
   name: SITE.brand,
   url: SITE.url,
   logo: `${SITE.url}/favicon.svg`,
-  sameAs: ['https://github.com/vetra', 'https://x.com/vetra', 'https://www.linkedin.com/company/vetra', 'https://www.youtube.com/@vetra'],
+  sameAs: SOCIAL_LINKS.map((s) => s.href),
 };
 
 export const softwareLd = (name = SITE.brand, description: string = SITE.defaultDescription) => ({

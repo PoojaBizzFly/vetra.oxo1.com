@@ -49,7 +49,7 @@ function load(): Msg[] {
 }
 
 export default function ChatPanel({ onClose }: { onClose: () => void }) {
-  const { openAuth, openLead } = useModals();
+  const { openLead } = useModals();
   const navigate = useNavigate();
   const [msgs, setMsgs] = useState<Msg[]>(load);
   const [input, setInput] = useState('');
@@ -85,12 +85,12 @@ export default function ChatPanel({ onClose }: { onClose: () => void }) {
   const submit = (e: FormEvent) => { e.preventDefault(); ask(input); };
   const reset = () => { window.clearTimeout(timer.current); setTyping(false); setMsgs(greeting()); inputRef.current?.focus(); };
   const doAction = (a: ChatAction) => {
-    if (a === 'signup') { onClose(); openAuth('signup'); }
+    if (a === 'signup') { onClose(); navigate('/pricing'); }
     else if (a === 'demo') { onClose(); openLead('demo-call'); }
     else { onClose(); navigate('/contact-us'); }
   };
   const ACTION: Record<ChatAction, { label: string; Icon: typeof Rocket }> = {
-    signup: { label: 'Start Free', Icon: Rocket },
+    signup: { label: 'View Plans', Icon: Rocket },
     demo: { label: 'Book A Demo', Icon: CalendarDays },
     contact: { label: 'Contact The Team', Icon: Mail },
   };

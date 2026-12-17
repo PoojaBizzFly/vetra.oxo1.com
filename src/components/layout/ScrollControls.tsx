@@ -51,12 +51,12 @@ function useSmoothScroll() {
 
 /**
  * Floating "Ask Vetra" chat button above a desktop-only scroll pair, pinned bottom-right on every page
- * (up glides to the top, down to the bottom).
+ * (up glides to the top, down to the bottom). It rises above the footer copyright bar when that bar scrolls into view.
  */
 export function ScrollControls() {
   const { pathname } = useLocation();
   const scrollTo = useSmoothScroll();
-  const [state, setState] = useState({ progress: 0, atTop: true, atBottom: false, scrollable: false });
+  const [state, setState] = useState({ progress: 0, atTop: true, atBottom: false, scrollable: false, lift: 0 });
   const [pressed, setPressed] = useState<'up' | 'down' | null>(null);
   const [chat, setChat] = useState(false);
   const closeChat = useCallback(() => setChat(false), []);
@@ -68,7 +68,10 @@ export function ScrollControls() {
       raf = requestAnimationFrame(() => {
         const max = document.documentElement.scrollHeight - window.innerHeight;
         const y = window.scrollY;
-        setState({ progress: max > 0 ? Math.min(1, y / max) : 0, atTop: y < 120, atBottom: y >= max - 4, scrollable: max > 200 });
+        // While the footer's copyright bar is on screen, the buttons rise by its visible height so they never cover it.
+        const bar = document.querySelector('[data-footer-bar]')?.getBoundingClientRect();
+        const lift = bar ? Math.round(Math.max(0, Math.min(bar.height, window.innerHeight - bar.top))) : 0;
+        setState({ progress: max > 0 ? Math.min(1, y / max) : 0, atTop: y < 120, atBottom: y >= max - 4, scrollable: max > 200, lift });
       });
     };
     measure();
@@ -84,7 +87,7 @@ export function ScrollControls() {
   const btn = 'focus-ring group relative flex h-12 w-12 items-center justify-center rounded-full border border-line bg-card/90 text-fg shadow-lg shadow-black/20 backdrop-blur-xl transition-[transform,border-color,color,opacity,box-shadow] duration-300 ease-[cubic-bezier(.22,1,.36,1)] hover:-translate-y-1 hover:border-blue-500/60 hover:text-blue-500 hover:shadow-blue-500/25 active:scale-90 disabled:pointer-events-none disabled:opacity-35';
 
   return (
-    <div className="pointer-events-none fixed bottom-4 right-4 z-[60] flex flex-col items-end gap-2 md:bottom-6 md:right-6">
+    <div className="pointer-events-none fixed bottom-4 right-4 z-[60] flex flex-col items-end gap-2 md:bottom-6 md:right-6" style={state.lift ? { transform: `translateY(-${state.lift}px)` } : undefined}>
     <button
       type="button"
       onClick={() => setChat((o) => !o)}

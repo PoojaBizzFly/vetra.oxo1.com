@@ -129,15 +129,16 @@ export const INDUSTRY_GROUPS = Object.keys(INDUSTRIES);
 export const USE_CASE_GROUPS = Object.keys(USE_CASES);
 export const getSolution = (slug: string) => solutionsData.find((s) => s.slug === slug);
 
-const CHALLENGES = [
-  'Fragmented data across tools makes it impossible to see the full journey',
-  'Manual event tagging lags behind every release and breaks silently',
-  'Teams wait days for analysts to answer basic behavioural questions',
-  'Privacy and compliance requirements block traditional analytics tools',
-  'Anomalies are discovered by customers before they are discovered internally',
-  'Engagement metrics cannot distinguish genuine activity from idle time',
-  'Operational workflows rely on spreadsheets and copy-paste between systems',
-  'Leadership lacks a single, trusted source for adoption metrics',
+/** Each challenge with how Vetra answers it (shown as flip cards on the solution page). */
+const CHALLENGES: [problem: string, fix: string][] = [
+  ['Fragmented data across tools makes it impossible to see the full journey', 'One event stream joins web, app and back-office activity into a single journey per user and account.'],
+  ['Manual event tagging lags behind every release and breaks silently', 'Autocapture records every interaction from day one, and schema checks flag broken events before they ship.'],
+  ['Teams wait days for analysts to answer basic behavioural questions', 'Self-serve funnels, journeys and plain-language questions give answers in seconds, not tickets.'],
+  ['Privacy and compliance requirements block traditional analytics tools', 'PII is masked at the edge, data stays in your chosen region and every access is logged for audit.'],
+  ['Anomalies are discovered by customers before they are discovered internally', 'AI baselines every metric and alerts the right owner the moment behaviour drifts.'],
+  ['Engagement metrics cannot distinguish genuine activity from idle time', 'Active-time tracking separates real engagement from idle tabs and background sessions.'],
+  ['Operational workflows rely on spreadsheets and copy-paste between systems', 'Behaviour-triggered workflows update your tools automatically, with no exports in between.'],
+  ['Leadership lacks a single, trusted source for adoption metrics', 'Governed metric definitions power one set of dashboards everyone reads from.'],
 ];
 
 const OUTCOMES = [
@@ -148,7 +149,7 @@ const OUTCOMES = [
 export function getSolutionDetail(s: Solution) {
   const seed = hash(s.slug);
   const rnd = seeded(seed);
-  const challenges = pickMany(CHALLENGES, 4, seed);
+  const challenges = pickMany(CHALLENGES, 4, seed).map(([problem, fix]) => ({ problem, fix }));
   const outcomes = pickMany(OUTCOMES, 4, seed + 3).map((label) => ({
     label,
     value: `${label.startsWith('Cut') || label.startsWith('Reduce') || label.startsWith('Shorten') ? '-' : '+'}${Math.round(18 + rnd() * 52)}%`,
@@ -161,6 +162,6 @@ export function getSolutionDetail(s: Solution) {
     { title: 'Predict', text: 'AI models flag anomalies and score risk before they impact your KPIs.' },
     { title: 'Automate', text: 'Trigger workflows, alerts and syncs the moment behaviour changes.' },
   ];
-  const trend = Array.from({ length: 8 }, (_, i) => ({ week: `W${i + 1}`, value: Math.round(50 + i * (6 + rnd() * 4) + rnd() * 10) }));
+  const trend = Array.from({ length: 8 }, (_, i) => ({ week: `W${i + 1}`, value: Math.round(50 + i * (6 + rnd() * 4) + rnd() * 10), baseline: Math.round(50 + i * 1.2 + (i % 3) * 2) }));
   return { challenges, outcomes, features, related, workflow, trend };
 }

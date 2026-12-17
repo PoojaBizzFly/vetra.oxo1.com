@@ -67,8 +67,6 @@
 .vx .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 
 /* ---------- helpers the kit pages reference from the Lead27 globals ---------- */
-@property --dz-ang { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
-@keyframes dzSpin { to { --dz-ang: 360deg; } }
 @keyframes lightSweep { 0%, 100% { background-position: 150% 0; } 50% { background-position: -50% 0; } }
 /* perspective floor grid used in page heroes */
 .vx .hero-plane { position: absolute; left: -20%; right: -20%; bottom: -4%; height: 46%; pointer-events: none; background: linear-gradient(rgb(99 102 241 / .22) 1px, transparent 1px) 0 0 / 100% 46px, linear-gradient(90deg, rgb(99 102 241 / .22) 1px, transparent 1px) 0 0 / 64px 100%; transform: perspective(460px) rotateX(62deg); transform-origin: 50% 100%; -webkit-mask-image: linear-gradient(0deg, #000, transparent 85%); mask-image: linear-gradient(0deg, #000, transparent 85%); }

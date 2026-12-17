@@ -7,6 +7,8 @@ export type AuthMode = 'login' | 'signup' | 'demo';
 /** Request pop-ups: demo call, meeting, application (product) demo and job application. */
 export type LeadKind = 'demo-call' | 'meeting' | 'app-demo' | 'career';
 export interface LeadRequest { kind: LeadKind; role?: string }
+export type OffersTab = 'all' | 'live' | 'upcoming';
+
 interface ModalCtx {
   searchOpen: boolean;
   openSearch: () => void;
@@ -15,6 +17,15 @@ interface ModalCtx {
   lead: LeadRequest | null;
   openLead: (kind: LeadKind, role?: string) => void;
   closeLead: () => void;
+  /** The Book a Demo pop-up (every /book-a-demo link opens it instead of a page). */
+  demoOpen: boolean;
+  openDemo: () => void;
+  closeDemo: () => void;
+  offersOpen: boolean;
+  offersTab: OffersTab;
+  setOffersTab: (tab: OffersTab) => void;
+  openOffers: (tab?: OffersTab) => void;
+  closeOffers: () => void;
 }
 
 const Ctx = createContext<ModalCtx | null>(null);
@@ -22,6 +33,9 @@ const Ctx = createContext<ModalCtx | null>(null);
 export function ModalProvider({ children }: { children: ReactNode }) {
   const [searchOpen, setSearchOpen] = useState(false);
   const [lead, setLead] = useState<LeadRequest | null>(null);
+  const [offersOpen, setOffersOpen] = useState(false);
+  const [demoOpen, setDemoOpen] = useState(false);
+  const [offersTab, setOffersTab] = useState<OffersTab>('all');
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -42,19 +56,42 @@ export function ModalProvider({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
-    const locked = searchOpen || lead !== null;
+    const locked = searchOpen || lead !== null || offersOpen || demoOpen;
     lockScroll(locked);
-  }, [searchOpen, lead]);
+  }, [searchOpen, lead, offersOpen, demoOpen]);
 
   const openSearch = useCallback(() => setSearchOpen(true), []);
   const closeSearch = useCallback(() => setSearchOpen(false), []);
   const openAuth = useCallback((m: AuthMode) => (m === 'demo' ? setLead({ kind: 'demo-call' }) : openExternalAuth(m)), []);
   const openLead = useCallback((kind: LeadKind, role?: string) => setLead({ kind, role }), []);
   const closeLead = useCallback(() => setLead(null), []);
+  const openOffers = useCallback((tab: OffersTab = 'all') => {
+    setOffersTab(tab);
+    setOffersOpen(true);
+  }, []);
+  const closeOffers = useCallback(() => setOffersOpen(false), []);
+  const openDemo = useCallback(() => { setSearchOpen(false); setOffersOpen(false); setLead(null); setDemoOpen(true); }, []);
+  const closeDemo = useCallback(() => setDemoOpen(false), []);
 
   const value = useMemo(
-    () => ({ searchOpen, openSearch, closeSearch, openAuth, lead, openLead, closeLead }),
-    [searchOpen, openSearch, closeSearch, openAuth, lead, openLead, closeLead],
+    () => ({
+      searchOpen,
+      openSearch,
+      closeSearch,
+      openAuth,
+      lead,
+      openLead,
+      closeLead,
+      demoOpen,
+      openDemo,
+      closeDemo,
+      offersOpen,
+      offersTab,
+      setOffersTab,
+      openOffers,
+      closeOffers,
+    }),
+    [searchOpen, openSearch, closeSearch, openAuth, lead, openLead, closeLead, demoOpen, openDemo, closeDemo, offersOpen, offersTab, openOffers, closeOffers],
   );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

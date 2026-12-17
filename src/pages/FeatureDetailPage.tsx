@@ -63,8 +63,8 @@ export default function FeatureDetailPage() {
         }
       >
         <div className="flex flex-wrap gap-3">
-          <Button onClick={() => openAuth('signup')}>Try {f.name} free <ArrowRight className="h-4 w-4" /></Button>
-          <ButtonLink to="/demo" variant="secondary"><PlayCircle className="h-4 w-4" /> See it in the demo</ButtonLink>
+          <Button onClick={() => openAuth('demo')}>Book a {f.name} demo <ArrowRight className="h-4 w-4" /></Button>
+          <ButtonLink to="/analytics" variant="secondary"><PlayCircle className="h-4 w-4" /> See it in the demo</ButtonLink>
         </div>
       </PageHero>
 
@@ -127,7 +127,7 @@ export default function FeatureDetailPage() {
       <DeepDive kind="feature" name={f.name} topic={f.category} slug={f.slug} extraFaqs={detail.faqs}
         next={[
           { label: `More ${f.category} features`, to: `/features?category=${encodeURIComponent(f.category)}`, desc: `Browse every capability in ${f.category}.`, icon: f.icon },
-          { label: 'See how Vetra works', to: '/how-it-works', desc: 'Run the live event simulator.', icon: 'workflow' },
+          { label: 'See how Vetra works', to: '/analytics/how-it-works', desc: 'Run the live event simulator.', icon: 'workflow' },
         ]} />
 
       <section className="container-x mt-20">

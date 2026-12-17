@@ -4,12 +4,12 @@ import { LiveViewPreview } from '../sections/LiveViewsBento';
    views (the same components used on the home page and feature pages), so every screen matches the site.
    They are animated illustrations with sample data and are labelled as such wherever they appear. */
 
-export type DashKind = 'funnel' | 'anomaly' | 'globe' | 'activity';
+export type DashKind = 'funnel' | 'anomaly' | 'residency' | 'activity';
 
 const VIEW: Record<DashKind, { slug: string; title: string; url: string }> = {
   funnel: { slug: 'funnel-analytics', title: 'User Journeys & Funnels', url: 'app.vetra.oxo1.com/funnels/checkout' },
   anomaly: { slug: 'ai-anomaly-detection', title: 'AI Anomaly Detection', url: 'app.vetra.oxo1.com/alerts/anomalies' },
-  globe: { slug: 'data-residency-controls', title: 'Global Traffic & Residency', url: 'app.vetra.oxo1.com/infra/regions' },
+  residency: { slug: 'data-residency-controls', title: 'Data Residency Routing', url: 'app.vetra.oxo1.com/infra/regions' },
   activity: { slug: 'active-vs-idle-time-tracker', title: 'Active Vs. Idle Time', url: 'app.vetra.oxo1.com/engagement' },
 };
 

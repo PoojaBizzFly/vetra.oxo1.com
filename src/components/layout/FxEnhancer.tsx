@@ -5,12 +5,13 @@ import { reducedMotion } from '../../lib/motion';
 /**
  * Site-wide heading and button animations, applied from one place instead of in every component.
  *
- * Headings
- *  - h1: a CSS-only masked rise (index.css, "Heading & button FX"); it needs no script, so a title can never stay hidden.
- *  - h2: three entrance styles that rotate from section to section (a: soft word-by-word wipe, b: side slide with an
- *    accent line that draws and fades, c: blur-to-sharp); h3 / h4: a light fade-up. All play once, when the
- *    heading enters the viewport. Headings already on screen when the first (prerendered) page loads are left alone,
- *    and a heading that is scrolled past before it was revealed is shown at once, so nothing is ever left invisible.
+ * Text entrances (index.css, "Page text entrances"), one family per kind of page: the route wrapper carries
+ * data-fx-page (lib/fxPage.ts: home, product, pricing, catalog, editorial, other) and CSS picks the keyframes.
+ *  - h1 and the subcopy right after it: CSS only, so a page title can never stay hidden (it plays on mount).
+ *  - h2 / h3 / h4, the intro paragraph right after one, and price figures (data-fx-figure): tagged here and played
+ *    once, when they enter the viewport, staggered within a batch. Text already on screen when the first
+ *    (prerendered) page loads is left alone, and text scrolled past before it was revealed is shown at once, so
+ *    nothing is ever left invisible. Transform and opacity only; nothing loops.
  *
  * Buttons are sorted into tiers by how they look, then styled by CSS keyed on data-fxb:
  *  primary (solid or gradient fill, white text), secondary (outlined), pill (tabs, toggles, filters) and float (fixed).
@@ -18,7 +19,11 @@ import { reducedMotion } from '../../lib/motion';
  * Only data-* attributes are added (React never manages those), so re-renders do not undo or fight the effects.
  * Nothing runs for reduced-motion users, and the CSS is scoped to prefers-reduced-motion: no-preference as well.
  */
-const SKIP = 'header, [role=dialog], [aria-hidden=true], [inert], .no-fx, svg';
+const SKIP = 'header, [role=dialog], [aria-hidden=true], [inert], .no-fx, svg, .vaw';
+/** Pages whose h2 slides in sideways and draws an accent line under it. */
+const LINE_PAGES = new Set(['product', 'catalog']);
+/** Text that framer-motion is animating itself (inline transform / opacity): leave it to framer. */
+const ownMotion = (el: HTMLElement) => !!(el.style.transform || el.style.opacity);
 const SPRING = 'translate .3s cubic-bezier(.22,1,.36,1), scale .4s cubic-bezier(.34,1.56,.64,1), border-color .3s ease';
 
 const rgba = (c: string) => {
@@ -71,7 +76,6 @@ export function FxEnhancer() {
     root.dataset.fx = 'on';
 
     const waiting = new Set<HTMLElement>();
-    let h2Count = 0;
     const reveal = (h: HTMLElement, play: boolean, i = 0) => {
       io.unobserve(h);
       waiting.delete(h);
@@ -88,7 +92,7 @@ export function FxEnhancer() {
         h.style.removeProperty('--fx-d');
       };
       // Headings with an accent line finish when the line does (it outlasts the heading's own animation).
-      const last = 'fxLine' in h.dataset ? 'fx-line' : 'fx-h';
+      const last = 'fxLine' in h.dataset ? 'fx-line' : 'fx-';
       const end = (e: AnimationEvent) => { if (e.target === h && e.animationName.startsWith(last)) finish(); };
       h.addEventListener('animationend', end);
       const timer = window.setTimeout(finish, 3000); // failsafe: never leave a heading mid-animation
@@ -106,19 +110,16 @@ export function FxEnhancer() {
     const scan = () => {
       const vh = window.innerHeight;
       const first = isFirstPage();
-      document.querySelectorAll<HTMLElement>('h2:not([data-fx]), h3:not([data-fx]), h4:not([data-fx])').forEach((h) => {
-        if (h.closest(SKIP) || h.querySelector('.tt-c')) { h.dataset.fx = 'skip'; return; }
+      const TEXT = ':is(h2, h3, h4, :is(h2, h3, h4) + p, [data-fx-figure]):not([data-fx])';
+      document.querySelectorAll<HTMLElement>(TEXT).forEach((h) => {
+        if (h.closest(SKIP) || h.querySelector('.tt-c') || ownMotion(h)) { h.dataset.fx = 'skip'; return; }
         const r = h.getBoundingClientRect();
         if (!r.width && !r.height) { h.dataset.fx = 'skip'; return; }
-        const kind = h.tagName === 'H2' ? 'h2' : 'h3';
+        const kind = h.tagName === 'H2' ? 'h2' : /^H[34]$/.test(h.tagName) ? 'h3' : h.hasAttribute('data-fx-figure') ? 'fig' : 'lead';
         if (r.bottom < 0 || (first && r.top < vh)) { h.dataset.fx = 'done'; return; }
         h.dataset.fx = kind;
-        if (kind === 'h2') {
-          const v = 'abc'[h2Count++ % 3];
-          h.dataset.fxV = v;
-          if (v === 'b' && getComputedStyle(h).textAlign === 'center') h.dataset.fxCenter = '';
-          if (v === 'b' && freePseudo(h) === 'after') h.dataset.fxLine = '';
-        }
+        if (getComputedStyle(h).textAlign === 'center') h.dataset.fxCenter = '';
+        if (kind === 'h2' && LINE_PAGES.has(h.closest<HTMLElement>('[data-fx-page]')?.dataset.fxPage ?? '') && freePseudo(h) === 'after') h.dataset.fxLine = '';
         h.dataset.fxWait = '';
         waiting.add(h);
         io.observe(h);
@@ -159,7 +160,8 @@ export function FxEnhancer() {
       mo.disconnect(); io.disconnect(); cancelAnimationFrame(queued); cancelAnimationFrame(sweep);
       window.removeEventListener('scroll', onScroll);
       delete root.dataset.fx;
-      document.querySelectorAll<HTMLElement>('[data-fx-wait]').forEach((h) => { delete h.dataset.fxWait; });
+      // Untag text still waiting, so a re-run (React StrictMode mounts twice in development) scans it again.
+      document.querySelectorAll<HTMLElement>('[data-fx-wait]').forEach((h) => { delete h.dataset.fxWait; delete h.dataset.fx; delete h.dataset.fxCenter; delete h.dataset.fxLine; });
     };
   }, []);
   return null;

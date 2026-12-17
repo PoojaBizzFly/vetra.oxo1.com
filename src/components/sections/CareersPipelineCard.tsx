@@ -96,7 +96,7 @@ export function CareersPipelineCard({ openRolesCount = 12, className }: { openRo
           <div className="inline-flex items-center gap-2 rounded-full border border-brand/25 bg-brand/[0.07] px-2.5 py-1 text-xs font-medium text-brand dark:border-indigo-400/30 dark:bg-indigo-500/15 dark:text-indigo-200">
             <span className="relative flex h-2 w-2 shrink-0" aria-hidden="true">
               {!reduce && (
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-brand opacity-75 dark:bg-indigo-400" />
+                <span className="absolute inline-flex h-full w-full animate-pulse rounded-full bg-brand opacity-40 dark:bg-indigo-400" />
               )}
               <span className="relative inline-flex h-2 w-2 rounded-full bg-brand dark:bg-indigo-400" />
             </span>

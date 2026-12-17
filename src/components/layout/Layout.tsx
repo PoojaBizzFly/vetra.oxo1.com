@@ -6,18 +6,51 @@ import { LogoMark } from '../ui/Logo';
 import { Footer } from './Footer';
 import { SearchModal } from './SearchModal';
 import { LeadModal } from './LeadModal';
+import { BookDemoModal } from './BookDemoModal';
+import { DealsPopup } from './DealsPopup';
 import { ScrollControls } from './ScrollControls';
 import { Preloader } from './Preloader';
 import { MotionEnhancers, RouteProgress, RouteReady } from './MotionEnhancers';
 import { FxEnhancer } from './FxEnhancer';
 import { PageStory } from '../sections/PageStory';
+import { SiteFaq } from '../sections/SiteFaq';
 import { scrollToY, startSmoothScroll } from '../../lib/smoothScroll';
 import { restoreAuthReturnScroll } from '../../lib/authLinks';
 import { isFirstPage, markFirstPageDone } from '../../lib/hydration';
+import { fxPage } from '../../lib/fxPage';
 
+/** Space kept above a section reached by a #hash link (the sticky header plus breathing room). */
+const HASH_OFFSET = 96;
+
+/**
+ * New page: start at the top. A #hash link (e.g. /pricing#deals-offers, from any page or the same one) instead
+ * glides to that section once it has rendered, then corrects once if content above it changed height meanwhile.
+ */
 function ScrollToTop() {
-  const { pathname } = useLocation();
-  useEffect(() => { if (!scrollToY(0, { immediate: true })) window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior }); }, [pathname]);
+  const { pathname, hash, key } = useLocation();
+  useEffect(() => {
+    if (hash) return;
+    if (!scrollToY(0, { immediate: true })) window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+  }, [pathname]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (!hash) return;
+    const id = decodeURIComponent(hash.slice(1));
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const timers: number[] = [];
+    const targetY = (el: HTMLElement) => Math.max(0, el.getBoundingClientRect().top + window.scrollY - HASH_OFFSET);
+    const glide = (y: number, duration = 1.1) => {
+      if (!scrollToY(y, { duration, immediate: reduced })) window.scrollTo({ top: y, behavior: (reduced ? 'instant' : 'smooth') as ScrollBehavior });
+    };
+    let tries = 0;
+    const go = () => {
+      const el = document.getElementById(id);
+      if (!el) { if (tries++ < 50) timers.push(window.setTimeout(go, 100)); return; }
+      glide(targetY(el));
+      timers.push(window.setTimeout(() => { const y = targetY(el); if (Math.abs(window.scrollY - y) > 24) glide(y, 0.5); }, 1400));
+    };
+    timers.push(window.setTimeout(go, 60));
+    return () => timers.forEach(clearTimeout);
+  }, [key, hash]);
   return null;
 }
 
@@ -26,6 +59,9 @@ function FirstPageDone() {
   useEffect(() => { markFirstPageDone(); }, []);
   return null;
 }
+
+/** Paths that render without the global footer: auth (login, sign up, their return/callback hand-off) and the landing tour. */
+const NO_FOOTER = /^\/(?:landing_page|login|signin|sign-in|signup|sign-up|register|auth(?:\/.*)?)\/?$/;
 
 export function PageLoader() {
   return (
@@ -54,18 +90,23 @@ export function Layout() {
       <Navbar />
       <main id="main" className="flex-1">
         <Suspense fallback={<PageLoader />}>
-          <motion.div key={location.pathname} initial={isFirstPage() ? false : { opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}>
+          <motion.div key={location.pathname} data-fx-page={fxPage(location.pathname)} initial={isFirstPage() ? false : { opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}>
             <Outlet />
             <PageStory />
+            {/* General FAQ above the footer, only on pages that have no FAQ of their own (never on auth routes). */}
+            <SiteFaq />
             <FirstPageDone />
             <RouteReady />
           </motion.div>
         </Suspense>
       </main>
-      {/* The /landing_page product tour renders its own landing footer. */}
-      {location.pathname !== '/landing_page' && <Footer />}
+      {/* No site footer on the sign-in / sign-up pages and their return hand-off, or on the /landing_page
+          product tour (it renders its own landing footer). */}
+      {!NO_FOOTER.test(location.pathname) && <Footer />}
       <SearchModal />
       <LeadModal />
+      <BookDemoModal />
+      <DealsPopup />
       <ScrollControls />
       <Preloader />
     </div>

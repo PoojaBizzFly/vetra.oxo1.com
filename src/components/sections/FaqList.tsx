@@ -21,6 +21,7 @@ const card: Variants = {
  *   search engines can read them; collapsed answers are `inert` so keyboard users skip them.
  * - Optional category pills appear when the items carry two or more categories.
  * - Emits FAQPage JSON-LD (one FaqList per page). Motion respects prefers-reduced-motion.
+ * - Marked data-faq-list, so the layout's general FAQ (SiteFaq) stays hidden on any page that has one.
  */
 export function FaqList({ items, className, structuredData = true, multiple = false, align = 'center' }: {
   items: FaqItem[]; className?: string; structuredData?: boolean; multiple?: boolean; align?: 'center' | 'left';
@@ -48,7 +49,7 @@ export function FaqList({ items, className, structuredData = true, multiple = fa
   };
 
   return (
-    <div className={cn('w-full max-w-3xl', align === 'center' && 'mx-auto', className)}>
+    <div data-faq-list className={cn('w-full max-w-3xl', align === 'center' && 'mx-auto', className)}>
       {categories.length > 1 && (
         <div role="group" aria-label="Filter questions by topic" className={cn('mb-6 flex flex-wrap gap-2', align === 'center' && 'justify-center')}>
           {['All', ...categories].map((c) => {

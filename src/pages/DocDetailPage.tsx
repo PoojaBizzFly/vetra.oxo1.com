@@ -10,6 +10,7 @@ import { docsData, getApiDetail, getArticleDetail, getBlogDetail, getChangelogDe
 import type { Doc } from '../data/types';
 import { docImages } from '../data/media';
 import { DeepDive } from '../components/sections/DeepDive';
+import { FlipTile, TiltSurface } from '../components/ui/Interactive3D';
 import { SITE, absoluteUrl, useJsonLd } from '../lib/seo';
 import { cn, hash } from '../lib/utils';
 import NotFoundPage from './NotFoundPage';
@@ -124,9 +125,49 @@ function BlogBody({ d }: { d: Doc }) {
         <h2 className="pt-2 text-xl font-bold text-fg"><TC>What we learned</TC></h2>
         <p>Measure first, then optimise the paths users actually use. The biggest wins came not from clever new algorithms but from removing work: fewer serialisations, fewer network hops, fewer bytes.</p>
         <blockquote className="border-l-4 border-brand pl-4 text-fg italic">“The fastest event is the one you never have to re-send.”</blockquote>
-        <p>If problems like these excite you, <Link to="/careers" className="text-brand hover:underline">we’re hiring</Link>.</p>
+        <p>If problems like these excite you, <Link to="/about/careers" className="text-brand hover:underline">we’re hiring</Link>.</p>
       </div>
     </>
+  );
+}
+
+/**
+ * "At a glance" strip: the doc's first three steps as 3D flip tiles (hover / tap / Enter flips to the step
+ * summary) on a surface that tilts toward the pointer. Content comes from the doc itself.
+ */
+function DocGlance({ d }: { d: Doc }) {
+  const steps = getArticleDetail(d).steps.slice(0, 3);
+  if (!steps.length) return null;
+  return (
+    <div className="mt-6">
+      <p className="text-xs font-bold uppercase tracking-[0.12em] text-subtle">At a glance · flip a step</p>
+      <div className="mt-3 h-44 sm:h-36">
+        <TiltSurface max={5} idle={false}>
+          <div className="grid h-full grid-cols-3 gap-2 [transform-style:preserve-3d] sm:gap-3">
+            {steps.map((s, i) => (
+              <FlipTile
+                key={s.title}
+                className="h-full rounded-xl"
+                hover
+                label={s.title}
+                front={(
+                  <div className="flex h-full flex-col justify-between rounded-xl border border-line bg-card p-3 shadow-sm">
+                    <span className="font-mono text-xs font-semibold text-brand dark:text-indigo-300">Step {i + 1}</span>
+                    <b className="line-clamp-3 text-sm leading-snug text-fg">{s.title}</b>
+                    <span className="text-[11px] text-subtle">Tap to preview ↻</span>
+                  </div>
+                )}
+                back={(
+                  <div className="h-full overflow-hidden rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 p-3 text-xs leading-snug text-white shadow-md">
+                    <p className="line-clamp-6">{s.text}</p>
+                  </div>
+                )}
+              />
+            ))}
+          </div>
+        </TiltSurface>
+      </div>
+    </div>
   );
 }
 
@@ -192,6 +233,8 @@ export default function DocDetailPage() {
         <p className="text-sm font-semibold text-pulse">{d.section}</p>
         <h1 className="mt-2 text-3xl font-bold tracking-tight text-fg sm:text-4xl"><Accent>{d.heading ?? d.title}</Accent></h1>
         {d.section !== 'Engineering Blog' && d.section !== 'Guides & Tutorials' && d.section !== 'Getting Started' && d.section !== 'SDK Guides' && d.section !== 'Core Concepts' && <p className="mt-3 text-lg text-muted">{d.summary}</p>}
+
+        <DocGlance d={d} />
 
         {d.section === 'API Reference' ? <ApiBody d={d} />
           : d.section === 'Error Codes' ? <ErrorBody d={d} />

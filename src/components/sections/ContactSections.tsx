@@ -326,10 +326,10 @@ interface RoutingMeta {
 }
 
 const ROUTING_META: Record<string, RoutingMeta> = {
-  'Sales and demos': { topic: 'Book a demo', badge: 'Solutions Engineer', icon: MonitorPlay },
-  'Technical support': { topic: 'Technical support', badge: 'India Support', icon: Headphones },
-  'Security and legal': { topic: 'Security review', badge: 'Compliance Lead', icon: ShieldCheck },
-  Partnerships: { topic: 'Partnerships', badge: 'Partner Manager', icon: Handshake },
+  'Sales and demos': { topic: 'Product Demo', badge: 'Solutions Engineer', icon: MonitorPlay },
+  'Technical support': { topic: 'Technical Support', badge: 'India Support', icon: Headphones },
+  'Security and legal': { topic: 'Security & Compliance', badge: 'Compliance Lead', icon: ShieldCheck },
+  Partnerships: { topic: 'Partnership', badge: 'Partner Manager', icon: Handshake },
 };
 
 export function ContactBeforeReachOut({
@@ -409,7 +409,7 @@ export function ContactBeforeReachOut({
         <div className="no-fx grid gap-4 sm:grid-cols-2">
           {story.items.map((item, idx) => {
             const meta = ROUTING_META[item.title] ?? {
-              topic: 'Book a demo',
+              topic: 'General Inquiry',
               badge: 'Vetra Specialist',
               icon: Sparkles,
             };

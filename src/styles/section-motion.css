@@ -1,0 +1,44 @@
+/* Section visuals that replaced the radar / ring slides of the proof carousel
+   (components/sections/ProofCarousel.tsx). The carousel's visual panel is always dark, so colours are fixed.
+   Only transform / opacity animate; `.pc-root *` already drops every animation for reduced motion. */
+
+/* Entrances for the renamed slide kinds (keyframes live with the carousel styles in index.css). */
+.pc-in-meter.is-active .pc-card { animation: pc-glide .6s cubic-bezier(.16, 1, .3, 1) both; }
+.pc-in-alerts.is-active .pc-card { animation: pc-scale .5s cubic-bezier(.16, 1, .3, 1) both; }
+
+.sm-vis-title { width: min(100%, 260px); font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: #9aa4bf; }
+
+/* Live fraud alert feed with severity bars */
+.sm-alerts { gap: .55rem; }
+.sm-alerts-head { display: flex; justify-content: space-between; align-items: center; width: min(100%, 300px); font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: #9aa4bf; }
+.sm-alerts-head b { border-radius: 999px; background: rgb(16 185 129 / .16); color: #6ee7b7; padding: .1rem .5rem; font-size: 10px; letter-spacing: .02em; }
+.sm-alert {
+  position: relative; overflow: hidden; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) auto; align-items: center; gap: .6rem;
+  width: min(100%, 300px); border-radius: .6rem; border: 1px solid rgb(148 163 184 / .2); background: rgb(15 23 42 / .65); padding: .5rem .65rem;
+  font-size: 11px; color: #e8ecf7;
+}
+.sm-alert-name { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-weight: 600; }
+.sm-alert-bar { display: block; height: 6px; border-radius: 99px; background: rgb(255 255 255 / .1); overflow: hidden; }
+.sm-alert-bar i { display: block; height: 100%; border-radius: 99px; transform-origin: left; }
+.sm-alert-act { border-radius: 999px; padding: .05rem .45rem; font-size: 10px; font-weight: 700; }
+.sm-sev-high .sm-alert-bar i { background: linear-gradient(90deg, #fb7185, #f43f5e); }
+.sm-sev-high .sm-alert-act { background: rgb(244 63 94 / .18); color: #fda4af; }
+.sm-sev-high { border-color: rgb(244 63 94 / .35); }
+.sm-sev-mid .sm-alert-bar i { background: linear-gradient(90deg, #fcd34d, #f59e0b); }
+.sm-sev-mid .sm-alert-act { background: rgb(245 158 11 / .18); color: #fcd34d; }
+.sm-sev-low .sm-alert-bar i { background: linear-gradient(90deg, #a5b4fc, #6366f1); }
+.sm-sev-low .sm-alert-act { background: rgb(99 102 241 / .2); color: #c7d2fe; }
+/* Rows slide in one after another, bars fill, and the top alert keeps a soft highlight sweep. */
+.is-active .sm-alert { animation: sm-row .55s cubic-bezier(.2, .8, .2, 1) var(--d, 0s) both; }
+.is-active .sm-alert-bar i { animation: pc-fill 1s cubic-bezier(.16, 1, .3, 1) calc(var(--d, 0s) + .2s) both; }
+.sm-alert:first-of-type::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(105deg, transparent 30%, rgb(255 255 255 / .1) 50%, transparent 70%); transform: translateX(-120%);
+}
+.is-active .sm-alert:first-of-type::after { animation: sm-sweep 3.2s ease-in-out 1s infinite; }
+@keyframes sm-row { from { opacity: 0; transform: translateX(18px); } }
+@keyframes sm-sweep { 0%, 55% { transform: translateX(-120%); } 100% { transform: translateX(120%); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .sm-alert, .sm-alert-bar i, .sm-alert::after { animation: none !important; }
+}

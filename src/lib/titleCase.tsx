@@ -4,6 +4,12 @@
  * and brand/tech spellings such as iOS, npm or cURL. Hyphenated words capitalise each part (Real-Time).
  */
 import { Children, cloneElement, isValidElement, type ReactElement, type ReactNode } from 'react';
+import { hasTranslation, translate, useLang, type LangCode } from '../i18n';
+
+/** Heading text in the active language: a dictionary translation when there is one, else English Title Case. */
+function localHeading(text: string, lang: LangCode): string {
+  return lang !== 'en' && hasTranslation(text) ? translate(lang, text) : titleCase(text);
+}
 
 const KEEP = new Set(['iOS', 'iPadOS', 'macOS', 'npm', 'pnpm', 'cURL', 'gRPC', 'eBPF', 'vs', 'e.g.', 'i.e.', 'etc.']);
 
@@ -28,20 +34,21 @@ export function titleCase(text: string): string {
 }
 
 /** Title-case every text node inside a heading, keeping nested elements (gradient spans, links) intact. */
-export function titleCaseNode(node: ReactNode): ReactNode {
-  if (typeof node === 'string') return titleCase(node);
-  if (Array.isArray(node)) return Children.map(node, titleCaseNode);
+export function titleCaseNode(node: ReactNode, lang: LangCode = 'en'): ReactNode {
+  if (typeof node === 'string') return localHeading(node, lang);
+  if (Array.isArray(node)) return Children.map(node, (c) => titleCaseNode(c, lang));
   if (isValidElement(node)) {
     const el = node as ReactElement<{ children?: ReactNode }>;
     if (el.props.children === undefined) return el;
-    return cloneElement(el, undefined, titleCaseNode(el.props.children));
+    return cloneElement(el, undefined, titleCaseNode(el.props.children, lang));
   }
   return node;
 }
 
 /** Wrap heading content: <h2><TC>Built for your industry</TC></h2> renders "Built For Your Industry". */
 export function TC({ children }: { children?: ReactNode }) {
-  return <>{titleCaseNode(children)}</>;
+  const lang = useLang();
+  return <>{titleCaseNode(children, lang)}</>;
 }
 
 const SMALL = new Set(['a', 'an', 'and', 'as', 'at', 'by', 'for', 'from', 'in', 'into', 'is', 'it', 'its', 'of', 'on', 'or', 'our', 'the', 'their', 'this', 'that', 'to', 'us', 'we', 'with', 'you', 'your', 'vs', 'vs.']);
@@ -55,7 +62,7 @@ const isSmall = (w: string) => { const b = w.toLowerCase().replace(/[^a-z.]/g, '
  */
 export function splitAccent(text: string): [string, string] {
   const t = text.trim();
-  const two = t.match(/^(.+?[.!?:])\s+(\S.*)$/);
+  const two = t.match(/^(.+?[.!?:।؟])\s+(\S.*)$/);
   if (two) return [`${two[1]} `, two[2]];
   const words = t.split(/\s+/);
   const n = words.length;
@@ -72,13 +79,14 @@ export function splitAccent(text: string): [string, string] {
  * headings on dark/brand backgrounds, where the standard blue gradient would lack contrast.
  */
 export function Accent({ children, light = false }: { children?: ReactNode; light?: boolean }) {
+  const lang = useLang();
   // A single wrapper that only carries an id (<span id="x">Title</span>): accent its text.
   if (isValidElement(children)) {
     const el = children as ReactElement<{ children?: ReactNode }>;
     if (typeof el.props.children === 'string') return cloneElement(el, undefined, <Accent light={light}>{el.props.children}</Accent>);
   }
   if (typeof children !== 'string') return <TC>{children}</TC>;
-  const [plain, accent] = splitAccent(titleCase(children));
+  const [plain, accent] = splitAccent(localHeading(children, lang));
   return <>{plain}<span className={light ? 'text-gradient-light' : 'text-gradient'}>{accent}</span></>;
 }
 

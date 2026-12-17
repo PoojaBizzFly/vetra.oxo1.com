@@ -41,7 +41,7 @@ export function SolutionCard({ s }: { s: Solution }) {
 
 export function IntegrationCard({ i }: { i: Integration }) {
   return (
-    <Link to={`/integrations/${i.slug}`} className="flat group flex h-full flex-col">
+    <Link to={`/sdks/${i.slug}`} className="flat group flex h-full flex-col">
         <div className="flex items-center gap-3">
           <span className="flex h-10 w-10 items-center justify-center rounded-xl font-bold text-white shadow-md" style={{ background: `linear-gradient(135deg, ${i.color}, ${i.color}99)` }}>
             <Icon name={i.icon} className="h-5 w-5" />

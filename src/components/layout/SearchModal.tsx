@@ -13,7 +13,7 @@ const START_HERE: { title: string; path: string }[] = [
   { title: 'Auto-Event Tracking', path: '/features/auto-event-tracking' },
   { title: 'Quickstart In 5 Minutes', path: '/docs/quickstart-in-5-minutes' },
   { title: 'Pricing', path: '/pricing' },
-  { title: 'React & Next.js SDK', path: '/integrations/react' },
+  { title: 'React & Next.js SDK', path: '/sdks/react' },
   { title: 'Contact Sales', path: '/contact-us' },
 ];
 
@@ -167,7 +167,7 @@ export function SearchModal() {
               )}
             </div>
 
-            <Link to="/sitemap" onClick={(e) => { e.preventDefault(); go('/sitemap'); }}
+            <Link to="/resources/sitemap" onClick={(e) => { e.preventDefault(); go('/resources/sitemap'); }}
               className="focus-ring group flex shrink-0 items-center gap-2.5 border-t border-line px-5 py-3.5 text-sm transition hover:bg-fg/[.03]">
               <LayoutGrid className="h-4 w-4 text-brand dark:text-indigo-300" aria-hidden="true" />
               <b className="font-semibold text-fg">Explore All Pages</b>

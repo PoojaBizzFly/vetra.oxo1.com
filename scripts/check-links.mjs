@@ -11,6 +11,7 @@ try {
   const cs = await server.ssrLoadModule('/src/data/caseStudiesData.ts');
   const feats = await server.ssrLoadModule('/src/data/featuresData.ts');
   const sols = await server.ssrLoadModule('/src/data/solutionsData.ts');
+  const { canonicalAliasPath } = await server.ssrLoadModule('/src/lib/routeAlias.ts');
 
   const paths = new Set(reg.searchIndex.map((e) => e.path));
   console.log('Page counts:', reg.PAGE_COUNTS);
@@ -29,15 +30,20 @@ try {
   const files = [];
   const walk = (d) => readdirSync(d).forEach((f) => { const p = join(d, f); statSync(p).isDirectory() ? walk(p) : /\.tsx?$/.test(f) && files.push(p); });
   walk('src');
-  const linkRe = /['"`](\/(?:features|solutions|integrations|docs|case-studies|legal)\/[a-z0-9-]+|\/(?:how-it-works|architecture|demo|pricing|security|case-studies|about|careers|contact|login|signup|features|solutions|integrations|docs|status|partners|sitemap))['"`?]/g;
+  // Any quoted site path (nested too). Each must be a real page AND its canonical path (legacy aliases from
+  // lib/routeAlias.ts only redirect, so links must not use them). routeAlias.ts itself lists the legacy paths.
+  const linkRe = /['"`](\/(?:features|solutions|sdks|integrations|docs|case-studies|legal|about|analytics|resources|pricing)(?:\/[a-z0-9-]+)*|\/(?:how-it-works|architecture|demo|security|careers|contact|contact-us|book-a-demo|login|signup|status|partners|sitemap|recognition|deals|landing_page))['"`?#]/g;
   let checked = 0;
   for (const file of files) {
+    if (/routeAlias\.ts$/.test(file)) continue;
     const src = readFileSync(file, 'utf8');
     for (const m of src.matchAll(linkRe)) {
       // Sample event payloads (endpoint: '/signup') describe a customer's app, not links on this site.
       if (/endpoint:\s*$/.test(src.slice(Math.max(0, m.index - 12), m.index))) continue;
       checked++;
-      if (!paths.has(m[1])) { failed = true; console.error(`BROKEN ${m[1]}  (${file})`); }
+      const canon = canonicalAliasPath(m[1]);
+      if (canon !== m[1]) { failed = true; console.error(`LEGACY ${m[1]} -> use ${canon}  (${file})`); }
+      else if (!paths.has(m[1])) { failed = true; console.error(`BROKEN ${m[1]}  (${file})`); }
     }
   }
 
@@ -45,7 +51,7 @@ try {
   const slugArrays = [
     ['features', ['auto-event-tracking', 'session-replay', 'click-heatmaps', 'ai-anomaly-detection', 'funnel-analytics', 'active-vs-idle-time-tracker', 'rbac-permissions', 'custom-report-builder', 'offline-event-buffering', 'real-time-alerts', 'pii-masking-and-redaction', 'audit-logs', 'data-residency-controls']],
     ['solutions', ['saas-platforms', 'edtech-and-lms-systems', 'fintech', 'healthcare', 'e-commerce', 'hr-and-payroll-systems', 'logistics', 'enterprise-it-security', 'product-led-growth', 'fraud-detection']],
-    ['integrations', ['react', 'nextjs', 'vite', 'nestjs', 'nodejs', 'python', 'java-spring-boot', 'flutter', 'postgresql', 'redis', 'slack', 'jira', 'aws', 'google-oauth', 'snowflake', 'salesforce', 'okta', 'segment', 'databricks', 'vercel']],
+    ['sdks', ['react', 'nextjs', 'vite', 'nestjs', 'nodejs', 'python', 'java-spring-boot', 'flutter', 'postgresql', 'redis', 'slack', 'jira', 'aws', 'google-oauth', 'snowflake', 'salesforce', 'okta', 'segment', 'databricks', 'vercel']],
   ];
   for (const [type, slugs] of slugArrays) for (const s of slugs) {
     checked++;

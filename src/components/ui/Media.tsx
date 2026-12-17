@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { cn } from '../../lib/utils';
+import { DataStreams } from './Motion3D';
 
 /** Image with a branded gradient fallback so nothing ever renders as a broken icon. */
 export function SmartImage({ src, alt, className, priority = false, sizes = '(min-width: 1024px) 50vw, 100vw', position = 'object-[50%_22%]' }: {
@@ -35,71 +36,10 @@ export function SmartImage({ src, alt, className, priority = false, sizes = '(mi
   );
 }
 
-/** Animated particle network drawn on canvas: always present, sits underneath any video. */
-export function ParticleField({ className, density = 0.00012, color = '59,130,246' }: { className?: string; density?: number; color?: string }) {
-  const ref = useRef<HTMLCanvasElement>(null);
-  useEffect(() => {
-    const canvas = ref.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    let w = 0, h = 0, raf = 0, visible = true;
-    type P = { x: number; y: number; vx: number; vy: number };
-    let pts: P[] = [];
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-
-    const resize = () => {
-      const r = canvas.getBoundingClientRect();
-      w = r.width; h = r.height;
-      canvas.width = w * dpr; canvas.height = h * dpr;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      const n = Math.max(18, Math.min(110, Math.floor(w * h * density)));
-      pts = Array.from({ length: n }, () => ({ x: Math.random() * w, y: Math.random() * h, vx: (Math.random() - 0.5) * 0.35, vy: (Math.random() - 0.5) * 0.35 }));
-    };
-    const draw = () => {
-      ctx.clearRect(0, 0, w, h);
-      for (const p of pts) {
-        p.x += p.vx; p.y += p.vy;
-        if (p.x < 0 || p.x > w) p.vx *= -1;
-        if (p.y < 0 || p.y > h) p.vy *= -1;
-      }
-      for (let i = 0; i < pts.length; i++) {
-        for (let j = i + 1; j < pts.length; j++) {
-          const dx = pts[i].x - pts[j].x, dy = pts[i].y - pts[j].y;
-          const d = dx * dx + dy * dy;
-          if (d < 12000) {
-            ctx.strokeStyle = `rgba(${color},${0.16 * (1 - d / 12000)})`;
-            ctx.lineWidth = 1;
-            ctx.beginPath(); ctx.moveTo(pts[i].x, pts[i].y); ctx.lineTo(pts[j].x, pts[j].y); ctx.stroke();
-          }
-        }
-      }
-      for (const p of pts) {
-        ctx.fillStyle = `rgba(${color},0.7)`;
-        ctx.beginPath(); ctx.arc(p.x, p.y, 1.4, 0, Math.PI * 2); ctx.fill();
-      }
-      if (!reduce && visible) raf = requestAnimationFrame(draw);
-    };
-    resize();
-    draw();
-    const ro = new ResizeObserver(() => { resize(); if (reduce) draw(); });
-    ro.observe(canvas);
-    const io = new IntersectionObserver(([e]) => {
-      const was = visible;
-      visible = e.isIntersecting;
-      if (visible && !was && !reduce) raf = requestAnimationFrame(draw);
-    });
-    io.observe(canvas);
-    return () => { cancelAnimationFrame(raf); ro.disconnect(); io.disconnect(); };
-  }, [density, color]);
-  return <canvas ref={ref} className={cn('pointer-events-none absolute inset-0 h-full w-full', className)} aria-hidden="true" />;
-}
-
 /**
- * Animated background for dark hero/CTA panels: a receding 3D grid floor, a soft breathing orb and
- * the particle network. Pure CSS + canvas (no stock footage). `index` varies the orb tint so
- * neighbouring panels don't look identical; `opacity` is kept for API compatibility.
+ * Animated background for dark hero/CTA panels: a receding 3D grid floor, a soft static tint and
+ * flowing SVG data-stream lines (no canvas, no particles, no stock footage). `index` varies the tint and
+ * the number of streams so neighbouring panels don't look identical; `opacity` is kept for API compatibility.
  */
 const ORB_TINTS = ['59 130 246', '56 189 248', '99 102 241', '14 165 233', '37 99 235'];
 export function LoopVideo({ index = 0, className, overlay = true }: { index?: number; className?: string; overlay?: boolean; opacity?: string }) {
@@ -107,9 +47,9 @@ export function LoopVideo({ index = 0, className, overlay = true }: { index?: nu
   return (
     <div className={cn('absolute inset-0 overflow-hidden', className)} aria-hidden="true">
       <div className="absolute inset-0 bg-gradient-to-br from-[#0b1230] via-[#0a0f24] to-[#061a2b]" />
-      <div className="loop-orb" style={{ background: `radial-gradient(circle, rgb(${tint} / .3), transparent 65%)` }} />
+      <div className="absolute inset-0" style={{ background: `linear-gradient(160deg, rgb(${tint} / .22), transparent 60%)` }} />
       <div className="loop-floor" />
-      <ParticleField />
+      <DataStreams count={4 + (Math.abs(index) % 3)} className="text-white opacity-80" />
       {overlay && <div className="absolute inset-0 bg-gradient-to-t from-[#07071a] via-transparent to-transparent" />}
     </div>
   );

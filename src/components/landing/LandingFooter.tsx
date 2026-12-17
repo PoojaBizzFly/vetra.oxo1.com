@@ -1,9 +1,11 @@
 import { Link } from 'react-router-dom';
-import { externalAuth } from '../../lib/authLinks';
+import { ArrowRight } from 'lucide-react';
+import { GET_STARTED_RETURN, externalAuth } from '../../lib/authLinks';
 import type { MouseEvent } from 'react';
 import { LogoMark } from '../ui/Logo';
 import { SocialIcons } from '../ui/SocialIcons';
 import { scrollToY } from '../../lib/smoothScroll';
+import { FooterBottomBar } from '../layout/FooterBottomBar';
 
 /* Footer used only on /vetra (the site footer is hidden there). Every link points at a section on this page
    or an existing route. Social icons reuse the site's own profile links (src/data/site.ts). */
@@ -15,18 +17,19 @@ const COLS: { title: string; links: L[] }[] = [
     { label: 'How It Works', href: '#how-it-works' },
     { label: 'Integrations', href: '#integrations' },
     { label: 'Pricing', href: '#pricing' },
+    { label: 'Live & Upcoming Deals', href: '/deals' },
   ] },
   { title: 'Company', links: [
     { label: 'About Vetra', href: '/about' },
     { label: 'Contact', href: '/contact-us' },
-    { label: 'Recognition', href: '/recognition' },
-    { label: 'Careers', href: '/careers' },
+    { label: 'Recognition', href: '/about/recognition' },
+    { label: 'Careers', href: '/about/careers' },
   ] },
   { title: 'Resources', links: [
     { label: 'Documentation', href: '/docs' },
     { label: 'FAQs', href: '#faq' },
     { label: 'Case Studies', href: '/case-studies' },
-    { label: 'System Status', href: '/status' },
+    { label: 'System Status', href: '/resources/status' },
   ] },
   { title: 'Legal', links: [
     { label: 'Privacy Policy', href: '/legal/privacy' },
@@ -67,8 +70,10 @@ export function LandingFooter() {
               privacy built in from the first byte.
             </p>
             <div className="l7f-actions">
-              <a {...externalAuth('signup')} className="l7-btn l7-btn-primary">Get Started Free</a>
-              <a {...externalAuth('login')} className="l7-btn l7-btn-ghost">Sign In</a>
+              <a {...externalAuth('signup', undefined, GET_STARTED_RETURN)} className="l7-btn l7-btn-primary">
+                Get Started <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </a>
+              <Link to="/book-a-demo" className="l7-btn l7-btn-ghost">Book a Demo</Link>
             </div>
             <SocialIcons className="l7f-social mt-6 flex gap-2.5" />
           </div>
@@ -88,24 +93,10 @@ export function LandingFooter() {
             ))}
           </nav>
         </div>
-
-        <div className="l7f-bar">
-          <p>
-            © 2026 vetra.oxo1.com. All rights reserved.
-            {/* Same credit as the main footer (layout/Footer.tsx), in theme-aware colours. */}
-            <span className="mt-1 block text-xs font-semibold text-slate-800 dark:text-[#e6ecf5] sm:ml-2 sm:mt-0 sm:inline">
-              Made with{' '}
-              <a href="https://mengo.si/" target="_blank" rel="noopener noreferrer" translate="no" className="notranslate font-bold lowercase text-blue-700 underline underline-offset-2 transition-colors hover:text-blue-600 dark:text-blue-400 dark:hover:text-blue-300">mengo.si</a>
-            </span>
-          </p>
-          <div className="l7f-bar-links">
-            <Link to="/">Main Website</Link>
-            <Link to="/sitemap">All Pages</Link>
-            <Link to="/integrations">API Integration</Link>
-            <a href="#top" onClick={(e) => toSection(e, '#top')}>Back To Top ↑</a>
-          </div>
-        </div>
       </div>
+
+      {/* Same payment badges and copyright / legal bar as the site footer (layout/FooterBottomBar.tsx). */}
+      <FooterBottomBar containerClassName="lpx-container" />
     </footer>
   );
 }

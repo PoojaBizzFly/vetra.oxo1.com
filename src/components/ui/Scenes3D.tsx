@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Bell, CheckCircle2, MousePointer2, Pause, Play, RotateCcw, Zap } from 'lucide-react';
 import { cn } from '../../lib/utils';
 
@@ -33,165 +33,6 @@ function useOnScreen<T extends Element>(margin = '0px') {
     return () => io.disconnect();
   }, [margin]);
   return { ref, on };
-}
-
-/* ------------------------------------------------------------------------------------------ */
-/* Interactive 3D globe (canvas): rotating point sphere, pulsing cities and travelling arcs.    */
-/* ------------------------------------------------------------------------------------------ */
-
-const CITIES: [number, number][] = [
-  [40.7, -74], [51.5, -0.1], [50.1, 8.7], [19.1, 72.9], [1.35, 103.8], [35.7, 139.7], [-33.9, 151.2], [37.8, -122.4], [-23.5, -46.6], [25.2, 55.3],
-];
-const ARCS: [number, number][] = [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [7, 0], [8, 0], [9, 3], [7, 5], [1, 9], [2, 8]];
-
-export function Globe3D({ className, label = 'Rotating globe of the Vetra edge network' }: { className?: string; label?: string }) {
-  const canvas = useRef<HTMLCanvasElement>(null);
-  const { ref: box, on } = useOnScreen<HTMLDivElement>('100px');
-  const reduce = useReducedMotionPref();
-  const drag = useRef({ active: false, x: 0, y: 0, vx: 0, vy: 0 });
-  const rot = useRef({ lon: 0.6, lat: 0.32 });
-
-  useEffect(() => {
-    const c = canvas.current;
-    const ctx = c?.getContext('2d');
-    if (!c || !ctx) return;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    let w = 0, h = 0, raf = 0, last = performance.now(), t = 0;
-    const N = 1500;
-    const pts = Array.from({ length: N }, (_, i) => {
-      const y = 1 - (i / (N - 1)) * 2;
-      const r = Math.sqrt(1 - y * y);
-      const th = i * Math.PI * (3 - Math.sqrt(5));
-      return [Math.cos(th) * r, y, Math.sin(th) * r] as const;
-    });
-    const toVec = ([lat, lon]: [number, number]) => {
-      const la = (lat * Math.PI) / 180, lo = (lon * Math.PI) / 180;
-      return [Math.cos(la) * Math.sin(lo), Math.sin(la), Math.cos(la) * Math.cos(lo)] as const;
-    };
-    const cities = CITIES.map(toVec);
-    const resize = () => {
-      const b = c.getBoundingClientRect();
-      w = b.width; h = b.height;
-      c.width = w * dpr; c.height = h * dpr;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    };
-    const project = (v: readonly [number, number, number], R: number) => {
-      const { lon, lat } = rot.current;
-      const x1 = v[0] * Math.cos(lon) - v[2] * Math.sin(lon);
-      const z1 = v[0] * Math.sin(lon) + v[2] * Math.cos(lon);
-      const y2 = v[1] * Math.cos(lat) - z1 * Math.sin(lat);
-      const z2 = v[1] * Math.sin(lat) + z1 * Math.cos(lat);
-      return { x: w / 2 + x1 * R, y: h / 2 - y2 * R, z: z2 };
-    };
-    const slerp = (a: readonly number[], b: readonly number[], f: number, lift: number) => {
-      const dot = clamp(a[0] * b[0] + a[1] * b[1] + a[2] * b[2], -1, 1);
-      const om = Math.acos(dot) || 1e-6;
-      const s0 = Math.sin((1 - f) * om) / Math.sin(om), s1 = Math.sin(f * om) / Math.sin(om);
-      const k = 1 + lift * Math.sin(Math.PI * f);
-      return [(a[0] * s0 + b[0] * s1) * k, (a[1] * s0 + b[1] * s1) * k, (a[2] * s0 + b[2] * s1) * k] as const;
-    };
-    const draw = (now: number) => {
-      const dt = Math.max(0, Math.min(64, now - last)); last = now; t += dt;
-      const d = drag.current;
-      if (!d.active && !reduce) { rot.current.lon += 0.00018 * dt + d.vx; d.vx *= 0.94; rot.current.lat = clamp(rot.current.lat + d.vy, -0.9, 0.9); d.vy *= 0.9; }
-      const R = Math.min(w, h) * 0.37;
-      ctx.clearRect(0, 0, w, h);
-      // atmosphere glow
-      const g = ctx.createRadialGradient(w / 2, h / 2, R * 0.9, w / 2, h / 2, R * 1.32);
-      g.addColorStop(0, 'rgba(59,130,246,.32)'); g.addColorStop(1, 'rgba(59,130,246,0)');
-      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(w / 2, h / 2, R * 1.32, 0, Math.PI * 2); ctx.fill();
-      const body = ctx.createRadialGradient(w / 2 - R * 0.3, h / 2 - R * 0.35, R * 0.1, w / 2, h / 2, R);
-      body.addColorStop(0, 'rgba(30,64,175,.55)'); body.addColorStop(0.7, 'rgba(10,20,52,.92)'); body.addColorStop(1, 'rgba(5,10,28,.96)');
-      ctx.fillStyle = body; ctx.beginPath(); ctx.arc(w / 2, h / 2, R, 0, Math.PI * 2); ctx.fill();
-      // dots
-      for (const p of pts) {
-        const q = project(p, R);
-        if (q.z < -0.05) continue;
-        ctx.fillStyle = `rgba(147,197,253,${0.12 + q.z * 0.8})`;
-        const sz = 1 + q.z * 1.2;
-        ctx.fillRect(q.x - sz / 2, q.y - sz / 2, sz, sz);
-      }
-      // arcs with a travelling head
-      ARCS.forEach(([a, b], i) => {
-        const A = cities[a], B = cities[b];
-        const head = ((t / 2600 + i * 0.37) % 1.4);
-        let prev: { x: number; y: number; z: number } | null = null;
-        for (let s = 0; s <= 40; s++) {
-          const f = s / 40;
-          const q = project(slerp(A, B, f, 0.22), R);
-          if (prev && q.z > -0.1 && prev.z > -0.1) {
-            const near = Math.abs(f - head) < 0.12 ? 1 - Math.abs(f - head) / 0.12 : 0;
-            ctx.strokeStyle = `rgba(${near > 0 ? '52,211,153' : '56,189,248'},${0.18 + near * 0.8})`;
-            ctx.lineWidth = 1 + near * 1.6;
-            ctx.beginPath(); ctx.moveTo(prev.x, prev.y); ctx.lineTo(q.x, q.y); ctx.stroke();
-          }
-          prev = q;
-        }
-      });
-      // cities
-      cities.forEach((v, i) => {
-        const q = project(v, R);
-        if (q.z < 0) return;
-        const pulse = (t / 1400 + i * 0.21) % 1;
-        ctx.strokeStyle = `rgba(52,211,153,${0.6 * (1 - pulse)})`;
-        ctx.lineWidth = 1.5;
-        ctx.beginPath(); ctx.arc(q.x, q.y, 3 + pulse * 12, 0, Math.PI * 2); ctx.stroke();
-        ctx.fillStyle = '#818cf8'; ctx.beginPath(); ctx.arc(q.x, q.y, 3, 0, Math.PI * 2); ctx.fill();
-      });
-      if (on && !reduce) raf = requestAnimationFrame(draw);
-    };
-    resize();
-    const ro = new ResizeObserver(() => { resize(); if (reduce || !on) draw(performance.now()); });
-    ro.observe(c);
-    raf = requestAnimationFrame(draw);
-    return () => { cancelAnimationFrame(raf); ro.disconnect(); };
-  }, [on, reduce]);
-
-  return (
-    <div ref={box} className={cn('relative aspect-square w-full touch-pan-y select-none', className)}>
-      <canvas
-        ref={canvas}
-        role="img"
-        aria-label={label}
-        className="h-full w-full cursor-grab active:cursor-grabbing"
-        onPointerDown={(e) => { drag.current = { ...drag.current, active: true, x: e.clientX, y: e.clientY }; (e.target as HTMLElement).setPointerCapture(e.pointerId); }}
-        onPointerMove={(e) => {
-          const d = drag.current;
-          if (!d.active) return;
-          const dx = (e.clientX - d.x) * 0.006, dy = (e.clientY - d.y) * 0.004;
-          rot.current.lon += dx; rot.current.lat = clamp(rot.current.lat + dy, -0.9, 0.9);
-          d.vx = dx * 0.3; d.vy = dy * 0.15; d.x = e.clientX; d.y = e.clientY;
-        }}
-        onPointerUp={() => { drag.current.active = false; }}
-        onPointerCancel={() => { drag.current.active = false; }}
-      />
-    </div>
-  );
-}
-
-/* ------------------------------------------------------------------------------------------ */
-/* CSS 3D orbit rings — decorative, GPU-only.                                                  */
-/* ------------------------------------------------------------------------------------------ */
-
-export function Orbit3D({ className, size = 360 }: { className?: string; size?: number }) {
-  const rings = [
-    { tilt: 'rotateX(72deg) rotateY(12deg)', dur: '14s', color: 'border-blue-400/40', dot: 'bg-blue-400' },
-    { tilt: 'rotateX(72deg) rotateY(-48deg)', dur: '19s', color: 'border-sky-400/35', dot: 'bg-sky-300' },
-    { tilt: 'rotateX(72deg) rotateY(62deg)', dur: '24s', color: 'border-blue-400/30', dot: 'bg-blue-300' },
-  ];
-  return (
-    <div className={cn('pointer-events-none [perspective:900px]', className)} style={{ width: size, height: size }} aria-hidden="true">
-      <div className="relative h-full w-full [transform-style:preserve-3d]">
-        {rings.map((r) => (
-          <div key={r.tilt} className="absolute inset-0 [transform-style:preserve-3d]" style={{ transform: r.tilt }}>
-            <div className={cn('orbit-spin absolute inset-0 rounded-full border-2', r.color)} style={{ animationDuration: r.dur } as CSSProperties}>
-              <span className={cn('absolute -top-1.5 left-1/2 h-3 w-3 -translate-x-1/2 rounded-full shadow-[0_0_14px_4px_currentColor]', r.dot)} />
-            </div>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
 }
 
 /* ------------------------------------------------------------------------------------------ */
@@ -231,7 +72,7 @@ function SceneCapture({ p }: { p: number }) {
           </div>
         </div>
         {[click1, click2].map((c, i) => c > 0 && c < 1 && (
-          <span key={i} className="absolute h-8 w-8 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-sky-300" style={{ left: `${cx}%`, top: `${cy}%`, opacity: 1 - c, transform: `translate(-50%,-50%) scale(${0.4 + c * 1.6})` }} />
+          <span key={i} className="absolute h-7 w-7 -translate-x-1/2 -translate-y-1/2 rounded-md border-2 border-sky-300" style={{ left: `${cx}%`, top: `${cy}%`, opacity: 1 - c, transform: `translate(-50%,-50%) scale(${0.4 + c * 1.6})` }} />
         ))}
         <MousePointer2 className="absolute h-5 w-5 fill-white text-slate-900 drop-shadow" style={{ left: `${cx}%`, top: `${cy}%` }} />
       </div>

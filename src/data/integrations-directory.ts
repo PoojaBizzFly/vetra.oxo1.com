@@ -165,7 +165,7 @@ const fromIntegrations: DirectoryItem[] = integrationsData.map((i) => {
   const category = CATEGORY_ID[i.category];
   return {
     slug: i.slug,
-    href: `/integrations/${i.slug}`,
+    href: `/sdks/${i.slug}`,
     name: i.name,
     summary: i.summary,
     audience: AUDIENCE[category],

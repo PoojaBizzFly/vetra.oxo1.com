@@ -8,8 +8,12 @@
   background:var(--color-paper);color:var(--color-ink);overflow-x:clip;font-family:var(--font-sans)
 }
 .dark .rc-page{--rc-glass:rgb(14 22 40/.6);--rc-hair:rgb(255 255 255/.07);--rc-alt:linear-gradient(180deg,#081022,#060a13);--rc-grid:rgb(124 180 255/.08)}
-.rc-wrap{width:100%;max-width:1200px;margin:0 auto;padding:0 16px}
-@media (min-width:768px){.rc-wrap{padding:0 32px}}
+/* Same width and side padding as the home page container (.container-x): 1760px max; 16 / 20 / 32 / 48 / 56px sides. */
+.rc-wrap{width:100%;max-width:1760px;margin:0 auto;padding:0 16px}
+@media (min-width:768px){.rc-wrap{padding:0 20px}}
+@media (min-width:1024px){.rc-wrap{padding:0 32px}}
+@media (min-width:1280px){.rc-wrap{padding:0 48px}}
+@media (min-width:1536px){.rc-wrap{padding:0 56px}}
 
 /* ---------- eyebrow / buttons / pills ---------- */
 .rc-eyebrow{display:inline-flex;align-items:center;gap:10px;font-size:12px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--rc-gold-3)}

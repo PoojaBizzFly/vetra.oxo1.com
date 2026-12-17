@@ -1,9 +1,9 @@
 import type { MouseEvent } from 'react';
-import { DEFAULT_PLAN_ID, getPlan } from '../data/plans.config';
+import { SIGNUP_DEFAULT_PLAN_ID, getPlan } from '../data/plans.config';
 
 /**
  * Sign-in and sign-up live in the Vetra app at vetra.oxo1.com (its routes are /login and /signup; there is
- * no /signin). This website has no auth pages of its own: every Log In / Sign Up / Start Free trigger uses
+ * no /signin). This website has no auth pages of its own: every Login / Sign Up trigger (labels: AUTH_LABELS) uses
  * the helpers below, which
  *  1. add the exact page the visitor is on (window.location.href) as `redirect`, `returnTo` and `callbackUrl`,
  *  2. save that page (and the scroll position) in sessionStorage under `vetra:authReturnUrl`,
@@ -14,14 +14,19 @@ import { DEFAULT_PLAN_ID, getPlan } from '../data/plans.config';
  * Note: the live app (checked in its bundle) does not read these query params yet; it only uses its own
  * router state and that sessionStorage key. They are sent so the app can honour them as soon as it does.
  */
+/** The one wording for auth buttons everywhere on the site (header, footers, CTAs, chat, popups). */
+export const AUTH_LABELS = { login: 'Login', signup: 'Sign Up' } as const;
+
 export const LOGIN_URL = 'https://vetra.oxo1.com/login';
 export const SIGNUP_URL = 'https://vetra.oxo1.com/signup';
 export const AUTH_RETURN_KEY = 'vetra:authReturnUrl';
 const SCROLL_KEY = 'vetra:authReturnScroll';
+/** Every "Get Started" button returns here after sign-up (on this site's own origin, e.g. localhost:5173 or vetra.oxo1.com). */
+export const GET_STARTED_RETURN = '/book-a-demo';
 
 export type AuthTarget = 'login' | 'signup';
 /** Plan chosen on /pricing (or another plan card). Without it, Sign Up carries the app's default plan. */
-export interface SignupPlan { planId: string; source?: 'pricing' | 'signup' }
+export interface SignupPlan { planId: string; source?: 'pricing' | 'signup' | 'deal'; /** Seasonal promo code to pre-fill at checkout. */ promo?: string }
 const APP_PLAN_KEY = 'uaba.signupPlan';
 const base = (mode: AuthTarget) => (mode === 'login' ? LOGIN_URL : SIGNUP_URL);
 
@@ -29,24 +34,25 @@ const base = (mode: AuthTarget) => (mode === 'login' ? LOGIN_URL : SIGNUP_URL);
 export function authUrl(mode: AuthTarget, returnUrl?: string, plan?: SignupPlan): string {
   const url = new URL(base(mode));
   if (mode === 'signup') {
-    const p = getPlan(plan?.planId) ?? getPlan(DEFAULT_PLAN_ID);
+    const p = getPlan(plan?.planId) ?? getPlan(SIGNUP_DEFAULT_PLAN_ID);
     if (p) {
       url.searchParams.set('plan', p.planId);
       url.searchParams.set('packageId', p.packageId);
       url.searchParams.set('billing', p.billingCycle);
     }
     url.searchParams.set('source', plan?.source ?? 'signup');
+    if (plan?.promo) url.searchParams.set('promo', plan.promo);
   }
   if (returnUrl) for (const p of ['redirect', 'returnTo', 'callbackUrl']) url.searchParams.set(p, returnUrl);
   return url.toString();
 }
 
-/** Remember where the visitor was, then build the auth URL for that page. */
-function prepare(mode: AuthTarget, plan?: SignupPlan): string {
-  const here = window.location.href;
+/** Remember where the visitor was (or `returnPath` on this site, when given), then build the auth URL for that page. */
+function prepare(mode: AuthTarget, plan?: SignupPlan, returnPath?: string): string {
+  const here = returnPath ? new URL(returnPath, window.location.origin).href : window.location.href;
   try {
     sessionStorage.setItem(AUTH_RETURN_KEY, here);
-    sessionStorage.setItem(SCROLL_KEY, JSON.stringify({ url: here, y: Math.round(window.scrollY), t: Date.now() }));
+    sessionStorage.setItem(SCROLL_KEY, JSON.stringify({ url: here, y: returnPath ? 0 : Math.round(window.scrollY), t: Date.now() }));
     // Pre-select the chosen card in the app's "Choose a Plan" step (its own key; effective when it shares this origin).
     const chosen = mode === 'signup' ? getPlan(plan?.planId) : undefined;
     if (chosen) sessionStorage.setItem(APP_PLAN_KEY, JSON.stringify({ packageId: chosen.packageId }));
@@ -63,18 +69,19 @@ export function openExternalAuth(mode: AuthTarget, plan?: SignupPlan) {
  * Props for an <a> to a Vetra auth page. The static href is the plain auth URL (prerender safe); on click the
  * current page is added and the browser navigates in the same tab. Ctrl/Cmd/Shift/middle clicks keep their
  * normal "open in new tab/window" behaviour, with the return URL added. `before` runs first (e.g. close a menu).
+ * `returnPath` (a path on this site) replaces the current page as the return URL, e.g. GET_STARTED_RETURN.
  */
-export const externalAuth = (mode: AuthTarget, before?: () => void) => ({
-  href: base(mode),
+export const externalAuth = (mode: AuthTarget, before?: () => void, returnPath?: string) => ({
+  href: authUrl(mode),
   onClick: (e: MouseEvent<HTMLAnchorElement>) => {
     before?.();
-    const url = prepare(mode);
+    const url = prepare(mode, undefined, returnPath);
     if (e.defaultPrevented) return;
     if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) { e.currentTarget.href = url; return; }
     e.preventDefault();
     window.location.assign(url);
   },
-  onAuxClick: (e: MouseEvent<HTMLAnchorElement>) => { e.currentTarget.href = prepare(mode); },
+  onAuxClick: (e: MouseEvent<HTMLAnchorElement>) => { e.currentTarget.href = prepare(mode, undefined, returnPath); },
 });
 
 /** Only same-site destinations are accepted (no open redirects). Returns a path + query + hash, or null. */

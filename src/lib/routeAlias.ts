@@ -1,30 +1,53 @@
-const ALIASES: [string, string][] = [
-  ['/sdks/', '/integrations/'],
+/**
+ * THE path map for legacy and duplicate URLs. Every page has exactly one canonical path: the one the header,
+ * mega-menus, footer, sitemap, canonical tag and breadcrumbs all use (header sections nest their pages,
+ * e.g. /about/careers, /analytics/how-it-works, /resources/status, /sdks/react).
+ * Any other path that used to show the same page is listed here and redirects to its canonical path:
+ * - in the app (routes.tsx turns these into <LegacyRedirect /> routes, keeping ?query and #hash);
+ * - on static hosting (scripts/prerender.mjs writes a tiny redirect page for each, so old links never 404).
+ */
+
+/** Exact legacy path → canonical path. */
+export const LEGACY_EXACT: Record<string, string> = {
+  '/demo': '/analytics',
+  '/analytics/demo': '/analytics',
+  '/how-it-works': '/analytics/how-it-works',
+  '/architecture': '/analytics/architecture',
+  '/careers': '/about/careers',
+  '/partners': '/about/partners',
+  '/security': '/about/security',
+  '/recognition': '/about/recognition',
+  '/resources/contact-us': '/contact-us',
+  '/contact': '/contact-us',
+  '/status': '/resources/status',
+  '/sitemap': '/resources/sitemap',
+  '/integrations': '/sdks',
+  '/api-integration': '/sdks',
+  '/api-integrations': '/sdks',
+  '/apps': '/sdks',
+  '/apps-directory': '/sdks',
+  '/vetra': '/landing_page',
+  '/ama': '/',
+  '/ama/admin': '/',
+};
+
+/** Legacy path prefix → canonical prefix (for pages with a slug). */
+export const LEGACY_PREFIX: [string, string][] = [
+  ['/integrations/', '/sdks/'],
   ['/analytics/capabilities/', '/features/'],
   ['/resources/legal/', '/legal/'],
 ];
 
-const EXACT_ALIASES: Record<string, string> = {
-  '/sdks': '/integrations',
-  '/analytics': '/demo',
-  '/analytics/demo': '/demo',
-  '/analytics/how-it-works': '/how-it-works',
-  '/analytics/architecture': '/architecture',
-  '/about/careers': '/careers',
-  '/about/partners': '/partners',
-  '/about/security': '/security',
-  '/about/recognition': '/recognition',
-  '/resources/contact-us': '/contact-us',
-  '/resources/status': '/status',
-  '/resources/sitemap': '/sitemap',
-};
-
-/** Maps nested domain/subdomain nav routes back to their canonical lookup path for hero extras, stories, and scenes. */
+/** The canonical path for any path: itself unless it is a legacy alias. */
 export function canonicalAliasPath(path: string): string {
   const p = path.replace(/\/+$/, '') || '/';
-  if (EXACT_ALIASES[p]) return EXACT_ALIASES[p];
-  for (const [prefix, target] of ALIASES) {
-    if (p.startsWith(prefix)) return target + p.slice(prefix.length);
-  }
+  if (LEGACY_EXACT[p]) return LEGACY_EXACT[p];
+  for (const [prefix, target] of LEGACY_PREFIX) if (p.startsWith(prefix)) return target + p.slice(prefix.length);
   return p;
 }
+
+/** Router path patterns (no leading slash) for every legacy alias, for routes.tsx. */
+export const LEGACY_ROUTE_PATTERNS = [
+  ...Object.keys(LEGACY_EXACT).map((p) => p.slice(1)),
+  ...LEGACY_PREFIX.map(([prefix]) => `${prefix.slice(1)}:slug`),
+];

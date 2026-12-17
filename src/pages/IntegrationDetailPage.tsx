@@ -9,7 +9,7 @@ import { CodeBlock, CopyCommand } from '../components/ui/CodeBlock';
 import { Reveal } from '../components/ui/Reveal';
 import { Icon } from '../components/ui/Icon';
 import { LogoMark } from '../components/ui/Logo';
-import { Button } from '../components/ui/Button';
+import { Button, ButtonLink } from '../components/ui/Button';
 import { useModals } from '../hooks/useModals';
 import { useToast } from '../hooks/useToast';
 import { usePageMeta } from '../hooks/usePageMeta';
@@ -36,7 +36,7 @@ export default function IntegrationDetailPage() {
   return (
     <>
       <PageHero
-        crumbs={[{ label: 'Integrations', to: '/integrations' }, { label: i.category, to: '/integrations' }, { label: i.name }]}
+        crumbs={[{ label: 'Integrations', to: '/sdks' }, { label: i.category, to: '/sdks' }, { label: i.name }]}
         eyebrow={<>{i.category}{isSdk && ' · Official SDK'}</>}
         title={<>{i.name} <span className="text-gradient">+ Vetra</span></>}
         subtitle={i.summary}
@@ -56,9 +56,16 @@ export default function IntegrationDetailPage() {
         }
       >
         <div className="flex flex-wrap gap-3">
-          <Button onClick={() => (isSdk ? openAuth('signup') : toast({ kind: 'success', title: `${i.name} connection started`, description: 'Sign in to finish authorising (frontend demo).' }))}>
-            {isSdk ? 'Get your API key' : `Connect ${i.name}`} <ArrowRight className="h-4 w-4" />
-          </Button>
+          {isSdk ? (
+            <ButtonLink to="/docs/quickstart-in-5-minutes">
+              Quickstart guide <ArrowRight className="h-4 w-4" />
+            </ButtonLink>
+          ) : (
+            <Button onClick={() => toast({ kind: 'success', title: `${i.name} integration preview`, description: `See the setup guide or contact our team to enable ${i.name}.` })}>
+              Connect {i.name} <ArrowRight className="h-4 w-4" />
+            </Button>
+          )}
+          <Button variant="secondary" onClick={() => openAuth('demo')}>Book a demo</Button>
           {guide && <Link to={`/docs/${guide.slug}`} className="inline-flex h-11 items-center gap-2 rounded-xl border border-line bg-card px-5 text-sm font-semibold text-fg hover:border-brand/50"><BookOpen className="h-4 w-4" /> Setup guide</Link>}
         </div>
       </PageHero>
@@ -106,7 +113,7 @@ export default function IntegrationDetailPage() {
 
       {data.related.length > 0 && (
         <section className="container-x mt-20">
-          <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-1"><h2 className="text-2xl font-bold text-fg"><TC>More {i.category} integrations</TC></h2><Link to={`/integrations?category=${CATEGORIES.find((c) => c.name === i.category)?.id ?? ''}`} className="text-sm font-semibold text-brand hover:underline">All {i.category} integrations →</Link></div>
+          <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-1"><h2 className="text-2xl font-bold text-fg"><TC>More {i.category} integrations</TC></h2><Link to={`/sdks?category=${CATEGORIES.find((c) => c.name === i.category)?.id ?? ''}`} className="text-sm font-semibold text-brand hover:underline">All {i.category} integrations →</Link></div>
           <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{data.related.map((r) => <IntegrationCard key={r.slug} i={r} />)}</div>
         </section>
       )}

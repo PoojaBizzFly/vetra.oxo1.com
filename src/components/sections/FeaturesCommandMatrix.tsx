@@ -145,7 +145,7 @@ function CategoryVisual({ category, reduce }: { category: FeatureCategory; reduc
             />
             <circle cx="171" cy="10" r="4.5" className="fill-amber-500" />
             {!reduce && (
-              <circle cx="171" cy="10" r="8" className="fill-amber-500/25 animate-ping" />
+              <circle cx="171" cy="10" r="8" className="fill-amber-500/25 animate-pulse" />
             )}
           </svg>
         </div>

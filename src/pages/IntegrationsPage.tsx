@@ -16,7 +16,7 @@ export default function IntegrationsPage() {
   useJsonLd('integrations-directory', {
     '@type': 'CollectionPage',
     name: 'Vetra Integrations',
-    url: absoluteUrl('/integrations'),
+    url: absoluteUrl('/sdks'),
     description: `A directory of ${n} Vetra SDKs, destinations, connections, sign-in providers and platform APIs.`,
     mainEntity: {
       '@type': 'ItemList',

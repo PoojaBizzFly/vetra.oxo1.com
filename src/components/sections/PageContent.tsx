@@ -9,12 +9,13 @@ import { Accent, TC } from '../../lib/titleCase';
 
 const HIGHLIGHT_ICONS = [Zap, Gauge, BrainCircuit, Workflow] as const;
 
-/** Wide, page-specific FAQ accordion. Use one per page (it emits FAQPage JSON-LD). */
-export function PageFaq({ faqs, title = 'Frequently asked questions', subtitle = 'Quick answers about setup, pricing, security and support. Can’t find yours? Our team is one message away.', className }: {
-  faqs: FaqItem[]; title?: string; subtitle?: string; className?: string;
+/** The FAQ section every page uses: centred eyebrow, title and subtitle over the centred accordion (max-w-3xl).
+ *  One per page (it emits FAQPage JSON-LD); pages without one get the general FAQ from SiteFaq. */
+export function PageFaq({ faqs, title = 'Frequently asked questions', subtitle = 'Quick answers about setup, pricing, security and support. Can’t find yours? Our team is one message away.', id, className }: {
+  faqs: FaqItem[]; title?: string; subtitle?: string; id?: string; className?: string;
 }) {
   return (
-    <section className={cn('container-x mt-24', className)} aria-labelledby="page-faq">
+    <section id={id} className={cn('container-x mt-24', id && 'scroll-mt-28', className)} aria-labelledby="page-faq">
       <SectionHeading eyebrow="FAQ" title={<span id="page-faq">{title}</span>} subtitle={subtitle} />
       <FaqList className="mt-10" items={faqs} />
     </section>

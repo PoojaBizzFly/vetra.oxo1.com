@@ -1,5 +1,4 @@
 import { featuresData } from './featuresData';
-import { SIGNUP_URL } from '../lib/authLinks';
 import { solutionsData } from './solutionsData';
 import { integrationsData } from './integrationsData';
 import { TRIAL_DAYS, TRIAL_LABEL, PAID_PLAN_NAMES, plansWith } from './plans.config';
@@ -26,7 +25,7 @@ const EXACT: Record<string, PageStory> = {
       'Activity Analytics started inside an enterprise IT team that could not answer a simple question: what are people actually doing in our tools? The same idea still drives every decision. Capture everything once, explain it clearly and help teams act on it without waiting for an analyst.',
       'Our engineering, data science and customer success teams work closely with customers in India and around the world. Every roadmap item starts with a customer problem and ends with a measurable result, which is why most of our features come directly from customer conversations.',
     ],
-    link: { label: 'Meet the team and open roles', to: '/careers' },
+    link: { label: 'Meet the team and open roles', to: '/about/careers' },
     items: [
       { title: 'Customer-led roadmap', text: 'Every quarter we review feature requests, support tickets and usage data with customers before deciding what to build next.' },
       { title: 'Security from day one', text: 'SOC 2 Type II and ISO 27001 controls are part of how we ship, with independent audits every year.' },
@@ -49,7 +48,7 @@ const EXACT: Record<string, PageStory> = {
       { title: 'Partnerships', text: 'Agencies, resellers and technology partners are matched with a partner manager in their region.' },
     ],
   },
-  '/careers': {
+  '/about/careers': {
     eyebrow: 'Life At Activity Analytics',
     title: ['Do your ', 'best work'],
     paras: [
@@ -75,7 +74,7 @@ const EXACT: Record<string, PageStory> = {
     items: [
       { title: 'No surprise bills', text: 'Usage alerts at 50%, 80% and 100% of your plan, with a soft limit instead of dropped events.' },
       { title: 'Free migration', text: 'Our team helps move tracking plans and history from your current analytics tool at no extra cost.' },
-      { title: 'Discounts', text: 'Programmes for startups, education and non-profit organisations, plus country-based Fair Pricing.' },
+      { title: 'Discounts', text: 'Programmes for startups, education and non-profit organisations, plus the Fair Price Guarantee: lifetime, country-based discounts for qualifying companies.' },
       { title: 'Cancel anytime', text: 'Monthly plans can be cancelled from the dashboard, and you can export all of your data at any time.' },
     ],
   },
@@ -86,7 +85,7 @@ const EXACT: Record<string, PageStory> = {
       'Each feature is useful on its own, but the real value comes from how they connect. The same event that powers a funnel also feeds session replay, anomaly detection, automated workflows and your warehouse, so every team works from one consistent version of the truth.',
       'Because data is captured once at the edge, adding a capability never means new tracking code. Switch on heatmaps, churn prediction or reverse ETL whenever you are ready, with historical data available from day one.',
     ],
-    link: { label: 'See how the platform works', to: '/how-it-works' },
+    link: { label: 'See how the platform works', to: '/analytics/how-it-works' },
     items: [
       { title: 'Capture', text: 'Auto-capture every click, view and API call across web, mobile and backend, plus typed custom events.' },
       { title: 'Analyse', text: 'Funnels, journeys, cohorts and dashboards that update in seconds rather than overnight.' },
@@ -109,7 +108,7 @@ const EXACT: Record<string, PageStory> = {
       { title: 'Expert onboarding', text: 'Solutions engineers with experience in your sector guide the rollout from kickoff to go-live.' },
     ],
   },
-  '/integrations': {
+  '/sdks': {
     eyebrow: 'Developer Experience',
     title: ['Install once. ', 'Capture everything.'],
     paras: [
@@ -139,7 +138,7 @@ const EXACT: Record<string, PageStory> = {
       { title: 'Guides and tutorials', text: 'Step-by-step recipes for funnels, anomaly alerts, warehouse exports and automation.' },
     ],
   },
-  '/security': {
+  '/about/security': {
     eyebrow: 'Trust By Design',
     title: ['Data protected ', 'at every step'],
     paras: [
@@ -154,14 +153,14 @@ const EXACT: Record<string, PageStory> = {
       { title: 'Audit trail', text: 'Every change to data, permissions and exports is recorded in a tamper-proof audit log.' },
     ],
   },
-  '/architecture': {
+  '/analytics/architecture': {
     eyebrow: 'Under The Hood',
     title: ['Engineered for ', 'scale and reliability'],
     paras: [
       'Events arrive at the nearest edge location, where they are validated, tagged with identity and context, and written to a durable queue within milliseconds. From there, streaming processors update dashboards, score events with AI models and trigger workflows in real time.',
       'The platform processes more than four billion events a day across multiple regions. Every component is redundant, deployments roll out gradually, and automatic failover keeps data collection running even when an entire availability zone goes offline.',
     ],
-    link: { label: 'Check live system status', to: '/status' },
+    link: { label: 'Check live system status', to: '/resources/status' },
     items: [
       { title: 'Edge collection', text: 'A global edge network accepts events in about four milliseconds at the median (50th percentile).' },
       { title: 'Stream processing', text: 'Exactly-once processing with replay, so no event is lost or counted twice.' },
@@ -169,14 +168,14 @@ const EXACT: Record<string, PageStory> = {
       { title: 'Open data', text: 'Continuous sync to your warehouse and reverse ETL back into your business tools.' },
     ],
   },
-  '/how-it-works': {
+  '/analytics/how-it-works': {
     eyebrow: 'From Install To Impact',
     title: ['Start simple. ', 'Scale up.'],
     paras: [
       'You add one SDK or script tag, and every interaction is captured straight away. There is no tracking plan to write first: auto-capture fills your dashboards from day one, and you add custom business events whenever you need them.',
       'As usage grows, the same data powers funnels, AI insights, alerts and automated workflows. Teams usually start with one product and one outcome, prove the value within weeks and then roll out to other products and departments.',
     ],
-    link: { label: 'Try the live demo', to: '/demo' },
+    link: { label: 'Try the live demo', to: '/analytics' },
     items: [
       { title: 'Install', text: 'Add the SDK to your web, mobile or backend app in about ten minutes.' },
       { title: 'Capture', text: 'Every interaction is recorded, tagged with context and privacy-masked automatically at the edge.' },
@@ -184,7 +183,7 @@ const EXACT: Record<string, PageStory> = {
       { title: 'Act', text: 'Alerts, playbooks and integrations respond to behaviour in real time.' },
     ],
   },
-  '/demo': {
+  '/analytics': {
     eyebrow: 'Get More From The Demo',
     title: ['See it with ', 'your own data'],
     paras: [
@@ -199,7 +198,7 @@ const EXACT: Record<string, PageStory> = {
       { title: 'Free trial', text: `Start a ${TRIAL_LABEL} and connect your own product in about ten minutes.` },
     ],
   },
-  '/partners': {
+  '/about/partners': {
     eyebrow: 'Grow Together',
     title: ['Partners who ', 'win together'],
     paras: [
@@ -221,7 +220,7 @@ const EXACT: Record<string, PageStory> = {
       'Our customers include SaaS companies, banks, insurers, hospitals, EdTech platforms and retailers of every size. Each story explains the problem they faced, how they rolled out the platform and the numbers that changed as a result.',
       'Common outcomes include faster onboarding, higher conversion, fewer support tickets and less manual reporting. Most teams see their first measurable improvement within two quarters of going live.',
     ],
-    link: { label: 'Start your own story', to: SIGNUP_URL },
+    link: { label: 'Start your own story', to: '/pricing' },
     items: [
       { title: 'Higher conversion', text: 'Funnels and session replay reveal the steps where users drop off, so teams can fix them.' },
       { title: 'Lower churn', text: 'Churn scores and automated playbooks help success teams reach at-risk accounts early.' },
@@ -229,7 +228,7 @@ const EXACT: Record<string, PageStory> = {
       { title: 'Easier compliance', text: 'Audit logs, masking and data residency simplify regulatory and security reviews.' },
     ],
   },
-  '/status': {
+  '/resources/status': {
     eyebrow: 'Our Reliability Promise',
     title: ['Transparent about ', 'every incident'],
     paras: [
@@ -244,7 +243,7 @@ const EXACT: Record<string, PageStory> = {
       { title: 'Uptime SLA', text: '99.99% uptime commitment with service credits by custom agreement.' },
     ],
   },
-  // '/recognition' has no story block: the page carries its own honest content (no ratings or awards until verified).
+  // '/about/recognition' has no story block: the page carries its own honest content (no ratings or awards until verified).
   '/deals': {
     eyebrow: 'Offers Made For Indian Teams',
     title: ['Save more as you ', 'grow'],
@@ -260,7 +259,7 @@ const EXACT: Record<string, PageStory> = {
       { title: 'Education pricing', text: 'Special rates for schools, colleges and ed-tech research teams.' },
     ],
   },
-  '/sitemap': {
+  '/resources/sitemap': {
     eyebrow: 'Finding Your Way',
     title: ['Every page ', 'in one place'],
     paras: [

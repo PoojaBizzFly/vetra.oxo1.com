@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" class="dark" data-theme="dark" style="color-scheme: dark">
+<html lang="en" data-theme="light" style="color-scheme: light">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -11,8 +11,8 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/favicon.svg" />
     <link rel="manifest" href="/site.webmanifest" />
-    <meta name="theme-color" content="#07071a" />
-    <meta name="color-scheme" content="dark light" />
+    <meta name="theme-color" content="#F8FAFC" />
+    <meta name="color-scheme" content="light" />
     <meta name="format-detection" content="telephone=no" />
 
     <meta property="og:site_name" content="Vetra Activity Analytics" />
@@ -40,7 +40,7 @@
             "name": "Vetra Activity Analytics",
             "url": "https://vetra.oxo1.com",
             "logo": "https://vetra.oxo1.com/favicon.svg",
-            "sameAs": ["https://github.com/vetra", "https://x.com/vetra", "https://www.linkedin.com/company/vetra", "https://www.youtube.com/@vetra"]
+            "sameAs": ["https://www.linkedin.com/company/vetra", "https://x.com/vetra", "https://www.facebook.com/vetra", "https://www.instagram.com/vetra"]
           },
           {
             "@type": "WebSite",
@@ -53,12 +53,15 @@
       }
     </script>
     <script>
-      // Apply the saved theme before first paint (same key and logic as src/hooks/useTheme.tsx), so there is no flash.
+      // Apply the theme before first paint (same key and logic as src/hooks/useTheme.tsx), so there is no flash.
+      // Light is the default; dark only when the visitor chose it with the toggle. The OS setting is ignored.
       try {
-        var t = localStorage.getItem('vetra-theme') === 'light' ? 'light' : 'dark', r = document.documentElement;
+        var t = localStorage.getItem('vetra-theme') === 'dark' ? 'dark' : 'light', r = document.documentElement;
         r.classList.toggle('dark', t === 'dark'); r.setAttribute('data-theme', t); r.style.colorScheme = t;
         var m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute('content', t === 'dark' ? '#07071a' : '#F8FAFC');
       } catch (e) {}
+      // Interface language (same key as src/i18n): set lang/dir before first paint so Arabic renders right-to-left at once.
+      try { var l = localStorage.getItem('vetra-lang'); if (/^(en|hi|mr|es|fr|de|ar)$/.test(l || '')) { document.documentElement.lang = l; document.documentElement.dir = l === 'ar' ? 'rtl' : 'ltr'; } } catch (e) {}
       // The preloader plays once per browser session: hide it before first paint on later page loads.
       try { if (sessionStorage.getItem('vetra:preloaded') === '1' && !/[?&]preloader(?:[=&]|$)/.test(location.search)) document.documentElement.setAttribute('data-preloaded', ''); } catch (e) {}
     </script>

@@ -14,7 +14,7 @@ import type { Integration } from '../../data/types';
 function Pill({ i, hidden = false }: { i: Integration; hidden?: boolean }) {
   return (
     <Link
-      to={`/integrations/${i.slug}`}
+      to={`/sdks/${i.slug}`}
       className="ip-pill glass focus-ring flex shrink-0 items-center gap-2.5 py-2.5 pl-2.5 pr-3.5"
       style={{ ['--c' as string]: i.color }}
       tabIndex={hidden ? -1 : undefined}

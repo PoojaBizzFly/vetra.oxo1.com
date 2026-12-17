@@ -82,6 +82,16 @@ const DEMO_ACTIONS = [
   },
 ] as const;
 
+/** Straight vertical connector between two demo stages; dashes flow downward while that hop is active. */
+function FlowLink({ on, color }: { on: boolean; color: string }) {
+  return (
+    <svg width="4" height="24" viewBox="0 0 4 24" aria-hidden="true" className="overflow-visible">
+      <line x1="2" y1="0" x2="2" y2="24" stroke="currentColor" strokeWidth="1" className="text-indigo-300/80 dark:text-indigo-500/40" />
+      {on && <line x1="2" y1="0" x2="2" y2="24" stroke={color} strokeWidth="2.5" strokeLinecap="round" className="i3-flow" />}
+    </svg>
+  );
+}
+
 export function LandingDemoVisual({
   phase,
   onRun,
@@ -213,11 +223,7 @@ export function LandingDemoVisual({
 
         {/* Animated Flow Connector 1 -> 2 */}
         <div className="flex items-center justify-center">
-          <div className="relative h-6 w-px bg-indigo-300/80 dark:bg-indigo-500/40">
-            {phase !== 'idle' && !reducedMotion && (
-              <span className="absolute left-1/2 top-0 h-2.5 w-2.5 -translate-x-1/2 animate-bounce rounded-full bg-indigo-500 shadow-sm shadow-indigo-500/50 dark:bg-indigo-400" />
-            )}
-          </div>
+          <FlowLink on={phase !== 'idle' && !reducedMotion} color="#6366f1" />
         </div>
 
         {/* Stage 2: Edge Routing & Region Pin */}
@@ -251,11 +257,7 @@ export function LandingDemoVisual({
 
         {/* Animated Flow Connector 2 -> 3 */}
         <div className="flex items-center justify-center">
-          <div className="relative h-6 w-px bg-violet-300/80 dark:bg-violet-500/40">
-            {stepIdx >= 2 && !reducedMotion && (
-              <span className="absolute left-1/2 top-0 h-2.5 w-2.5 -translate-x-1/2 animate-bounce rounded-full bg-violet-500 shadow-sm shadow-violet-500/50 dark:bg-violet-400" />
-            )}
-          </div>
+          <FlowLink on={stepIdx >= 2 && !reducedMotion} color="#8b5cf6" />
         </div>
 
         {/* Stage 3: Live Workflow Execution */}
@@ -728,9 +730,7 @@ export function LandingHubVisual({ items }: { items: IntegrationPreviewItem[] })
                   className="transition-all duration-300"
                 />
                 {!reducedMotion && p.slug === activeSlug && (
-                  <circle r="4" fill="#7c3aed">
-                    <animateMotion dur="1.9s" repeatCount="indefinite" path={p.d} />
-                  </circle>
+                  <path d={p.d} fill="none" stroke="#7c3aed" strokeWidth={2.5} strokeLinecap="round" className="i3-flow" />
                 )}
               </g>
             );
@@ -891,7 +891,7 @@ export function LandingHubVisual({ items }: { items: IntegrationPreviewItem[] })
               </div>
             </div>
             <Link
-              to={`/integrations/${activeItem.slug}`}
+              to={`/sdks/${activeItem.slug}`}
               className="inline-flex shrink-0 items-center gap-1 rounded-full bg-indigo-600 px-3.5 py-1.5 text-[11.5px] font-semibold text-white transition hover:bg-indigo-700 dark:bg-indigo-500 dark:hover:bg-indigo-400"
             >
               View integration -&gt;

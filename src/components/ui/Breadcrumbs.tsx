@@ -9,12 +9,12 @@ const PARENT_TARGETS: Record<string, string> = {
   features: '/features',
   solutions: '/solutions',
   sdks: '/sdks',
-  integrations: '/integrations',
+  integrations: '/sdks',
   analytics: '/analytics',
   docs: '/docs',
   resources: '/resources',
   pricing: '/pricing',
-  legal: '/resources/legal/privacy',
+  legal: '/legal',
   'case-studies': '/case-studies',
 };
 

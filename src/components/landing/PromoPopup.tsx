@@ -1,10 +1,9 @@
 import { AnimatePresence, m as motion, useReducedMotion } from 'framer-motion';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { useModals } from '../../hooks/useModals';
 import { LogoMark } from '../ui/Logo';
 import { lockScroll } from '../../lib/smoothScroll';
 import { Dash, dashUrl } from './Dash';
-import { TRIAL_DAYS, TRIAL_LABEL, PAID_PLANS } from '../../data/plans.config';
+import { TRIAL_DAYS, TRIAL_LABEL } from '../../data/plans.config';
 
 /* Promo popup for the /vetra landing page: shown once per browser session (sessionStorage), about 0.7s
    after load (or after the first-visit preloader closes). Closing it reveals the landing page underneath.
@@ -13,7 +12,6 @@ const KEY = 'vetra-promo-dismissed';
 const EASE = [0.22, 1, 0.36, 1] as const;
 
 export function PromoPopup({ onExplore }: { onExplore: () => void }) {
-  const { openAuth } = useModals();
   const [open, setOpen] = useState(false);
   const reduced = useReducedMotion();
   const cardRef = useRef<HTMLDivElement>(null);
@@ -122,15 +120,12 @@ export function PromoPopup({ onExplore }: { onExplore: () => void }) {
               <ul className="l7-pop-points">
                 <li>{TRIAL_DAYS}-Day Free Trial</li>
                 <li>Auto-Capture &amp; Funnels</li>
-                <li>{PAID_PLANS.length} Monthly Plans</li>
+                <li>Free, Pro &amp; Custom Plans</li>
               </ul>
               <div className="l7-pop-actions">
                 <button type="button" className="l7-btn l7-btn-primary" onClick={() => { close(); onExplore(); }}>
                   Explore Vetra
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7" /></svg>
-                </button>
-                <button type="button" className="l7-btn l7-btn-ghost" onClick={() => { close(); openAuth('signup'); }}>
-                  Start Free
                 </button>
               </div>
               <p className="l7-pop-note">No credit card required · Close to view the full page</p>

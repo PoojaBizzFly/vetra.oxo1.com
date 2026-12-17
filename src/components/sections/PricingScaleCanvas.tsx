@@ -1,3 +1,4 @@
+import { planLabel } from '../../data/pricingTiers';
 import { useEffect, useId, useState } from 'react';
 import { AnimatePresence, m as motion } from 'framer-motion';
 import { Layers, Sparkles, TrendingUp, Users, Zap } from 'lucide-react';
@@ -30,7 +31,7 @@ export function PricingScaleCanvas({ className }: { className?: string }) {
   const currency = useCurrency();
   const exact = currency === PLAN_CURRENCY;
 
-  // Start on the Recommended plan (Starter, index 1) for immediate alignment.
+  // Start on the Recommended plan (Pro, the middle one).
   const defaultIdx = Math.max(0, PLANS.findIndex((p) => p.recommended));
   const [active, setActive] = useState(defaultIdx);
   const [paused, setPaused] = useState(false);
@@ -81,7 +82,7 @@ export function PricingScaleCanvas({ className }: { className?: string }) {
           <div className="inline-flex items-center gap-2 rounded-full border border-brand/25 bg-brand/[0.07] px-2.5 py-1 text-xs font-medium text-brand dark:border-indigo-400/30 dark:bg-indigo-500/15 dark:text-indigo-200">
             <span className="relative flex h-2 w-2 shrink-0" aria-hidden="true">
               {!reduce && (
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-brand opacity-75 dark:bg-indigo-400" />
+                <span className="absolute inline-flex h-full w-full animate-pulse rounded-full bg-brand opacity-40 dark:bg-indigo-400" />
               )}
               <span className="relative inline-flex h-2 w-2 rounded-full bg-brand dark:bg-indigo-400" />
             </span>
@@ -138,7 +139,7 @@ export function PricingScaleCanvas({ className }: { className?: string }) {
               />
             ))}
             {!reduce && (
-              <circle cx={activePt.x} cy={activePt.y} r="10" className="fill-brand/20 animate-ping dark:fill-indigo-400/25" />
+              <circle cx={activePt.x} cy={activePt.y} r="10" className="fill-brand/20 animate-pulse dark:fill-indigo-400/25" />
             )}
           </svg>
 
@@ -177,7 +178,7 @@ export function PricingScaleCanvas({ className }: { className?: string }) {
                       isSelected ? 'text-brand dark:text-indigo-300' : 'text-fg/85',
                     )}
                   >
-                    {plan.name}
+                    {planLabel(plan)}
                   </span>
                   <span className="truncate font-mono text-[10px] text-subtle">
                     {plan.isTrial ? `${plan.trialDays}d` : formatPlanMoney(plan.price.monthly, plan.currency, currency)}
@@ -200,7 +201,7 @@ export function PricingScaleCanvas({ className }: { className?: string }) {
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
-                  <span className="text-sm font-bold text-fg">{current.name}</span>
+                  <span className="text-sm font-bold text-fg">{planLabel(current)}</span>
                   {current.recommended && (
                     <span className="inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-[#7c3aed] to-[#4f46e5] px-2 py-0.5 text-[10px] font-semibold text-white">
                       <Sparkles className="h-2.5 w-2.5" aria-hidden="true" />

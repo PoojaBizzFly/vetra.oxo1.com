@@ -1,3 +1,4 @@
+import { planLabel } from '../../data/pricingTiers';
 import { useMemo, useState } from 'react';
 import { m as motion } from 'framer-motion';
 import { Check, Sparkles, X } from 'lucide-react';
@@ -94,7 +95,7 @@ export function PricingCalculator() {
             <tbody>
               {PAID_PLANS.map((p) => (
                 <tr key={p.planId} className={cn('border-b border-line last:border-0', plan?.planId === p.planId && 'bg-brand/[0.07]')}>
-                  <td className="px-4 py-2 font-medium text-fg">{p.name}</td>
+                  <td className="px-4 py-2 font-medium text-fg">{planLabel(p)}</td>
                   <td className="px-4 py-2 font-mono text-xs text-muted">{formatNumber(p.limits.maxEventsPerMonth)}</td>
                   <td className="px-4 py-2 font-mono text-xs text-muted">{p.limits.maxUsers}</td>
                   <td className="px-4 py-2 font-mono text-xs text-muted">{p.limits.maxApplications}</td>
@@ -108,13 +109,13 @@ export function PricingCalculator() {
       <div className="relative flex flex-col justify-between border-t border-line bg-gradient-to-br from-brand/15 via-transparent to-pulse/10 p-6 sm:p-8 lg:border-l lg:border-t-0">
         <div>
           <span className="inline-flex items-center gap-1.5 rounded-full bg-brand/15 px-3 py-1 text-xs font-semibold text-brand dark:text-blue-300">
-            <Sparkles className="h-3.5 w-3.5" /> Recommended: {custom ? 'Custom plan' : plan.name}
+            <Sparkles className="h-3.5 w-3.5" /> Recommended: {custom ? 'Custom plan' : planLabel(plan)}
           </span>
           <div className="mt-6">
             {custom ? (
               <>
                 <p className="text-4xl font-bold text-fg">Custom</p>
-                <p className="mt-2 text-sm text-muted">Your usage is above the {TOP_PLAN.name} plan. Our team will put together a plan with higher limits.</p>
+                <p className="mt-2 text-sm text-muted">Your usage is above Custom’s starting limits. Our team will put together a plan with higher limits.</p>
               </>
             ) : (
               <>
@@ -128,13 +129,13 @@ export function PricingCalculator() {
           </div>
           <ul className="mt-6 space-y-2 text-sm">
             {custom
-              ? ['Higher event, user and application limits', 'Everything in ' + TOP_PLAN.name, 'A named contact for onboarding'].map((f) => <li key={f} className="flex items-center gap-2 text-muted"><Check className="h-4 w-4 text-growth" />{f}</li>)
+              ? ['Higher event, user and application limits', 'Everything in Pro', 'A named contact for onboarding'].map((f) => <li key={f} className="flex items-center gap-2 text-muted"><Check className="h-4 w-4 text-growth" />{f}</li>)
               : checks.map(([f, ok]) => <li key={f} className="flex items-center gap-2 text-muted">{ok ? <Check className="h-4 w-4 text-growth" /> : <X className="h-4 w-4 text-rose-500" />}{f}</li>)}
             <li className="flex items-center gap-2 text-muted"><Check className="h-4 w-4 text-growth" />{TRIAL_DAYS}-day free trial before you pay</li>
           </ul>
         </div>
         <Button size="lg" className="mt-8 w-full" onClick={() => (custom ? openLead('demo-call') : openExternalAuth('signup', { planId: plan.planId, source: 'pricing' }))}>
-          {custom ? 'Talk to our team' : `Choose ${plan.name}`}
+          {custom ? 'Talk to our team' : `Choose ${planLabel(plan)}`}
         </Button>
       </div>
     </div>

@@ -183,8 +183,8 @@ const LABELS: Record<DeepSection, string> = {
 export interface NextLink { label: string; to: string; desc: string; icon?: IconName }
 const DEFAULT_NEXT: NextLink[] = [
   { label: 'Quickstart in 5 minutes', to: '/docs/quickstart-in-5-minutes', desc: 'Install the SDK and send your first event.', icon: 'rocket' },
-  { label: 'Explore the live demo', to: '/demo', desc: 'Click through a real Vetra workspace.', icon: 'dashboard' },
-  { label: 'Browse 70+ integrations', to: '/integrations', desc: 'Connect your stack in minutes.', icon: 'plug' },
+  { label: 'Explore the live demo', to: '/analytics', desc: 'Click through a real Vetra workspace.', icon: 'dashboard' },
+  { label: 'Browse 70+ integrations', to: '/sdks', desc: 'Connect your stack in minutes.', icon: 'plug' },
   { label: 'Find your plan', to: '/pricing', desc: 'Monthly plans with a free trial.', icon: 'banknote' },
 ];
 
@@ -418,7 +418,7 @@ export function DeepDive({ kind, name, topic, slug, scene, sections = ALL, omit 
               <div className="mt-5 flex flex-wrap gap-2">
                 {d.security.map((s) => <span key={s} className="rounded-full border border-line bg-card-2 px-3 py-1 text-xs font-medium text-fg">{s}</span>)}
               </div>
-              <Link to="/security" className="mt-6 inline-flex items-center gap-1 text-sm font-semibold text-brand hover:underline">Security overview <ArrowRight className="h-4 w-4" /></Link>
+              <Link to="/about/security" className="mt-6 inline-flex items-center gap-1 text-sm font-semibold text-brand hover:underline">Security overview <ArrowRight className="h-4 w-4" /></Link>
             </Reveal>
           </section>
         )}
