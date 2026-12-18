@@ -1,7 +1,7 @@
 /**
  * Answers for the floating "Ask Vetra" chat assistant (components/chat/ChatPanel.tsx).
  * The assistant runs in the browser with no AI service: it matches the visitor's question against
- * `keys` below, and when nothing fits it suggests matching site pages and offers a human follow-up.
+ * `keys` below (after small talk from public/docs/ama-small-talk.md), and when nothing fits it suggests matching site pages and offers a human follow-up.
  * Plan facts come from data/plans.config.ts (the app's own catalogue), so they never drift.
  */
 import { PLANS, PAID_PLANS, TOP_PLAN, TRIAL_DAYS, PLAN_CURRENCY, PLAN_SUMMARY, FEATURED_PLAN, fmtEvents } from './plans.config';
@@ -133,12 +133,27 @@ export const CHAT_KB: ChatEntry[] = [
   },
 ];
 
-/** Small talk, matched before the knowledge base. */
-export const CHAT_SMALLTALK: { keys: RegExp; answer: string }[] = [
-  { keys: /^(hi|hello|hey|hii+|namaste|good (morning|afternoon|evening))\b/, answer: 'Hello! Ask me anything about Vetra: pricing, setup, SDKs, security or data residency.' },
-  { keys: /^(thanks|thank you|thx|ty|great|awesome|cool|ok|okay)\b/, answer: 'You’re welcome! Anything else you’d like to know?' },
-  { keys: /^(bye|goodbye|see you)\b/, answer: 'Thanks for stopping by. You can reopen this chat any time from the corner of the page.' },
-];
+/** Used only when public/docs/ama-small-talk.md cannot be loaded. Same format as that file, which holds the full set. */
+export const CHAT_SMALLTALK_FALLBACK = `
+Ignored words: there, so, much, very, please
+
+## Greetings
+Triggers: hi, hello, hey, good morning, good afternoon, good evening, namaste, नमस्ते, नमस्कार, हाय
+Reply: Hello! Ask me anything about Vetra: pricing, setup, SDKs, security or data residency.
+
+## Help
+Triggers: help, help me, can you help me, what can you do
+Reply: I can answer questions about pricing, setup, SDKs, features and security. For anything else, our team can help.
+Links: [Contact](/contact-us)
+
+## Thanks
+Triggers: thanks, thank you, thx, ty, great, ok, okay, धन्यवाद
+Reply: You’re welcome! Anything else you’d like to know?
+
+## Farewells
+Triggers: bye, goodbye, see you
+Reply: Thanks for stopping by. You can reopen this chat any time from the corner of the page.
+`;
 
 export const CHAT_GREETING = 'Hi, I’m the Vetra assistant. Ask me about pricing, setup, SDKs, security or anything else, or pick a topic below.';
 export const CHAT_CHIPS = CHAT_KB.filter((e) => e.chip).map((e) => ({ id: e.id, label: e.chip! }));
