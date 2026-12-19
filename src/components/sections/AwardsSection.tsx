@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { Link } from 'react-router-dom';
-import { recognitionHref, visibleAwards, type Award } from '../../data/awards';
+import { awardIssuer, recognitionHref, visibleAwards, type Award } from '../../data/awards';
 import { AwardGlyph, Laurel, SealMedal } from '../recognition/AwardEmblem';
 
 /**
@@ -30,6 +30,7 @@ export function AwardsSection() {
   const years = awards.map((a) => a.year);
   const lo = Math.min(...years), hi = Math.max(...years);
   const allReal = awards.every((a) => !a.placeholder);
+  const allDetailed = awards.every((a) => awardIssuer(a) && a.verificationId);
 
   return (
     <section ref={ref} className="vaw" id="awards" aria-labelledby="vaw-h" data-home-awards>
@@ -38,7 +39,7 @@ export function AwardsSection() {
         <div className="vaw-head">
           <p className="vaw-eyebrow"><Laurel size={22} />Awards &amp; Recognition<Laurel flip size={22} /></p>
           <h2 id="vaw-h">Recognised for <span className="vaw-ex">excellence<i aria-hidden="true" /></span></h2>
-          <p className="vaw-sub">Independent honours for how teams capture, analyse and automate with Vetra. Every award opens to its issuer, year and verification ID.</p>
+          <p className="vaw-sub">Independent honours for how teams capture, analyse and automate with Vetra. Every award opens to its {allDetailed ? 'issuer, year and verification ID' : 'details'}.</p>
           <p className="vaw-trust">
             <span className="vaw-trust-ic" aria-hidden="true">
               <svg viewBox="0 0 24 24" width="14" height="14"><path d="M12 2l2.4 1.8 3 .1 1 2.8 2.4 1.8-.9 2.9.9 2.9-2.4 1.8-1 2.8-3 .1L12 22l-2.4-1.8-3-.1-1-2.8L3.2 15.5l.9-2.9-.9-2.9 2.4-1.8 1-2.8 3-.1z" fill="currentColor" /><path d="M8.5 12.2l2.3 2.3 4.7-4.8" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
@@ -69,7 +70,8 @@ function AwardCard({ award: a, index, flagship }: { award: Award; index: number;
   const backRef = useRef<HTMLElement>(null);
   const focusAfter = useRef(false);
   const href = recognitionHref(a.slug);
-  const label = `${a.title}, ${a.badge} ${a.year}, ${a.issuer}${a.placeholder ? ' (sample)' : ''}`;
+  const issuer = awardIssuer(a); // null until a real issuer is confirmed: its line, tag and row are then not rendered
+  const label = `${a.title}, ${a.badge} ${a.year}${issuer ? `, ${issuer}` : ''}${a.placeholder ? ' (sample)' : ''}`;
 
   useCardMotion(moverRef, () => setFlipped((v) => !v));
   // After the Back button turns the card over, keep keyboard focus on the visible side.
@@ -97,8 +99,8 @@ function AwardCard({ award: a, index, flagship }: { award: Award; index: number;
                   </span>
                   <span className="vaw-metric vaw-z18" data-vaw-count>{a.shortMetric}</span>
                   <h3 className="vaw-title vaw-z18">{a.title}</h3>
-                  <span className="vaw-issuer vaw-z18">{a.issuer}</span>
-                  <span className="vaw-summary vaw-z10">{a.summary}</span>
+                  {issuer && <span className="vaw-issuer vaw-z18">{issuer}</span>}
+                  {a.summary && <span className="vaw-summary vaw-z10">{a.summary}</span>}
                   <span className="vaw-actions vaw-z24">
                     <Link className="vaw-pill" to={href}>Inspect Award <b aria-hidden="true">↗</b></Link>
                   </span>
@@ -111,7 +113,7 @@ function AwardCard({ award: a, index, flagship }: { award: Award; index: number;
                   <span className="vaw-mini-body vaw-z18">
                     <span className="vaw-mini-row"><span className="vaw-metric sm" data-vaw-count>{a.shortMetric}</span><span className="vaw-badge sm">{a.badge} · {a.year}</span></span>
                     <h3 className="vaw-title sm">{a.title}</h3>
-                    <span className="vaw-tag">{a.issuer}</span>
+                    {issuer && <span className="vaw-tag">{issuer}</span>}
                   </span>
                   <span className="vaw-mini-act vaw-z24">
                     <Link className="vaw-verify" to={href}>Verify <b aria-hidden="true">↗</b></Link>
@@ -120,16 +122,16 @@ function AwardCard({ award: a, index, flagship }: { award: Award; index: number;
               )}
             </article>
 
-            {/* Back: issuer, verification ID and criteria */}
+            {/* Back: issuer, verification ID and criteria, each only when known (the honour always fills the card) */}
             <article ref={backRef} className={`vaw-card vaw-face vaw-back${flagship ? '' : ' vaw-mini'}`} aria-label={`${a.title}: award details`} aria-hidden={!flipped} inert={!flipped}>
               {rib}
               {flagship && <p className="vaw-back-k vaw-z18">Award details</p>}
               {flagship && <h3 className="vaw-title vaw-z18">{a.title}</h3>}
               <dl className={`vaw-dl vaw-z18${flagship ? '' : ' vaw-dl-sm'}`}>
-                <div><dt>Issued by</dt><dd>{a.issuer}</dd></div>
-                {flagship && <div><dt>Honour</dt><dd>{a.badge} · {a.year}</dd></div>}
-                <div><dt>Verification ID</dt><dd className="mono">{a.verificationId ?? 'Listed on the certificate'}</dd></div>
-                <div className="wide"><dt>Criteria</dt><dd>{a.summary}</dd></div>
+                {issuer && <div><dt>Issued by</dt><dd>{issuer}</dd></div>}
+                {(flagship || !issuer) && <div><dt>Honour</dt><dd>{a.badge} · {a.year}</dd></div>}
+                {a.verificationId && <div><dt>Verification ID</dt><dd className="mono">{a.verificationId}</dd></div>}
+                {a.summary && <div className="wide"><dt>Criteria</dt><dd>{a.summary}</dd></div>}
               </dl>
               <span className={`${flagship ? 'vaw-actions' : 'vaw-mini-act'} vaw-z24`}>
                 {flagship

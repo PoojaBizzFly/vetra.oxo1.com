@@ -5,7 +5,7 @@ import { Reveal } from '../ui/Reveal';
 import { cn } from '../../lib/utils';
 import { TC } from '../../lib/titleCase';
 import { openExternalAuth } from '../../lib/authLinks';
-import { currentSeason, getCategorizedOffers, type SeasonRun } from '../../data/deals';
+import { currentSeason, formatOfferDate, getCategorizedOffers, type SeasonRun } from '../../data/deals';
 import { TIERS } from '../../data/pricingTiers';
 import { DealHighlights } from './PricingAssurance';
 import { useModals } from '../../hooks/useModals';
@@ -127,8 +127,6 @@ export function claimSeason(code: string) {
   openExternalAuth('signup', { planId: pro.planId, source: 'deal', promo: code });
 }
 
-const fmtDate = (d: Date) => d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
-
 /** Seasonal spotlight: the running campaign with code, discount and countdown, or the next one with its start date. */
 function SeasonSpotlight() {
   const t = useT();
@@ -175,10 +173,10 @@ function SeasonSpotlight() {
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </button>
               </div>
-              <p className="mt-3 text-xs text-subtle">{t('Valid until {date}.', { date: fmtDate(lastDay) })} {t(season.terms)}</p>
+              <p className="mt-3 text-xs text-subtle">{t('Valid until {date}.', { date: formatOfferDate(lastDay) })} {t(season.terms)}</p>
             </>
           ) : (
-            <p className="mt-6 text-sm font-semibold text-fg">{t('Starts {date}. Until then, the offers below are open to everyone.', { date: fmtDate(season.startsAt) })}</p>
+            <p className="mt-6 text-sm font-semibold text-fg">{t('Starts {date}. Until then, the offers below are open to everyone.', { date: formatOfferDate(season.startsAt) })}</p>
           )}
         </div>
         <div className="flex flex-col items-center gap-5 rounded-2xl border border-line bg-card/70 p-6 text-center">

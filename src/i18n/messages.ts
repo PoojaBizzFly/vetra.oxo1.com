@@ -190,7 +190,6 @@ export const MESSAGES: Record<string, Row> = {
   'Acceptable Use Policy': ['स्वीकार्य उपयोग नीति', 'स्वीकार्य वापर धोरण', 'Política de uso aceptable', 'Politique d’utilisation acceptable', 'Richtlinie zur zulässigen Nutzung', 'سياسة الاستخدام المقبول'],
   'Cookie Policy': ['कुकी नीति', 'कुकी धोरण', 'Política de cookies', 'Politique relative aux cookies', 'Cookie-Richtlinie', 'سياسة ملفات تعريف الارتباط'],
   'Data Processing Agreement': ['डेटा प्रोसेसिंग समझौता', 'डेटा प्रक्रिया करार', 'Acuerdo de tratamiento de datos', 'Accord de traitement des données', 'Auftragsverarbeitungsvertrag', 'اتفاقية معالجة البيانات'],
-  'Copyright © 2026 Vetra. All rights reserved.': ['कॉपीराइट © 2026 Vetra. सर्वाधिकार सुरक्षित।', 'कॉपीराइट © 2026 Vetra. सर्व हक्क राखीव.', 'Copyright © 2026 Vetra. Todos los derechos reservados.', 'Copyright © 2026 Vetra. Tous droits réservés.', 'Copyright © 2026 Vetra. Alle Rechte vorbehalten.', 'حقوق النشر © 2026 Vetra. جميع الحقوق محفوظة.'],
   'Made with': ['निर्माण:', 'निर्मिती:', 'Hecho con', 'Réalisé avec', 'Erstellt mit', 'صُنع بواسطة'],
   'API Integration': ['API इंटीग्रेशन', 'API एकत्रीकरण', 'Integración de API', 'Intégration API', 'API-Integration', 'تكامل API'],
   'Privacy Policy': ['गोपनीयता नीति', 'गोपनीयता धोरण', 'Política de privacidad', 'Politique de confidentialité', 'Datenschutzerklärung', 'سياسة الخصوصية'],

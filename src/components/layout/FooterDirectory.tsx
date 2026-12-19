@@ -1,9 +1,11 @@
-import { useEffect, useId, useState } from 'react';
+import { useId, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ChevronDown } from 'lucide-react';
 import { ARCH_DIRECTORY, ARCH_ENTRIES, type ArchEntry } from '../../data/siteArchitecture';
 import { cn } from '../../lib/utils';
-import { DEALS_ENABLED, getCategorizedOffers, type UnifiedOffer } from '../../data/deals';
+import { DEALS_ENABLED, getFooterDeals, type UnifiedOffer } from '../../data/deals';
+import { useToday } from '../../hooks/useToday';
+import { IST_TIME_ZONE, istDayStart } from '../../lib/istDate';
 import { linkCls, listCls } from './footerStyles';
 import { FooterHeading } from './FooterHeading';
 
@@ -44,10 +46,7 @@ const GROUPS: Group[] = [
   { title: 'Main Website', entries: pick('Main Website') },
 ];
 
-/** Deterministic build-date baseline for SSR hydration safety; refreshed on mount from visitor clock. */
-const BASELINE_NOW = Date.UTC(2026, 11, 16, 6, 0, 0);
-
-const shortDate = (d: Date) => d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+const shortDate = (d: Date) => d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: IST_TIME_ZONE });
 
 function GroupNav({ group }: { group: Group }) {
   return (
@@ -69,9 +68,9 @@ function GroupNav({ group }: { group: Group }) {
 const subHeadCls = 'mb-1.5 flex items-center gap-1.5 text-[10.5px] font-bold uppercase leading-4 tracking-[0.08em]';
 
 /**
- * The footer Deals group: same date logic as the Offers pop-up and /deals (getCategorizedOffers), so
- * expired campaigns and static deal pages never show. Live offers first (green), then upcoming ones
- * (indigo, with their start date), then "See all offers".
+ * The footer Deals group: same date logic as the Offers pop-up and /deals (data/deals.ts), so
+ * expired campaigns and static deal pages never show. Live offers first (green), then the next
+ * few (indigo, with their start date), then "See all offers". With nothing to list, one line says so.
  */
 function DealsNav({ group, live, upcoming }: { group: Group; live: UnifiedOffer[]; upcoming: UnifiedOffer[] }) {
   return (
@@ -100,7 +99,7 @@ function DealsNav({ group, live, upcoming }: { group: Group; live: UnifiedOffer[
               <li key={o.id}>
                 <Link to={o.path ?? '/deals#upcoming-offers'} className={linkCls}>{o.title}</Link>
                 {o.startsAt && (
-                  <span className="footer-text -mt-0.5 block pb-1 text-[11px] leading-4 opacity-80" suppressHydrationWarning>
+                  <span className="footer-text -mt-0.5 block pb-1 text-[11px] leading-4 opacity-80">
                     Starts {shortDate(o.startsAt)}
                   </span>
                 )}
@@ -108,6 +107,9 @@ function DealsNav({ group, live, upcoming }: { group: Group; live: UnifiedOffer[
             ))}
           </ul>
         </div>
+      )}
+      {live.length + upcoming.length === 0 && (
+        <p className="footer-text mt-4 text-[13px] leading-5" data-footer-deals="empty">No offers are running right now.</p>
       )}
       <ul className={cn('mt-4', listCls)}>
         <li>
@@ -127,11 +129,8 @@ function DealsNav({ group, live, upcoming }: { group: Group; live: UnifiedOffer[
  */
 export function FooterDirectory() {
   const [open, setOpen] = useState(false);
-  const [now, setNow] = useState(BASELINE_NOW);
   const panelId = useId();
-  useEffect(() => setNow(Date.now()), []);
-  // Same date logic as the Offers pop-up and /deals (data/deals.ts).
-  const { live, upcoming } = getCategorizedOffers(now);
+  const { live, upcoming } = getFooterDeals(istDayStart(useToday()));
 
   return (
     <div data-footer-s2 className="border-t border-line">
@@ -153,7 +152,7 @@ export function FooterDirectory() {
           <div className="columns-1 gap-x-8 md:columns-3 lg:columns-5">
             {GROUPS.map((g) =>
               g.deals ? (
-                live.length + upcoming.length > 0 && <DealsNav key={g.title} group={g} live={live} upcoming={upcoming} />
+                <DealsNav key={g.title} group={g} live={live} upcoming={upcoming} />
               ) : (
                 g.entries.length > 0 && <GroupNav key={g.title} group={g} />
               ),

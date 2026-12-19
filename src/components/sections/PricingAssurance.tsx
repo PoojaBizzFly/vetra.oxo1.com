@@ -7,7 +7,9 @@ import { cn } from '../../lib/utils';
 import { TC } from '../../lib/titleCase';
 import { PLAN_CURRENCY } from '../../data/plans.config';
 import { useT } from '../../i18n';
-import { daysLeft, hasActiveDeals, highlightedOffers, type Offer } from '../../data/deals';
+import { daysLeft, highlightedOffers, type Offer } from '../../data/deals';
+import { useToday } from '../../hooks/useToday';
+import { istDayStart } from '../../lib/istDate';
 
 const GUARANTEES = [
   { icon: ReceiptText, title: 'Transparent billing', text: 'One monthly price per plan in {cur}, shown before you sign up. GST is itemised on every invoice.' },
@@ -58,8 +60,9 @@ export function OfferCta({ o, className, onBefore }: { o: Offer; className: stri
 /** Active offers inside the pricing section. Renders nothing when no promotion is live. */
 export function DealHighlights({ className }: { className?: string }) {
   const t = useT();
-  const offers = highlightedOffers();
-  if (!hasActiveDeals || offers.length === 0) return null;
+  const now = istDayStart(useToday());
+  const offers = highlightedOffers(now);
+  if (offers.length === 0) return null;
   return (
     <section aria-labelledby="pricing-offers-title" className={className}>
       <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
@@ -71,7 +74,7 @@ export function DealHighlights({ className }: { className?: string }) {
       </div>
       <Stagger className="mt-5 grid gap-4 md:grid-cols-3">
         {offers.map((o) => {
-          const left = daysLeft(o);
+          const left = daysLeft(o, now);
           return (
             <StaggerItem key={o.id} className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-amber-400/30 bg-gradient-to-br from-amber-50 via-card to-card p-5 transition hover:-translate-y-1 hover:border-amber-400/60 hover:shadow-lg hover:shadow-amber-500/10 dark:from-amber-500/10">
               <div className="flex items-center justify-between gap-3">

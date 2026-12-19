@@ -3,6 +3,8 @@ import { externalAuth, SIGNUP_URL } from '../lib/authLinks';
 import { Link } from 'react-router-dom';
 import { ArrowRight, CalendarClock, ExternalLink, Gift, ShieldCheck, Sparkles } from 'lucide-react';
 import { activeOffers, hasActiveDeals, type UnifiedOffer } from '../data/deals';
+import { INITIAL_DAY } from '../hooks/useToday';
+import { istDayStart } from '../lib/istDate';
 import { Countdown, PromoCode, claimSeason, useCategorizedOffers } from '../components/sections/DealsOffers';
 import { PageHero } from '../components/sections/PageHero';
 import { PageFaq } from '../components/sections/PageContent';
@@ -12,7 +14,8 @@ import { usePageMeta } from '../hooks/usePageMeta';
 import { Accent, TC } from '../lib/titleCase';
 import { cn } from '../lib/utils';
 
-const BASELINE_OFFERS = activeOffers();
+/** What the prerendered page lists until the visitor's clock is read (same day on both sides, so hydration matches). */
+const BASELINE_OFFERS = activeOffers(istDayStart(INITIAL_DAY));
 
 const FAQS = [
   { q: 'How do I claim an offer?', a: 'Click Claim Offer on any live seasonal campaign to copy the promo code and carry it into signup automatically. For plan discounts, migration, startup and education offers, use the CTA on the offer card and our team will apply it.' },

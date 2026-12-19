@@ -1,5 +1,6 @@
 import { BadgePercent, CalendarClock, Gift, GraduationCap, Rocket, Sparkles, Truck, type LucideIcon } from 'lucide-react';
 import type { LeadKind } from '../hooks/useModals';
+import { IST_TIME_ZONE, istDay, istMidnight } from '../lib/istDate';
 
 /**
  * The one source of truth for promotions. The deals page, pricing-section highlights,
@@ -10,6 +11,7 @@ import type { LeadKind } from '../hooks/useModals';
  *   or by setting DEALS_ENABLED below to false.
  * - Give an offer `startsAt` / `endsAt` (ISO dates) to schedule it: before `startsAt`
  *   it appears under Upcoming Offers; inside `[startsAt, endsAt)` it appears under Live Offers.
+ * - All windows open and close at midnight IST, for every visitor. Write ISO dates with +05:30.
  */
 export type Offer = {
   id: string;
@@ -79,8 +81,8 @@ export const OFFERS: Offer[] = [
     tag: '2x AI Quota',
     title: 'Q1 Growth Team Bonus',
     highlight: true,
-    startsAt: '2027-01-01T00:00:00Z',
-    endsAt: '2027-01-31T23:59:59Z',
+    startsAt: '2027-01-01T00:00:00+05:30',
+    endsAt: '2027-02-01T00:00:00+05:30',
     text: 'New Pro and Business workspaces launched in January receive double monthly AI Intelligence analysis credits for their first quarter.',
     short: 'Double monthly AI Intelligence credits for workspaces activated in January.',
     terms: 'Scheduled Q1 calendar promo. Applies automatically at workspace creation.',
@@ -114,7 +116,7 @@ export const highlightedOffers = (now = Date.now()) => activeOffers(now).filter(
 
 /**
  * Seasonal / festival campaigns, repeated every year. `from` and `to` are month-day ("12-01");
- * a window may cross the new year ("12-01" -> "01-05"). The promo code gets the campaign year's
+ * both days are included, and a window may cross the new year ("12-20" -> "01-05"). The promo code gets the campaign year's
  * last two digits (e.g. XMAS26).
  */
 export type Season = {
@@ -144,7 +146,7 @@ export const SEASONS: Season[] = [
     discount: 20,
     appliesTo: 'your first 3 months on Pro',
     codePrefix: 'NEWYEAR',
-    from: '01-06',
+    from: '01-01',
     to: '01-31',
     text: 'Start the year with clear numbers. Save on your first three months of any paid plan.',
     terms: 'New paid subscriptions only. One code per workspace.',
@@ -251,12 +253,12 @@ export const SEASONS: Season[] = [
     id: 'christmas',
     emoji: '🎄',
     short: 'Christmas Deals',
-    title: 'Christmas & Year-End Offer',
+    title: 'Christmas Offer',
     discount: 25,
     appliesTo: 'your first 3 months on Pro',
     codePrefix: 'XMAS',
     from: '12-01',
-    to: '01-05',
+    to: '12-25',
     text: 'Close the year strong: save on your first three months and start January with dashboards already running.',
     terms: 'New paid subscriptions only. One code per workspace. Prices in INR, GST extra.',
     path: '/deals/christmas',
@@ -289,16 +291,29 @@ export const SEASONS: Season[] = [
     terms: 'New annual plans only. GST invoice provided immediately.',
     path: '/deals/year-end-clearance',
   },
+  {
+    id: 'new-years-eve',
+    emoji: '🎇',
+    short: "New Year's Eve Deals",
+    title: "New Year's Eve Offer",
+    discount: 25,
+    appliesTo: 'your first 3 months on Pro',
+    codePrefix: 'NYE',
+    from: '12-31',
+    to: '12-31',
+    text: 'One day only: save on your first three months and start January with dashboards already running.',
+    terms: 'New paid subscriptions only. One code per workspace. Prices in INR, GST extra.',
+  },
 ];
 
 export type SeasonRun = Season & { code: string; startsAt: Date; endsAt: Date; active: boolean };
 
-/** One run of a season: from 00:00 on `from` to the end of `to` (local time), in the year it starts. */
+/** One run of a season: from 00:00 on `from` to the end of `to` (IST), in the year it starts. */
 function runOf(s: Season, startYear: number): SeasonRun {
   const [fm, fd] = s.from.split('-').map(Number);
   const [tm, td] = s.to.split('-').map(Number);
-  const startsAt = new Date(startYear, fm - 1, fd);
-  const endsAt = new Date(startYear + (tm < fm ? 1 : 0), tm - 1, td + 1);
+  const startsAt = new Date(istMidnight(startYear, fm, fd));
+  const endsAt = new Date(istMidnight(startYear + (tm < fm ? 1 : 0), tm, td + 1));
   return { ...s, code: `${s.codePrefix}${String(startYear).slice(-2)}`, startsAt, endsAt, active: false };
 }
 
@@ -308,7 +323,7 @@ function runOf(s: Season, startYear: number): SeasonRun {
  */
 export function getSeasonRuns(now = Date.now()): { live: SeasonRun[]; upcoming: SeasonRun[] } {
   if (!DEALS_ENABLED || !SEASONS.length) return { live: [], upcoming: [] };
-  const year = new Date(now).getFullYear();
+  const year = Number(istDay(now).slice(0, 4));
   const live: SeasonRun[] = [];
   const upcoming: SeasonRun[] = [];
 
@@ -325,7 +340,8 @@ export function getSeasonRuns(now = Date.now()): { live: SeasonRun[]; upcoming: 
     if (nextRun) upcoming.push(nextRun);
   }
 
-  live.sort((a, b) => a.endsAt.getTime() - b.endsAt.getTime());
+  // Ending soonest first; when two end together, the one that started last (New Year's Eve before Year-End Clearance).
+  live.sort((a, b) => a.endsAt.getTime() - b.endsAt.getTime() || b.startsAt.getTime() - a.startsAt.getTime());
   upcoming.sort((a, b) => a.startsAt.getTime() - b.startsAt.getTime());
   return { live, upcoming };
 }
@@ -334,6 +350,12 @@ export function getSeasonRuns(now = Date.now()): { live: SeasonRun[]; upcoming: 
 export function currentSeason(now = Date.now()): SeasonRun | null {
   const { live, upcoming } = getSeasonRuns(now);
   return live[0] ?? upcoming[0] ?? null;
+}
+
+/** The live or next run of the campaign a /deals/* page belongs to; null when the page has no scheduled campaign. */
+export function seasonRunForPath(path: string, now = Date.now()): SeasonRun | null {
+  const { live, upcoming } = getSeasonRuns(now);
+  return [...live, ...upcoming].find((s) => s.path === path) ?? null;
 }
 
 /** Whole days left on a time-limited offer, or null when it has no end date. */
@@ -347,7 +369,7 @@ export function daysUntil(date: Date, now = Date.now()): number {
 }
 
 export const formatOfferDate = (d: Date) =>
-  d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+  d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: IST_TIME_ZONE });
 
 export type UnifiedOfferStatus = 'live' | 'upcoming';
 
@@ -506,4 +528,13 @@ export function getCategorizedOffers(now = Date.now()): {
     livePlanOffers,
     upcomingPlanOffers,
   };
+}
+
+/**
+ * The footer's Deals list: every live offer (seasonal first), then only the next `upcomingLimit` to start.
+ * Expired campaigns are in neither list.
+ */
+export function getFooterDeals(now = Date.now(), upcomingLimit = 3): { live: UnifiedOffer[]; upcoming: UnifiedOffer[] } {
+  const { live, upcoming } = getCategorizedOffers(now);
+  return { live, upcoming: upcoming.slice(0, upcomingLimit) };
 }

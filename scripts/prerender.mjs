@@ -19,9 +19,11 @@ if (!shell.includes('<div id="root"></div>')) throw new Error('dist/index.html h
 
 const server = await createServer({ server: { middlewareMode: true }, appType: 'custom', logLevel: 'error' });
 const { render } = await server.ssrLoadModule('/src/entry-server.tsx');
+const { INITIAL_DAY } = await server.ssrLoadModule('/src/hooks/useToday.ts');
 
 // data-path records which URL the markup was rendered for; main.tsx only hydrates when it matches.
-const page = (head, html, path) => shell.replace('</head>', `    ${head}\n  </head>`).replace('<div id="root"></div>', `<div id="root" data-path="${path}">${html}</div>`);
+// data-today records the day it was rendered for; src/hooks/useToday.ts starts hydration from the same day.
+const page = (head, html, path) => shell.replace('</head>', `    ${head}\n  </head>`).replace('<div id="root"></div>', `<div id="root" data-path="${path}" data-today="${INITIAL_DAY}">${html}</div>`);
 
 let ok = 0;
 const failed = [];

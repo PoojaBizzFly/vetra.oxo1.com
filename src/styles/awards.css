@@ -210,6 +210,7 @@
 .vaw-dl-sm .wide { grid-column: 1 / -1; }
 .vaw-dl-sm dd { font-size: .82rem; }
 .vaw-dl-sm .wide dd { font-weight: 500; color: var(--ink-2); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.vaw-dl { align-content: start; } /* few known details: rows stay together instead of stretching */
 
 /* ── 3D chain: mover (drag) > tilt (pointer) > flipper (flip) > faces ── */
 .vaw-mover { flex: 1; display: flex; min-width: 0; transform-style: preserve-3d; touch-action: pan-y; cursor: grab; -webkit-user-select: none; user-select: none;

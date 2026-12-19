@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { ExternalLink } from 'lucide-react';
-import { awardAnchor, type Award } from '../../data/awards';
+import { awardAnchor, awardIssuer, type Award } from '../../data/awards';
 import { AwardEmblem } from './AwardEmblem';
 import { cn } from '../../lib/utils';
 
@@ -39,6 +39,7 @@ export function AwardShowcase({ awards }: { awards: Award[] }) {
     <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
       {awards.map((a) => {
         const on = active === a.slug;
+        const issuer = awardIssuer(a);
         return (
           <li key={a.slug} id={awardAnchor(a.slug)} className="scroll-mt-24">
             <article
@@ -66,14 +67,16 @@ export function AwardShowcase({ awards }: { awards: Award[] }) {
               </div>
               <p className="relative mt-5 font-mono text-3xl font-bold leading-none tracking-tight text-slate-900 dark:text-white">{a.shortMetric}</p>
               <h3 className="relative mt-3 text-base font-semibold leading-snug text-slate-900 dark:text-white">{a.title}</h3>
-              <p className="relative mt-2 flex-1 text-sm leading-6 text-slate-600 dark:text-slate-300">{a.summary}</p>
-              <dl className="relative mt-5 grid grid-cols-2 gap-3 border-t border-amber-200/70 pt-4 text-[13px] dark:border-amber-500/20">
-                <div><dt className="text-[10.5px] font-bold uppercase tracking-[0.1em] text-slate-500 dark:text-slate-400">Issued by</dt><dd className="mt-0.5 font-medium text-slate-900 dark:text-white">{a.issuer}</dd></div>
-                <div><dt className="text-[10.5px] font-bold uppercase tracking-[0.1em] text-slate-500 dark:text-slate-400">Verification ID</dt><dd className="mt-0.5 font-mono text-amber-700 dark:text-amber-300">{a.verificationId ?? 'On the certificate'}</dd></div>
-              </dl>
+              {a.summary && <p className="relative mt-2 flex-1 text-sm leading-6 text-slate-600 dark:text-slate-300">{a.summary}</p>}
+              {(issuer || a.verificationId) && (
+                <dl className="relative mt-5 grid grid-cols-2 gap-3 border-t border-amber-200/70 pt-4 text-[13px] dark:border-amber-500/20">
+                  {issuer && <div><dt className="text-[10.5px] font-bold uppercase tracking-[0.1em] text-slate-500 dark:text-slate-400">Issued by</dt><dd className="mt-0.5 font-medium text-slate-900 dark:text-white">{issuer}</dd></div>}
+                  {a.verificationId && <div><dt className="text-[10.5px] font-bold uppercase tracking-[0.1em] text-slate-500 dark:text-slate-400">Verification ID</dt><dd className="mt-0.5 font-mono text-amber-700 dark:text-amber-300">{a.verificationId}</dd></div>}
+                </dl>
+              )}
               {a.proofUrl && (
                 <a href={a.proofUrl} target="_blank" rel="noopener noreferrer" className="focus-ring relative mt-4 inline-flex items-center gap-1 self-start rounded text-[13px] font-semibold text-amber-700 hover:underline dark:text-amber-300">
-                  Verify on {a.issuer} <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                  {issuer ? `Verify on ${issuer}` : 'Verify this award'} <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
                 </a>
               )}
             </article>

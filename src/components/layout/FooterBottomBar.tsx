@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { FooterPaymentBadges } from '../ui/PaymentIcons';
+import { useToday } from '../../hooks/useToday';
 import { useT } from '../../i18n';
 import { cn } from '../../lib/utils';
 
@@ -22,6 +23,7 @@ export const FOOTER_BOTTOM_LINKS = [
  */
 export function FooterBottomBar({ containerClassName = 'container-x' }: { containerClassName?: string }) {
   const t = useT();
+  const currentYear = useToday().slice(0, 4);
   return (
     <div data-footer-bar className="footer-bar relative bg-transparent">
       <div className={containerClassName}>
@@ -29,9 +31,9 @@ export function FooterBottomBar({ containerClassName = 'container-x' }: { contai
       </div>
       <div className="border-t border-line">
         <div className={cn(containerClassName, 'grid grid-cols-1 justify-items-center gap-2 py-3.5 text-center text-[13px] leading-5 xl:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] xl:items-center xl:gap-8')}>
-          {/* Left: copyright, year from the current date. Phones stack: links · copyright · credit. */}
-          <p className="footer-text order-2 m-0 xl:order-none xl:justify-self-start" suppressHydrationWarning>
-            © {new Date().getFullYear()} Vetra. {t('All rights reserved.')}
+          {/* Left: copyright, year from today's date (useToday), so it rolls over by itself. Phones stack: links · copyright · credit. */}
+          <p className="footer-text order-2 m-0 xl:order-none xl:justify-self-start">
+            © {currentYear} Vetra. {t('All rights reserved.')}
           </p>
           <p className="order-3 m-0 font-semibold text-fg xl:order-none">
             {t('Made with')}{' '}

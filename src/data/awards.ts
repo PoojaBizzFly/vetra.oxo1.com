@@ -9,7 +9,9 @@ import { canonicalAliasPath } from '../lib/routeAlias';
  * or when VITE_SHOW_PLACEHOLDER_AWARDS=true is set for a preview build. In a normal production build they are
  * hidden, and the home section disappears until at least one real award is listed.
  *
- * To add a real award: replace a placeholder with the real details, remove `placeholder: true`, and set
+ * Never type a stand-in ("Issuer A", "TBD") for a detail that is not confirmed: leave the field out and its line is
+ * not rendered. To add a real award: replace a placeholder with the real details, add issuer, summary and
+ * verificationId, remove `placeholder: true`, and set
  * `proofUrl` to the page on the issuer's own site that verifies it.
  */
 
@@ -22,12 +24,12 @@ export interface Award {
   /** Short honour label, e.g. "Winner", "Leader", "Top Rated". */
   badge: string;
   year: number;
-  /** Issuing organisation or platform. */
-  issuer: string;
+  /** Issuing organisation or platform, once confirmed. Render it through awardIssuer(), never directly. */
+  issuer?: string;
   /** The headline figure on the card, e.g. "4.8 / 5", "Top 10", "98% CSAT". */
   shortMetric: string;
-  /** One or two sentences: what it was awarded for. */
-  summary: string;
+  /** One or two sentences: what it was awarded for. Left out until confirmed. */
+  summary?: string;
   /** Certificate or listing ID shown on /recognition. */
   verificationId?: string;
   /** Link that verifies the award on the issuer's own site (real awards). */
@@ -49,10 +51,7 @@ export const AWARDS_DATA: Award[] = [
     title: 'Top Rated Analytics Platform',
     badge: 'Winner',
     year: 2026,
-    issuer: 'Placeholder Issuer A',
     shortMetric: '4.8 / 5',
-    summary: 'Sample award. Replace with your real award: who gave it, for what and when.',
-    verificationId: 'PH-0001',
     icon: 'trophy',
     placeholder: true,
   },
@@ -61,10 +60,7 @@ export const AWARDS_DATA: Award[] = [
     title: 'Best AI Workflow Automation',
     badge: 'Leader',
     year: 2026,
-    issuer: 'Placeholder Issuer B',
     shortMetric: 'Top 10',
-    summary: 'Sample award. Replace with your real award: who gave it, for what and when.',
-    verificationId: 'PH-0002',
     icon: 'laurel',
     placeholder: true,
   },
@@ -73,10 +69,7 @@ export const AWARDS_DATA: Award[] = [
     title: 'Customer Choice Award',
     badge: 'Top Rated',
     year: 2026,
-    issuer: 'Placeholder Issuer C',
     shortMetric: '98% CSAT',
-    summary: 'Sample award. Replace with your real award: who gave it, for what and when.',
-    verificationId: 'PH-0003',
     icon: 'star',
     placeholder: true,
   },
@@ -92,6 +85,14 @@ export const SHOW_PLACEHOLDER_AWARDS = (import.meta.env.DEV && !import.meta.env.
 /** The awards that may be shown on this build: real ones always, placeholders only per the honesty rule. */
 export function visibleAwards(): Award[] {
   return AWARDS_DATA.filter((a) => !a.placeholder || SHOW_PLACEHOLDER_AWARDS);
+}
+
+const STAND_IN = /^(?:(?:placeholder|sample|dummy)\b.*|(?:issuer|assurer)(?:\s+\w)?|tbd|tba|n\/a|none|unknown|unverified)$/i;
+
+/** The issuer to show, or null when it is missing, a stand-in ("Issuer A", "TBD") or on an unverified sample entry. */
+export function awardIssuer(a: Pick<Award, 'issuer' | 'placeholder'>): string | null {
+  const name = a.issuer?.trim();
+  return name && !a.placeholder && !STAND_IN.test(name) ? name : null;
 }
 
 /** Element id of an award's card on /recognition. */

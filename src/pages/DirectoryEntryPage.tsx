@@ -15,6 +15,8 @@ import { cn } from '../lib/utils';
 import { ARCH_ENTRIES, CATEGORY_COPY, getArchEntry, metaDescription, type ArchEntry, type CategoryCopy } from '../data/siteArchitecture';
 import NotFoundPage from './NotFoundPage';
 import { TRIAL_LABEL } from '../data/plans.config';
+import { seasonRunForPath } from '../data/deals';
+import { IST_TIME_ZONE } from '../lib/istDate';
 
 /**
  * One renderer for every generated page in the site architecture manifest (data/siteArchitecture.ts).
@@ -281,24 +283,18 @@ function PromoSteps({ entry, copy }: { entry: ArchEntry; copy: CategoryCopy }) {
   );
 }
 
-/** Next start date for campaigns tied to a calendar day; null for always-on or invitation-only campaigns. */
+/** Next date of a campaign page that has no window in data/deals.ts (those use seasonRunForPath); null for always-on or invitation-only campaigns. */
 function campaignDate(slug: string, now: Date): Date | null {
   const y = now.getFullYear();
   const fixed: Record<string, [number, number]> = {
-    christmas: [11, 25], 'new-year': [0, 1], 'boxing-day': [11, 26], 'valentines-day': [1, 14], halloween: [9, 31],
-    '11-11-singles-day': [10, 11], 'year-end-clearance': [11, 20], 'spring-sale': [2, 20], 'summer-sale': [5, 21], 'world-productivity-day': [5, 20],
+    halloween: [9, 31], '11-11-singles-day': [10, 11], 'world-productivity-day': [5, 20],
   };
   const build = (year: number): Date | null => {
     if (fixed[slug]) return new Date(year, fixed[slug][0], fixed[slug][1]);
-    if (slug === 'black-friday' || slug === 'cyber-monday') {
+    if (slug === 'cyber-monday') {
       const nov1 = new Date(year, 10, 1);
       const thanksgiving = 1 + ((4 - nov1.getDay() + 7) % 7) + 21;
-      return new Date(year, 10, thanksgiving + (slug === 'black-friday' ? 1 : 4));
-    }
-    if (slug === 'easter') { // anonymous Gregorian algorithm
-      const a = year % 19, b = Math.floor(year / 100), c = year % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3);
-      const h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, mm = Math.floor((a + 11 * h + 22 * l) / 451);
-      return new Date(year, Math.floor((h + l - 7 * mm + 114) / 31) - 1, ((h + l - 7 * mm + 114) % 31) + 1);
+      return new Date(year, 10, thanksgiving + 4);
     }
     return null;
   };
@@ -312,11 +308,15 @@ function OfferCard({ entry }: { entry: ArchEntry }) {
   // The countdown only renders after mount, so the prerendered HTML and hydration always match (fixed-width cells: no layout shift).
   const [now, setNow] = useState<Date | null>(null);
   useEffect(() => { setNow(new Date()); const t = setInterval(() => setNow(new Date()), 1000); return () => clearInterval(t); }, []);
-  const start = now ? campaignDate(entry.slug, now) : null;
-  const live = Boolean(now && start && now >= start);
-  const ms = now && start ? Math.max(0, start.getTime() - now.getTime()) : 0;
+  // Same window as the footer, the Offers pop-up and /deals when the campaign is scheduled in data/deals.ts.
+  const run = now ? seasonRunForPath(entry.path, now.getTime()) : null;
+  const start = run?.startsAt ?? (now ? campaignDate(entry.slug, now) : null);
+  const live = run ? run.active : Boolean(now && start && now >= start);
+  const target = run?.active ? run.endsAt : start;
+  const ms = now && target ? Math.max(0, target.getTime() - now.getTime()) : 0;
+  const longDate = (d: Date) => d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: run ? IST_TIME_ZONE : undefined });
   const parts = [['Days', Math.floor(ms / 86400000)], ['Hours', Math.floor(ms / 3600000) % 24], ['Min', Math.floor(ms / 60000) % 60], ['Sec', Math.floor(ms / 1000) % 60]] as const;
-  const timed = entry.slug !== 'secret-deal' && entry.slug !== 'lifetime-deal' && entry.slug !== 'flash-sale' && entry.slug !== 'anniversary' && entry.slug !== 'founders-day' && entry.slug !== 'back-to-business' && entry.slug !== 'startup-small-business';
+  const timed = entry.slug !== 'secret-deal' && entry.slug !== 'lifetime-deal' && entry.slug !== 'flash-sale' && entry.slug !== 'anniversary' && entry.slug !== 'founders-day' && entry.slug !== 'startup-small-business';
   return (
     <div className="dx-offer-card relative overflow-hidden rounded-3xl border border-line bg-card p-6 shadow-xl shadow-indigo-900/10">
       <span className="dx-shimmer inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold text-white"><Sparkles className="h-3.5 w-3.5" /> {live ? 'Live now' : timed ? 'Coming up' : entry.slug === 'secret-deal' ? 'Invitation only' : 'Limited campaign'}</span>
@@ -324,7 +324,7 @@ function OfferCard({ entry }: { entry: ArchEntry }) {
       <p className="mt-1 text-sm text-muted">{entry.topics.join(' · ')}</p>
       {timed ? (
         <div className="mt-6" aria-live="off">
-          <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.12em] text-subtle"><Clock className="h-3.5 w-3.5" /> {live ? 'Running today' : `Starts ${start ? start.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) : 'soon'}`}</p>
+          <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.12em] text-subtle"><Clock className="h-3.5 w-3.5" /> {run?.active ? `Ends ${longDate(new Date(run.endsAt.getTime() - 1))}` : live ? 'Running today' : `Starts ${start ? longDate(start) : 'soon'}`}</p>
           <div className="mt-3 grid grid-cols-4 gap-2">
             {parts.map(([l, v]) => (
               <div key={l} className="rounded-xl border border-line bg-card-2/60 px-2 py-3 text-center">
