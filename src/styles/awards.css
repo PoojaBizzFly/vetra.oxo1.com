@@ -272,3 +272,27 @@
   .vaw-spot, .vaw-foil { display: none; }
   .vaw-ex i { transform: none; }
 }
+
+/* ══ Empty state (no verified award yet): centred head + one wide card with three empty medal slots ══
+   Same design as the /recognition empty state (recognition.css .rc-empty), in this section's own tokens. */
+.vaw-empty-head { max-width: 42rem; margin: 0 auto clamp(2rem, 1.5rem + 1.5vw, 2.5rem); text-align: center; }
+.vaw-empty-head .vaw-sub { margin: 0 auto; max-width: 36rem; }
+.vaw-eyebrow-lines > span { width: 24px; height: 1px; background: currentColor; }
+.vaw-empty { display: grid; gap: 28px; align-items: center; max-width: 94rem; margin: 0 auto; padding: 36px 20px; border-radius: 28px; text-align: center;
+  border: 1px solid var(--line); background: radial-gradient(60% 90% at 50% 0%, rgb(242 201 107 / .12), transparent 70%), var(--card);
+  box-shadow: 0 24px 50px -34px var(--shadow); }
+@media (min-width: 900px) { .vaw-empty { grid-template-columns: 1.1fr 1fr; padding: 48px; text-align: left; } }
+.vaw-slots { display: flex; justify-content: center; gap: clamp(12px, 3vw, 28px); }
+.vaw-slot { position: relative; width: clamp(76px, 20vw, 116px); aspect-ratio: 1; border-radius: 50%; overflow: hidden;
+  background: radial-gradient(circle at 35% 30%, #ffffff, #f1f5f9); box-shadow: inset 0 0 0 1px var(--line), inset 0 6px 14px rgb(0 0 0 / .06), 0 14px 26px -18px var(--shadow); }
+.dark .vaw-slot { background: radial-gradient(circle at 35% 30%, #1e293b, #0f172a); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .08), inset 0 6px 14px rgb(0 0 0 / .3); }
+.vaw-slot:nth-child(2) { transform: translateY(-10px); }
+.vaw-slot-ring { position: absolute; inset: 14%; border-radius: 50%; border: 1.5px dashed color-mix(in srgb, var(--gold-d) 45%, transparent); }
+.dark .vaw-slot-ring { border-color: rgb(251 191 36 / .4); }
+.vaw-slot-shimmer { position: absolute; inset: 0; background: linear-gradient(110deg, transparent 30%, rgb(255 255 255 / .45) 50%, transparent 70%); background-size: 250% 100%; animation: rc-shimmer 3.2s linear infinite; }
+.dark .vaw-slot-shimmer { background-image: linear-gradient(110deg, transparent 30%, rgb(255 255 255 / .08) 50%, transparent 70%); }
+.vaw-slot:nth-child(2) .vaw-slot-shimmer { animation-delay: .4s; } .vaw-slot:nth-child(3) .vaw-slot-shimmer { animation-delay: .8s; }
+.vaw-empty-copy h3 { margin: 0 0 10px; color: var(--ink); font-size: clamp(20px, 2.2vw, 26px); font-weight: 750; line-height: 1.2; letter-spacing: -.015em; }
+.vaw-empty-copy p { max-width: 46ch; margin: 0 auto 1.25rem; color: var(--ink-2); line-height: 1.65; }
+@media (min-width: 900px) { .vaw-empty-copy p { margin-inline: 0; } }
+@media (prefers-reduced-motion: reduce) { .vaw-slot-shimmer { animation: none; } }

@@ -5,9 +5,9 @@ import { canonicalAliasPath } from '../lib/routeAlias';
  * Edit this one array to swap awards: no layout code needs to change.
  *
  * HONESTY RULE: the entries below are PLACEHOLDERS (`placeholder: true`). Vetra never claims awards it has
- * not earned (see data/recognition.ts), so placeholder awards are shown only in development (`npm run dev`)
- * or when VITE_SHOW_PLACEHOLDER_AWARDS=true is set for a preview build. In a normal production build they are
- * hidden, and the home section disappears until at least one real award is listed.
+ * not earned (see data/recognition.ts), so placeholder awards are shown only when VITE_SHOW_PLACEHOLDER_AWARDS=true
+ * is set (a preview build or `npm run dev`). Otherwise they are hidden, and the home section and /recognition show the
+ * "Verified Awards Will Appear Here" empty state until at least one real award is listed.
  *
  * Never type a stand-in ("Issuer A", "TBD") for a detail that is not confirmed: leave the field out and its line is
  * not rendered. To add a real award: replace a placeholder with the real details, add issuer, summary and
@@ -76,11 +76,10 @@ export const AWARDS_DATA: Award[] = [
 ];
 
 /**
- * True in the browser under `npm run dev`, or in any build with VITE_SHOW_PLACEHOLDER_AWARDS=true.
- * `!SSR` matters: scripts/prerender.mjs renders pages through a Vite dev server (DEV is true there), and the
- * prerendered HTML must match the production client, which hides placeholders.
+ * True only with VITE_SHOW_PLACEHOLDER_AWARDS=true (dev server or build). The prerender (scripts/prerender.mjs) and the
+ * browser read the same flag, so the static HTML and hydration always agree.
  */
-export const SHOW_PLACEHOLDER_AWARDS = (import.meta.env.DEV && !import.meta.env.SSR) || import.meta.env.VITE_SHOW_PLACEHOLDER_AWARDS === 'true';
+export const SHOW_PLACEHOLDER_AWARDS = import.meta.env.VITE_SHOW_PLACEHOLDER_AWARDS === 'true';
 
 /** The awards that may be shown on this build: real ones always, placeholders only per the honesty rule. */
 export function visibleAwards(): Award[] {

@@ -12,7 +12,7 @@ import { FooterHeading } from './FooterHeading';
 const CATEGORY = Object.fromEntries(ARCH_DIRECTORY.flatMap((g) => g.categories).map((c) => [c.category, c.entries]));
 const pick = (...categories: string[]): ArchEntry[] => categories.flatMap((c) => CATEGORY[c] ?? []);
 
-interface Group { title: string; entries: ArchEntry[]; deals?: boolean; /** Starts a new column on desktop (5 columns). */ col?: boolean }
+interface Group { title: string; entries: ArchEntry[]; /** Site routes listed after the entries, in the same style. */ links?: { label: string; to: string }[]; deals?: boolean; /** Starts a new column on desktop (5 columns). */ col?: boolean }
 
 /**
  * Section 2: the fixed standard. Groups in the standard order; `col` marks the first group of each of the
@@ -38,7 +38,7 @@ const GROUPS: Group[] = [
   // Column 4
   { title: 'Customer Ecosystem', entries: pick('Customer Ecosystem'), col: true },
   { title: 'Business Ecosystem', entries: pick('Business Ecosystem') },
-  { title: 'Technology Ecosystem', entries: pick('Technology Ecosystem') },
+  { title: 'Technology Ecosystem', entries: pick('Technology Ecosystem'), links: [{ label: 'API Integration', to: '/sdks' }] },
   // Column 5
   { title: 'Corporate Ecosystem', entries: pick('Corporate Ecosystem'), col: true },
   // Deals: only offers that are live now or scheduled, from the shared evaluator in data/deals.ts.
@@ -58,6 +58,11 @@ function GroupNav({ group }: { group: Group }) {
             <Link to={e.path} className={linkCls} title={e.urlFormat}>
               {e.title}
             </Link>
+          </li>
+        ))}
+        {group.links?.map((l) => (
+          <li key={l.to}>
+            <Link to={l.to} className={linkCls}>{l.label}</Link>
           </li>
         ))}
       </ul>

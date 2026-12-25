@@ -5,18 +5,17 @@ import { useT } from '../../i18n';
 import { cn } from '../../lib/utils';
 
 
-/** The four standard bottom-bar links, in this exact order, separated by "·". */
+/** The bottom-bar links, in this exact order, separated by "·". (API Integration lives in the footer's Technology Ecosystem group.) */
 export const FOOTER_BOTTOM_LINKS = [
   { label: 'Privacy Policy', to: '/legal/privacy' },
   { label: 'Terms and Conditions', to: '/legal/terms' },
-  { label: 'API Integration', to: '/sdks' },
   { label: 'Sitemap', to: '/resources/sitemap' },
 ] as const;
 
 /**
  * The bottom of every footer (site footer and /landing_page footer), so both render the same thing:
  * row 1 is "WE ACCEPT" + the card badges, centred, with no line above it; one divider; row 2 is a
- * 3-part grid (copyright · "Made with mengo.si" · the four links) that stacks centred below xl.
+ * 3-part grid (copyright · "Made with mengo.si" · the links) that stacks centred below xl.
  * No background of its own: it sits on the parent footer's surface (site footer and /landing_page alike).
  * `data-footer-bar` lets the floating chat/scroll buttons and the deals dock lift above it.
  * `containerClassName` only sets the horizontal edges, so the bar lines up with the columns above it.

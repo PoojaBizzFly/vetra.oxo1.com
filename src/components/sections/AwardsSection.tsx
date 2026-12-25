@@ -24,7 +24,7 @@ export function AwardsSection() {
   const awards = visibleAwards();
   const ref = useRef<HTMLElement>(null);
   useSectionMotion(ref);
-  if (!awards.length) return null; // nothing to show on this build (see the honesty rule in data/awards.ts)
+  if (!awards.length) return <AwardsEmpty sectionRef={ref} />; // no verified award yet (see the honesty rule in data/awards.ts)
 
   const [flag, ...rest] = awards;
   const years = awards.map((a) => a.year);
@@ -55,6 +55,36 @@ export function AwardsSection() {
           <AwardCard award={flag} index={0} flagship />
           {rest.map((a, i) => <AwardCard key={a.slug} award={a} index={i + 1} />)}
         </ul>
+      </div>
+    </section>
+  );
+}
+
+/**
+ * No verified award yet: centred heading and intro, then one wide card with three empty medal slots beside
+ * "Verified Awards Will Appear Here" (the same empty state as /recognition). Keeps the section's id, gold heading
+ * underline and link to the recognition page.
+ */
+function AwardsEmpty({ sectionRef }: { sectionRef: React.RefObject<HTMLElement | null> }) {
+  return (
+    <section ref={sectionRef} className="vaw" id="awards" aria-labelledby="vaw-h" data-home-awards data-empty>
+      <span className="vaw-amb" aria-hidden="true" />
+      <div className="vaw-wrap">
+        <header className="vaw-empty-head">
+          <p className="vaw-eyebrow vaw-eyebrow-lines"><span aria-hidden="true" />Awards &amp; Recognition<span aria-hidden="true" /></p>
+          <h2 id="vaw-h">Recognised for <span className="vaw-ex">excellence<i aria-hidden="true" /></span></h2>
+          <p className="vaw-sub">Awards appear here only after they are issued and can be checked on the issuing platform.</p>
+        </header>
+        <div className="vaw-empty">
+          <div className="vaw-slots" aria-hidden="true">
+            {[0, 1, 2].map((i) => <span key={i} className="vaw-slot"><span className="vaw-slot-ring" /><span className="vaw-slot-shimmer" /></span>)}
+          </div>
+          <div className="vaw-empty-copy">
+            <h3>Verified Awards Will Appear Here</h3>
+            <p>These places are reserved for recognition Vetra earns. Each award will be shown with its year and a link to verify it.</p>
+            <Link className="vaw-cta" to={recognitionHref()}>Explore All Recognition<span aria-hidden="true">→</span></Link>
+          </div>
+        </div>
       </div>
     </section>
   );

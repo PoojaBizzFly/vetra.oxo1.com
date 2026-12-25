@@ -2,7 +2,7 @@ import { useInView } from 'framer-motion';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 
 /**
- * Section wrapper: eyebrow, heading, intro, hairline divider and alternating surface.
+ * Section wrapper: centred eyebrow (a line on each side), heading, intro, hairline divider and alternating surface.
  * After hydration, a section that starts below the screen is "armed" (hidden) and revealed with a
  * staggered rise once it scrolls into view. Without JavaScript, or for sections already on screen,
  * nothing is ever hidden. All motion is disabled under prefers-reduced-motion (recognition.css).
@@ -19,7 +19,7 @@ export function RecognitionSection({ id, eyebrow, title, intro, tone = 'plain', 
     <section ref={ref} id={id} className={`rc-section rc-tone-${tone}`} data-armed={armed ? '' : undefined} data-inview={inView ? '' : undefined} aria-labelledby={`${id}-h`}>
       <div className="rc-wrap">
         <header className="rc-section-head">
-          {eyebrow && <p className="rc-eyebrow"><span aria-hidden="true" />{eyebrow}</p>}
+          {eyebrow && <p className="rc-eyebrow"><span aria-hidden="true" />{eyebrow}<span aria-hidden="true" /></p>}
           <h2 id={`${id}-h`}>{title}</h2>
           {intro && <p className="rc-intro">{intro}</p>}
         </header>
