@@ -31,7 +31,7 @@ const PERKS = [
 ];
 
 export default function CareersPage() {
-  usePageMeta('Careers at Vetra', 'Join Vetra and build the behaviour insights layer for modern software. Remote-friendly engineering, product, design, sales and marketing roles worldwide.', { keywords: ['vetra careers', 'analytics jobs', 'remote engineering jobs'] });
+  usePageMeta('Careers at Vozango', 'Join Vozango and build the behaviour insights layer for modern software. Remote-friendly engineering, product, design, sales and marketing roles worldwide.', { keywords: ['vozango careers', 'analytics jobs', 'remote engineering jobs'] });
   const { openLead } = useModals();
   const [dept, setDept] = useState('All');
   const [q, setQ] = useState('');

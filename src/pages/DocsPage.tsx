@@ -18,20 +18,20 @@ const SECTION_ICON: Record<DocSection, typeof BookOpen> = {
 };
 
 export default function DocsPage() {
-  usePageMeta('Developer Documentation', 'Vetra developer docs: 5-minute quickstart, SDK guides for 70+ frameworks, REST API reference, error codes, tutorials, changelog and engineering blog.', { keywords: ['analytics sdk docs', 'event tracking api', 'developer documentation'] });
+  usePageMeta('Developer Documentation', 'Vozango developer docs: 5-minute quickstart, SDK guides for 70+ frameworks, REST API reference, error codes, tutorials, changelog and engineering blog.', { keywords: ['analytics sdk docs', 'event tracking api', 'developer documentation'] });
   const { openSearch } = useModals();
   const api = docsBySection('API Reference');
   return (
     <>
-      <PageHero crumbs={[{ label: 'Docs' }]} eyebrow={`${docsData.length} Pages Of Documentation`} title={<>Vetra <span className="text-gradient">Developer Docs</span></>}
-        subtitle="Everything you need to add tracking, query data and automate with Vetra, from a 5-minute quickstart to the full REST API reference.">
+      <PageHero crumbs={[{ label: 'Docs' }]} eyebrow={`${docsData.length} Pages Of Documentation`} title={<>Vozango <span className="text-gradient">Developer Docs</span></>}
+        subtitle="Everything you need to add tracking, query data and automate with Vozango, from a 5-minute quickstart to the full REST API reference.">
         <div className="flex max-w-xl flex-col gap-3 sm:flex-row">
           <button onClick={openSearch} className="flex h-12 flex-1 items-center gap-3 rounded-xl border border-line bg-card px-4 text-left text-sm text-subtle hover:border-brand/50">
             Search the docs… <kbd className="ml-auto rounded border border-line px-1.5 py-0.5 font-mono text-[10px]">Ctrl K</kbd>
           </button>
           <Link to="/docs/quickstart-in-5-minutes" className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-brand to-cobalt px-5 text-sm font-semibold text-white">Quickstart <ArrowRight className="h-4 w-4" /></Link>
         </div>
-        <CopyCommand command="npm install @vetra/analytics-sdk" className="mt-4 max-w-xl" />
+        <CopyCommand command="npm install @vozango/analytics-sdk" className="mt-4 max-w-xl" />
       </PageHero>
 
       <section className="container-x">
@@ -69,7 +69,7 @@ export default function DocsPage() {
           ))}
         </div>
       </section>
-      <DeepDive kind="platform" name="the Vetra platform" topic="developer" slug="hub-docs" scene="stack" />
+      <DeepDive kind="platform" name="the Vozango platform" topic="developer" slug="hub-docs" scene="stack" />
     </>
   );
 }

@@ -12,14 +12,14 @@ const SERVICES = ['Event Collection API', 'Analytics Query API', 'Dashboard Web 
 const REGIONS = [['EU (Frankfurt)', '3.9ms'], ['US (Virginia)', '4.1ms'], ['India (Mumbai)', '4.6ms'], ['APAC (Singapore)', '5.2ms']];
 
 export default function StatusPage() {
-  usePageMeta('System Status', 'Real-time status, uptime history and incident reports for every Vetra service: event collection API, dashboards, alerts, webhooks and warehouse sync.');
+  usePageMeta('System Status', 'Real-time status, uptime history and incident reports for every Vozango service: event collection API, dashboards, alerts, webhooks and warehouse sync.');
   const bars = useMemo(() => SERVICES.map((s) => {
     const rnd = seeded(hash(s));
     return Array.from({ length: 90 }, () => { const r = rnd(); return r > 0.985 ? 'degraded' : 'ok'; });
   }), []);
   return (
     <>
-      <PageHero crumbs={[{ label: 'Status' }]} title="System Status" subtitle="Live health of every Vetra service and region. Subscribe in Slack or via RSS for updates." />
+      <PageHero crumbs={[{ label: 'Status' }]} title="System Status" subtitle="Live health of every Vozango service and region. Subscribe in Slack or via RSS for updates." />
       <section className="container-x max-w-5xl">
         <Reveal className="flex items-center gap-4 rounded-2xl border border-growth/30 bg-growth/10 p-5">
           <span className="pulse-dot h-3 w-3 rounded-full bg-growth text-growth" />

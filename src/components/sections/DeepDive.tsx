@@ -183,7 +183,7 @@ const LABELS: Record<DeepSection, string> = {
 export interface NextLink { label: string; to: string; desc: string; icon?: IconName }
 const DEFAULT_NEXT: NextLink[] = [
   { label: 'Quickstart in 5 minutes', to: '/docs/quickstart-in-5-minutes', desc: 'Install the SDK and send your first event.', icon: 'rocket' },
-  { label: 'Explore the live demo', to: '/analytics', desc: 'Click through a real Vetra workspace.', icon: 'dashboard' },
+  { label: 'Explore the live demo', to: '/analytics', desc: 'Click through a real Vozango workspace.', icon: 'dashboard' },
   { label: 'Browse 70+ integrations', to: '/sdks', desc: 'Connect your stack in minutes.', icon: 'plug' },
   { label: 'Find your plan', to: '/pricing', desc: 'Monthly plans with a free trial.', icon: 'banknote' },
 ];
@@ -397,13 +397,13 @@ export function DeepDive({ kind, name, topic, slug, scene, sections = ALL, omit 
                 <table className="w-full min-w-[460px] text-sm">
                   <caption className="sr-only">Performance benchmarks compared with an industry baseline</caption>
                   <thead className="bg-card-2 text-left text-xs text-subtle">
-                    <tr><th className="px-4 py-3 font-medium">Metric</th><th className="px-4 py-3 text-right font-medium">Vetra</th><th className="px-4 py-3 text-right font-medium">Industry baseline</th></tr>
+                    <tr><th className="px-4 py-3 font-medium">Metric</th><th className="px-4 py-3 text-right font-medium">Vozango</th><th className="px-4 py-3 text-right font-medium">Industry baseline</th></tr>
                   </thead>
                   <tbody>
                     {d.benchmarks.map((b) => (
                       <tr key={b.metric} className="border-t border-line">
                         <td className="px-4 py-3 text-muted">{b.metric}</td>
-                        <td className="px-4 py-3 text-right font-mono font-semibold text-fg">{b.vetra}</td>
+                        <td className="px-4 py-3 text-right font-mono font-semibold text-fg">{b.vozango}</td>
                         <td className="px-4 py-3 text-right font-mono text-subtle">{b.baseline}</td>
                       </tr>
                     ))}
@@ -425,18 +425,18 @@ export function DeepDive({ kind, name, topic, slug, scene, sections = ALL, omit 
 
         {has('comparison') && (
           <section className="container-x">
-            <Heading id={sid('comparison')} eyebrow="Comparison & Best Practices" title="How Vetra compares" />
+            <Heading id={sid('comparison')} eyebrow="Comparison & Best Practices" title="How Vozango compares" />
             <div className="mt-8 overflow-x-auto rounded-2xl border border-line">
               <table className="w-full min-w-[620px] text-sm">
-                <caption className="sr-only">Vetra compared with manual tagging and legacy analytics</caption>
+                <caption className="sr-only">Vozango compared with manual tagging and legacy analytics</caption>
                 <thead className="bg-card-2 text-left text-xs text-subtle">
-                  <tr><th className="px-4 py-3 font-medium">Capability</th><th className="px-4 py-3 font-medium text-fg">Vetra</th><th className="px-4 py-3 font-medium">Manual tagging</th><th className="px-4 py-3 font-medium">Legacy analytics</th></tr>
+                  <tr><th className="px-4 py-3 font-medium">Capability</th><th className="px-4 py-3 font-medium text-fg">Vozango</th><th className="px-4 py-3 font-medium">Manual tagging</th><th className="px-4 py-3 font-medium">Legacy analytics</th></tr>
                 </thead>
                 <tbody>
                   {d.comparison.map((c) => (
                     <tr key={c.capability} className="border-t border-line">
                       <td className="px-4 py-3 text-muted">{c.capability}</td>
-                      <td className="px-4 py-3 font-medium text-fg"><span className="inline-flex items-center gap-1.5"><Check className="h-4 w-4 shrink-0 text-growth" />{c.vetra}</span></td>
+                      <td className="px-4 py-3 font-medium text-fg"><span className="inline-flex items-center gap-1.5"><Check className="h-4 w-4 shrink-0 text-growth" />{c.vozango}</span></td>
                       <td className="px-4 py-3 text-subtle">{c.manual}</td>
                       <td className="px-4 py-3 text-subtle">{c.legacy}</td>
                     </tr>

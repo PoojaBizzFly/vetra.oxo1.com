@@ -5,10 +5,10 @@ import { lockScroll } from '../../lib/smoothScroll';
 import { Dash, dashUrl } from './Dash';
 import { TRIAL_DAYS, TRIAL_LABEL } from '../../data/plans.config';
 
-/* Promo popup for the /vetra landing page: shown once per browser session (sessionStorage), about 0.7s
+/* Promo popup for the /vozango landing page: shown once per browser session (sessionStorage), about 0.7s
    after load (or after the first-visit preloader closes). Closing it reveals the landing page underneath.
    Every point in it comes from the pricing plans and site copy. Ported from the design kit (Kit 1). */
-const KEY = 'vetra-promo-dismissed';
+const KEY = 'vozango-promo-dismissed';
 const EASE = [0.22, 1, 0.36, 1] as const;
 
 export function PromoPopup({ onExplore }: { onExplore: () => void }) {
@@ -34,8 +34,8 @@ export function PromoPopup({ onExplore }: { onExplore: () => void }) {
     if (!preloading) { show(); return () => window.clearTimeout(t); }
     const onExit = () => { window.clearTimeout(fail); show(); };
     const fail = window.setTimeout(onExit, 6000);
-    window.addEventListener('vetra:preloader-exit', onExit, { once: true });
-    return () => { window.removeEventListener('vetra:preloader-exit', onExit); window.clearTimeout(fail); window.clearTimeout(t); };
+    window.addEventListener('vozango:preloader-exit', onExit, { once: true });
+    return () => { window.removeEventListener('vozango:preloader-exit', onExit); window.clearTimeout(fail); window.clearTimeout(t); };
   }, []);
 
   const close = useCallback(() => {
@@ -90,7 +90,7 @@ export function PromoPopup({ onExplore }: { onExplore: () => void }) {
             exit={{ opacity: 0, y: reduced ? 0 : 16, scale: reduced ? 1 : 0.98 }}
             transition={{ duration: reduced ? 0.01 : 0.5, ease: EASE }}
           >
-            <button ref={closeRef} type="button" className="l7-pop-close" onClick={close} aria-label="Close and view the Vetra page">
+            <button ref={closeRef} type="button" className="l7-pop-close" onClick={close} aria-label="Close and view the Vozango page">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
             </button>
 
@@ -107,14 +107,14 @@ export function PromoPopup({ onExplore }: { onExplore: () => void }) {
             <div className="l7-pop-body">
               <div className="l7-pop-brand">
                 <LogoMark className="h-[34px] w-[34px] rounded-[10px]" />
-                <span>Vetra</span>
+                <span>Vozango</span>
                 <em>Activity Analytics</em>
               </div>
               <h2 id="l7-pop-title" className="l7-pop-title">
                 See every action and <span className="lpx-grad-text">automate what’s next</span>.
               </h2>
               <p id="l7-pop-desc" className="l7-pop-desc">
-                Vetra captures user activity automatically, explains behaviour with AI and triggers workflows in real time, with
+                Vozango captures user activity automatically, explains behaviour with AI and triggers workflows in real time, with
                 privacy built in from the first byte. Start with a {TRIAL_LABEL}.
               </p>
               <ul className="l7-pop-points">
@@ -124,7 +124,7 @@ export function PromoPopup({ onExplore }: { onExplore: () => void }) {
               </ul>
               <div className="l7-pop-actions">
                 <button type="button" className="l7-btn l7-btn-primary" onClick={() => { close(); onExplore(); }}>
-                  Explore Vetra
+                  Explore Vozango
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7" /></svg>
                 </button>
               </div>

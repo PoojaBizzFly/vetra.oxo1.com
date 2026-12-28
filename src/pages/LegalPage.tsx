@@ -11,7 +11,7 @@ import { TC } from '../lib/titleCase';
 export default function LegalPage() {
   const { slug = '' } = useParams();
   const page = getLegal(slug);
-  usePageMeta(page?.title ?? 'Not found', page ? `Read the Vetra ${page.title}: how we handle data, your rights and our obligations as your analytics provider.` : undefined, page ? {} : { noindex: true });
+  usePageMeta(page?.title ?? 'Not found', page ? `Read the Vozango ${page.title}: how we handle data, your rights and our obligations as your analytics provider.` : undefined, page ? {} : { noindex: true });
   if (!page) return <NotFoundPage />;
   return (
     <>

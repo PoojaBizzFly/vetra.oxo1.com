@@ -8,13 +8,13 @@ import { ENTRY_PLAN, TOP_PLAN, PAID_PLANS, PLAN_CURRENCY, PAID_PLAN_NAMES, TRIAL
 import { SOCIAL_LINKS } from '../data/site';
 
 export const SITE = {
-  name: 'Vetra',
-  brand: 'Vetra Activity Analytics',
+  name: 'Vozango',
+  brand: 'Vozango Activity Analytics',
   url: 'https://vetra.oxo1.com',
-  defaultTitle: 'Vetra: AI User Activity Analytics & Workflow Automation',
-  defaultDescription: 'Vetra captures every user action automatically, analyses behaviour with AI and triggers workflows in real time. 70+ SDKs, events in under 5ms, SOC 2 Type II.',
+  defaultTitle: 'Vozango: AI User Activity Analytics & Workflow Automation',
+  defaultDescription: 'Vozango captures every user action automatically, analyses behaviour with AI and triggers workflows in real time. 70+ SDKs, events in under 5ms, SOC 2 Type II.',
   image: 'https://vetra.oxo1.com/og-image.webp',
-  twitter: '@vetra',
+  twitter: '@vozango',
   baseKeywords: ['user activity analytics', 'behaviour analytics', 'product analytics', 'workflow automation', 'session replay', 'event tracking'],
 } as const;
 

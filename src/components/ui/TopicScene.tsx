@@ -124,7 +124,7 @@ function Hub() {
         nodes={[
           { id: 'core', x: 50, y: 50, content: (
             <div className="flex items-center gap-[2cqmin] rounded-[3cqmin] bg-gradient-to-br from-indigo-500 to-violet-600 px-[3.4cqmin] py-[2.6cqmin] text-white shadow-[0_2cqmin_5cqmin_-1cqmin_rgb(79_70_229/.6)]">
-              <Database className="h-[5cqmin] w-[5cqmin]" /><span className="text-[3.6cqmin] font-bold leading-tight">Vetra<br /><span className="font-normal opacity-80">event stream</span></span>
+              <Database className="h-[5cqmin] w-[5cqmin]" /><span className="text-[3.6cqmin] font-bold leading-tight">Vozango<br /><span className="font-normal opacity-80">event stream</span></span>
             </div>
           ) },
           ...APPS.map(([n, c], i) => ({ id: n, x: pos[i][0], y: pos[i][1], content: chip(n, c) })),
@@ -174,7 +174,7 @@ function Team() {
       </svg>
       <Depth z={30} className="relative mx-auto w-[64cqmin]">
         <Panel className="flex items-center justify-center gap-[2cqmin] px-[3cqmin] py-[2.4cqmin] text-[3.6cqmin] font-semibold">
-          <Users className="h-[4.6cqmin] w-[4.6cqmin] text-indigo-500" />One shared Vetra workspace
+          <Users className="h-[4.6cqmin] w-[4.6cqmin] text-indigo-500" />One shared Vozango workspace
         </Panel>
       </Depth>
     </div>

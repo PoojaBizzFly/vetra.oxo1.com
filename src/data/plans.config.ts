@@ -2,7 +2,7 @@ import catalogue from './plans.catalogue.json';
 
 /**
  * THE plan definition for the whole website (/pricing, the landing page, the calculator, chat answers and
- * every sentence that mentions a plan). It is generated from the Vetra app's own sign-up catalogue
+ * every sentence that mentions a plan). It is generated from the Vozango app's own sign-up catalogue
  * (plans.catalogue.json, refreshed by `npm run sync:plans` and checked on every build), so the plans a
  * visitor sees here are exactly the ones they can choose after Sign Up: same IDs, names, order, prices,
  * currency, billing cycle, limits and features. Do not hardcode plan names, prices or limits elsewhere.

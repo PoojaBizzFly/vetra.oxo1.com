@@ -11,7 +11,7 @@ import { DeepDive } from '../components/sections/DeepDive';
 import { TC } from '../lib/titleCase';
 
 export default function SolutionsPage() {
-  usePageMeta('Industry Solutions & Use Cases', 'Vetra for 36 industries and 49 use cases: SaaS, fintech, healthcare, e-commerce, EdTech, logistics, HR, security, operations and customer experience.', { keywords: ['industry analytics', 'analytics use cases', 'fintech analytics', 'healthcare analytics'] });
+  usePageMeta('Industry Solutions & Use Cases', 'Vozango for 36 industries and 49 use cases: SaaS, fintech, healthcare, e-commerce, EdTech, logistics, HR, security, operations and customer experience.', { keywords: ['industry analytics', 'analytics use cases', 'fintech analytics', 'healthcare analytics'] });
   const [kind, setKind] = useState<SolutionKind | 'all'>('all');
   const [q, setQ] = useState('');
   const filtered = useMemo(() => solutionsData.filter((s) => (kind === 'all' || s.kind === kind) && `${s.name} ${s.summary} ${s.group}`.toLowerCase().includes(q.toLowerCase())), [kind, q]);

@@ -93,7 +93,7 @@ function ChangelogBody({ d }: { d: Doc }) {
           </div>
         ))}
       </div>
-      <CodeBlock className="mt-8" tabs={[{ label: 'upgrade', language: 'bash', code: `npm install @vetra/analytics-sdk@${d.title.replace('Release v', '')}` }]} title="Upgrade" />
+      <CodeBlock className="mt-8" tabs={[{ label: 'upgrade', language: 'bash', code: `npm install @vozango/analytics-sdk@${d.title.replace('Release v', '')}` }]} title="Upgrade" />
     </>
   );
 }
@@ -118,7 +118,7 @@ function BlogBody({ d }: { d: Doc }) {
       </aside>
       <div className="mt-8 space-y-5 leading-relaxed text-muted">
         <p className="text-lg text-fg">{d.summary}</p>
-        <p>When we started building Vetra, we made a bet: behavioural data is only valuable if it is complete, fast and trustworthy. That bet shaped every engineering decision, from the size of our SDK to how we replicate events before acknowledging them.</p>
+        <p>When we started building Vozango, we made a bet: behavioural data is only valuable if it is complete, fast and trustworthy. That bet shaped every engineering decision, from the size of our SDK to how we replicate events before acknowledging them.</p>
         <h2 className="pt-2 text-xl font-bold text-fg"><TC>The problem</TC></h2>
         <p>Traditional analytics pipelines trade latency for durability, or durability for cost. At billions of events per day, small inefficiencies add up to hours of delay and seven-figure infrastructure bills.</p>
         <CodeBlock tabs={[{ label: 'example', language: 'ts', code: a.code }]} />
@@ -207,8 +207,8 @@ function ArticleBody({ d }: { d: Doc }) {
 export default function DocDetailPage() {
   const { slug = '' } = useParams();
   const d = getDoc(slug);
-  // Keep the full title (plus " | Vetra") within the ~70 characters search results display.
-  usePageMeta(d ? (`${d.title}: ${d.section}`.length <= 60 ? `${d.title}: ${d.section}` : d.title) : 'Not found', d ? `${d.summary} Part of the Vetra developer documentation: examples, payloads, best practices and FAQs.` : undefined, d ? { keywords: [d.title, d.section, 'vetra docs', 'analytics api'], image: docImages(d.section, hash(d.slug))[0], type: 'article' } : { noindex: true });
+  // Keep the full title (plus " | Vozango") within the ~70 characters search results display.
+  usePageMeta(d ? (`${d.title}: ${d.section}`.length <= 60 ? `${d.title}: ${d.section}` : d.title) : 'Not found', d ? `${d.summary} Part of the Vozango developer documentation: examples, payloads, best practices and FAQs.` : undefined, d ? { keywords: [d.title, d.section, 'vozango docs', 'analytics api'], image: docImages(d.section, hash(d.slug))[0], type: 'article' } : { noindex: true });
   const { toast } = useToast();
   useJsonLd('article', d ? {
     '@type': d.section === 'Engineering Blog' ? 'BlogPosting' : 'TechArticle',

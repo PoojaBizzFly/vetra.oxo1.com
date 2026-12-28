@@ -46,7 +46,7 @@ const PATH_SCENES: Record<string, [SceneName, number]> = {
   '/features': ['dashboard', 0], '/solutions': ['deck', 2], '/sdks': ['code', 4], '/docs': ['pipeline', 0], '/case-studies': ['kpis', 1],
   '/pricing': ['roi', 2], '/about': ['journey', 2], '/about/careers': ['deck', 3], '/about/security': ['shield', 1], '/analytics/architecture': ['layers', 0],
   '/analytics/how-it-works': ['pipeline', 4], '/analytics': ['dashboard', 2], '/contact-us': ['support', 0], '/about/partners': ['pipeline', 3],
-  '/resources/status': ['stream', 1], '/resources/sitemap': ['layers', 5], '/about/recognition': ['kpis', 3], '/deals': ['roi', 1],
+  '/resources/status': ['stream', 1], '/resources/sitemap': ['layers', 5], '/about/recognition': ['kpis', 3], '/pricing/deals_and_offers': ['roi', 1],
 };
 
 /** Topic → the scenes that suit it. First match wins; order is most specific first. */
@@ -377,8 +377,8 @@ function Roi({ p }: { p: Palette }) {
 }
 
 const SNIPPETS: Record<string, string[]> = {
-  JavaScript: ["import { Vetra } from '@vetra/web';", '', "const vetra = Vetra.init('pk_live_…');", "vetra.track('checkout_started', {", '  plan: "pro", value: 149,', '});'],
-  Python: ['from vetra import Vetra', '', "vetra = Vetra('sk_live_…')", 'vetra.track(', "  'checkout_started',", "  {'plan': 'pro', 'value': 149})"],
+  JavaScript: ["import { Vozango } from '@vozango/web';", '', "const vozango = Vozango.init('pk_live_…');", "vozango.track('checkout_started', {", '  plan: "pro", value: 149,', '});'],
+  Python: ['from vozango import Vozango', '', "vozango = Vozango('sk_live_…')", 'vozango.track(', "  'checkout_started',", "  {'plan': 'pro', 'value': 149})"],
   cURL: ['curl https://api.vetra.oxo1.com/v1/track \\', "  -H 'Authorization: Bearer sk_live_…' \\", "  -d '{", '    "event": "checkout_started",', '    "plan": "pro"', "  }'"],
 };
 

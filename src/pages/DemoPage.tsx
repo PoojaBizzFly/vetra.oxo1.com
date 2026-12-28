@@ -18,7 +18,7 @@ const QUESTIONS = [
     q: 'Which roles were idle most last week?',
     answer: 'Employees had the highest idle ratio (31%), mostly between 2pm and 4pm. Managers were 23% idle and admins 18%.',
     sql: `SELECT user_role, SUM(idle_ms)::float / SUM(active_ms + idle_ms) AS idle_ratio
-FROM vetra.active_time WHERE occurred_at > now() - interval '7 days'
+FROM vozango.active_time WHERE occurred_at > now() - interval '7 days'
 GROUP BY 1 ORDER BY 2 DESC;`,
     data: [{ k: 'Employee', v: 31 }, { k: 'Manager', v: 23 }, { k: 'Admin', v: 18 }],
     unit: '%',
@@ -26,7 +26,7 @@ GROUP BY 1 ORDER BY 2 DESC;`,
   {
     q: 'What is the conversion from sign-in to SAVE_EMPLOYEE?',
     answer: '42.6% of users who signed in saved an employee record. The largest drop (−31%) is between “Opened Employees” and “Started Form”.',
-    sql: `SELECT step, users FROM vetra.funnel(
+    sql: `SELECT step, users FROM vozango.funnel(
   steps => ARRAY['LOGIN_SUCCESS','OPEN_EMPLOYEES','START_FORM','SAVE_EMPLOYEE'],
   window => '1 day');`,
     data: [{ k: 'Login', v: 100 }, { k: 'Open', v: 81 }, { k: 'Form', v: 56 }, { k: 'Save', v: 43 }],
@@ -35,7 +35,7 @@ GROUP BY 1 ORDER BY 2 DESC;`,
   {
     q: 'Which features grew fastest this month?',
     answer: 'Bulk Import (+64%), Approval Rules (+38%) and Scheduled Reports (+22%) grew fastest by weekly active users.',
-    sql: `SELECT feature, growth FROM vetra.feature_adoption
+    sql: `SELECT feature, growth FROM vozango.feature_adoption
 WHERE period = 'month' ORDER BY growth DESC LIMIT 3;`,
     data: [{ k: 'Bulk Import', v: 64 }, { k: 'Approvals', v: 38 }, { k: 'Reports', v: 22 }],
     unit: '%',
@@ -69,7 +69,7 @@ function NLQuery() {
             className="h-12 w-full rounded-xl border border-line bg-bg/60 pl-9 pr-3 text-sm text-fg focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/30" />
         </div>
         <button type="submit" className="focus-ring inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-brand to-cobalt px-5 text-sm font-semibold text-white">
-          {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />} Ask Vetra AI
+          {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />} Ask Vozango AI
         </button>
       </form>
       <div className="mt-3 flex flex-wrap gap-2">
@@ -104,14 +104,14 @@ function NLQuery() {
 }
 
 export default function DemoPage() {
-  usePageMeta('Live Interactive Analytics Demo', 'Explore a fully interactive Vetra workspace: dashboards, funnels, user journeys, anomaly alerts and natural-language queries on realistic sample data.', { keywords: ['analytics demo', 'interactive dashboard', 'product analytics demo'] });
+  usePageMeta('Live Interactive Analytics Demo', 'Explore a fully interactive Vozango workspace: dashboards, funnels, user journeys, anomaly alerts and natural-language queries on realistic sample data.', { keywords: ['analytics demo', 'interactive dashboard', 'product analytics demo'] });
   return (
     <>
       <PageHero crumbs={[{ label: 'Live Demo' }]} eyebrow="No Sign-Up Required" title={<>Explore a <span className="text-gradient">live workspace</span></>}
-        subtitle="This is a fully interactive demo of an HR portal tracked with Vetra. Switch views, filter by role, ask questions in plain English and send events." />
+        subtitle="This is a fully interactive demo of an HR portal tracked with Vozango. Switch views, filter by role, ask questions in plain English and send events." />
       <section className="container-x"><Reveal><AnalyticsShowcase /></Reveal></section>
       <section className="container-x mt-24">
-        <SectionHeading eyebrow="Natural-Language Analytics" title="Ask your data anything" subtitle="Vetra AI translates questions into verified SQL and charts." />
+        <SectionHeading eyebrow="Natural-Language Analytics" title="Ask your data anything" subtitle="Vozango AI translates questions into verified SQL and charts." />
         <Reveal className="mt-10"><NLQuery /></Reveal>
       </section>
       <section className="container-x mt-24">

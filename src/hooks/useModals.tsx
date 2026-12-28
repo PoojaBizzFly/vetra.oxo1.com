@@ -2,7 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import { lockScroll } from '../lib/smoothScroll';
 import { openExternalAuth } from '../lib/authLinks';
 
-/** login / signup open the Vetra app (vetra.oxo1.com) in the same tab with this page as the return URL; demo opens the demo-call request pop-up. */
+/** login / signup open the Vozango app (vetra.oxo1.com) in the same tab with this page as the return URL; demo opens the demo-call request pop-up. */
 export type AuthMode = 'login' | 'signup' | 'demo';
 /** Request pop-ups: demo call, meeting, application (product) demo and job application. */
 export type LeadKind = 'demo-call' | 'meeting' | 'app-demo' | 'career';

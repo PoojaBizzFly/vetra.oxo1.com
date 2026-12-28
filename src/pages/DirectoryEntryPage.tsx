@@ -42,7 +42,7 @@ function EntryView({ entry }: { entry: ArchEntry }) {
   const related = ARCH_ENTRIES.filter((e) => e.category === entry.category && e.srNo !== entry.srNo);
   useJsonLd('arch-page', {
     '@context': 'https://schema.org', '@type': 'WebPage', name: entry.title, description: entry.purpose,
-    url: `https://vetra.oxo1.com${entry.path}`, isPartOf: { '@type': 'WebSite', name: 'Vetra', url: 'https://vetra.oxo1.com' },
+    url: `https://vetra.oxo1.com${entry.path}`, isPartOf: { '@type': 'WebSite', name: 'Vozango', url: 'https://vetra.oxo1.com' },
   });
 
   const faqs = [
@@ -76,7 +76,7 @@ function EntryView({ entry }: { entry: ArchEntry }) {
 
       {/* What the page covers: one card per topic named in the Purpose. */}
       <section id="covers" className="container-x mt-10">
-        <SectionHeading eyebrow="Purpose" title="What this page covers" subtitle={`Everything ${entry.title} is responsible for, taken from its purpose in the Vetra site architecture.`} />
+        <SectionHeading eyebrow="Purpose" title="What this page covers" subtitle={`Everything ${entry.title} is responsible for, taken from its purpose in the Vozango site architecture.`} />
         <Stagger className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {entry.topics.map((t, i) => (
             <StaggerItem key={t} className={cn('dx-card group relative h-full rounded-2xl border border-line bg-card p-5 transition hover:-translate-y-0.5 hover:border-brand/40', fam === 'trust' && 'border-2 border-fg/15 dark:border-white/20')}>

@@ -133,11 +133,19 @@ export type Season = {
   from: string;
   to: string;
   terms: string;
-  /** Optional matching route in siteArchitecture.ts (/deals/*) */
-  path?: string;
+  /** The campaign's own page: /pricing/deals_and_offers/<id with underscores> (set from the id below). */
+  path: string;
+  /** The campaign's former /deals/* page (siteArchitecture.ts), now a redirect to `path`. */
+  legacyPath?: string;
 };
 
-export const SEASONS: Season[] = [
+/** The deals hub and every campaign page live under /pricing/deals_and_offers (footer, nav, popups and pages all use these). */
+export const DEALS_HUB = '/pricing/deals_and_offers';
+/** URL slug of a campaign: its id with underscores ("year-end-clearance" → "year_end_clearance"). */
+export const dealSlug = (id: string) => id.replace(/-/g, '_');
+export const dealHref = (id: string) => `${DEALS_HUB}/${dealSlug(id)}`;
+
+const RAW_SEASONS: Omit<Season, 'path'>[] = [
   {
     id: 'new-year',
     emoji: '🎆',
@@ -150,7 +158,7 @@ export const SEASONS: Season[] = [
     to: '01-31',
     text: 'Start the year with clear numbers. Save on your first three months of any paid plan.',
     terms: 'New paid subscriptions only. One code per workspace.',
-    path: '/deals/new-year',
+    legacyPath: '/deals/new-year',
   },
   {
     id: 'valentines',
@@ -164,7 +172,7 @@ export const SEASONS: Season[] = [
     to: '02-16',
     text: 'Share clearer product insights across engineering, design and growth squads.',
     terms: 'New paid subscriptions only. One code per workspace.',
-    path: '/deals/valentines-day',
+    legacyPath: '/deals/valentines-day',
   },
   {
     id: 'spring',
@@ -178,7 +186,7 @@ export const SEASONS: Season[] = [
     to: '03-31',
     text: 'A colourful season for growing teams: save on your first three months.',
     terms: 'New paid subscriptions only. One code per workspace.',
-    path: '/deals/spring-sale',
+    legacyPath: '/deals/spring-sale',
   },
   {
     id: 'easter',
@@ -192,7 +200,7 @@ export const SEASONS: Season[] = [
     to: '04-08',
     text: 'Unlock Q2 event tracking, funnels and workflow automations at a spring rate.',
     terms: 'New paid subscriptions only. One code per workspace.',
-    path: '/deals/easter',
+    legacyPath: '/deals/easter',
   },
   {
     id: 'mid-year',
@@ -206,7 +214,7 @@ export const SEASONS: Season[] = [
     to: '07-15',
     text: 'Halfway through the year: lock in savings for the second half.',
     terms: 'New paid subscriptions only. One code per workspace.',
-    path: '/deals/summer-sale',
+    legacyPath: '/deals/summer-sale',
   },
   {
     id: 'back-to-business',
@@ -220,7 +228,7 @@ export const SEASONS: Season[] = [
     to: '09-15',
     text: 'Gear up for Q3 product launches with real-time funnels and AI anomaly alerts.',
     terms: 'New paid subscriptions only. One code per workspace.',
-    path: '/deals/back-to-business',
+    legacyPath: '/deals/back-to-business',
   },
   {
     id: 'diwali',
@@ -247,7 +255,7 @@ export const SEASONS: Season[] = [
     to: '11-30',
     text: 'Our biggest discount of the year, for one week only.',
     terms: 'New paid subscriptions only. One code per workspace.',
-    path: '/deals/black-friday',
+    legacyPath: '/deals/black-friday',
   },
   {
     id: 'christmas',
@@ -261,7 +269,7 @@ export const SEASONS: Season[] = [
     to: '12-25',
     text: 'Close the year strong: save on your first three months and start January with dashboards already running.',
     terms: 'New paid subscriptions only. One code per workspace. Prices in INR, GST extra.',
-    path: '/deals/christmas',
+    legacyPath: '/deals/christmas',
   },
   {
     id: 'boxing-day',
@@ -275,7 +283,7 @@ export const SEASONS: Season[] = [
     to: '12-28',
     text: 'Limited 48-hour post-holiday flash offer with priority onboarding included.',
     terms: 'New paid subscriptions only. Valid Dec 26 - Dec 28.',
-    path: '/deals/boxing-day',
+    legacyPath: '/deals/boxing-day',
   },
   {
     id: 'year-end-clearance',
@@ -287,9 +295,9 @@ export const SEASONS: Season[] = [
     codePrefix: 'YEAREND',
     from: '12-27',
     to: '12-31',
-    text: 'Use remaining Q4 software budget and lock annual Vetra analytics rates before January.',
+    text: 'Use remaining Q4 software budget and lock annual Vozango analytics rates before January.',
     terms: 'New annual plans only. GST invoice provided immediately.',
-    path: '/deals/year-end-clearance',
+    legacyPath: '/deals/year-end-clearance',
   },
   {
     id: 'new-years-eve',
@@ -305,6 +313,10 @@ export const SEASONS: Season[] = [
     terms: 'New paid subscriptions only. One code per workspace. Prices in INR, GST extra.',
   },
 ];
+
+export const SEASONS: Season[] = RAW_SEASONS.map((x) => ({ ...x, path: dealHref(x.id) }));
+/** A campaign by its URL slug. */
+export const seasonBySlug = (slug: string) => SEASONS.find((x) => dealSlug(x.id) === slug);
 
 export type SeasonRun = Season & { code: string; startsAt: Date; endsAt: Date; active: boolean };
 
@@ -352,10 +364,16 @@ export function currentSeason(now = Date.now()): SeasonRun | null {
   return live[0] ?? upcoming[0] ?? null;
 }
 
-/** The live or next run of the campaign a /deals/* page belongs to; null when the page has no scheduled campaign. */
+/** The live or next run of the campaign a page belongs to (its own path or its former /deals/* path); null when none. */
 export function seasonRunForPath(path: string, now = Date.now()): SeasonRun | null {
   const { live, upcoming } = getSeasonRuns(now);
-  return [...live, ...upcoming].find((s) => s.path === path) ?? null;
+  return [...live, ...upcoming].find((s) => s.path === path || s.legacyPath === path) ?? null;
+}
+
+/** The live or next run of one campaign, by id. */
+export function seasonRun(id: string, now = Date.now()): SeasonRun | null {
+  const { live, upcoming } = getSeasonRuns(now);
+  return [...live, ...upcoming].find((s) => s.id === id) ?? null;
 }
 
 /** Whole days left on a time-limited offer, or null when it has no end date. */
@@ -443,7 +461,7 @@ export function getCategorizedOffers(now = Date.now()): {
         startsAt: s.startsAt,
         endsAt: s.endsAt,
         validityLabel: `Valid until ${formatOfferDate(lastDay)}`,
-        path: s.path ?? '/pricing#deals-offers',
+        path: s.path,
         cta: { label: 'Claim Offer', claimCode: s.code },
       };
     }),
@@ -490,7 +508,7 @@ export function getCategorizedOffers(now = Date.now()): {
         startsAt: s.startsAt,
         endsAt: s.endsAt,
         validityLabel: `Starts ${formatOfferDate(s.startsAt)} · Ends ${formatOfferDate(endDay)}`,
-        path: s.path ?? '/deals',
+        path: s.path,
         cta: { label: 'Preview deal', to: s.path ?? '/deals' },
       };
     }),

@@ -63,7 +63,7 @@ html:not(.dark) .sb-log li svg{color:#4f46e5}
 /* Landing footer */
 html:not(.dark) .l7f{background:linear-gradient(180deg,#f4f7fc,#eef2f8);color:#0f172a;border-top-color:#e2e8f0;--f-muted:#475569;--f-line:#e2e8f0;--f-accent:#4338ca}
 html:not(.dark) .l7f-glow{background:radial-gradient(closest-side,rgb(79 70 229/.14),transparent)}
-html:not(.dark) .l7f-logo,html:not(.dark) .l7f-col h3{color:#0f172a}
+html:not(.dark) .l7f-col h3{color:#0f172a}
 html:not(.dark) .l7f-col a:hover{color:#0f172a}
 html:not(.dark) .l7f .l7-btn-ghost{color:#0f172a;border-color:#cbd5e1;background:#fff}
 

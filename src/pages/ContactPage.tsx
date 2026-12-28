@@ -83,11 +83,11 @@ export default function ContactPage() {
   const { pathname } = useLocation();
   const isDemo = pathname === '/book-a-demo';
   usePageMeta(
-    isDemo ? 'Book a Demo: A Guided Walkthrough of Vetra' : 'Contact Us: Send a Message or Book a Demo',
+    isDemo ? 'Book a Demo: A Guided Walkthrough of Vozango' : 'Contact Us: Send a Message or Book a Demo',
     isDemo
-      ? 'Book a personalised 30-minute demo of Vetra user behaviour analytics, session replay and workflow automation with a solutions engineer. We reply within one business day.'
+      ? 'Book a personalised 30-minute demo of Vozango user behaviour analytics, session replay and workflow automation with a solutions engineer. We reply within one business day.'
       : 'Send the Activity Analytics team a message or book a personalised demo of user behaviour analytics, session replay and workflow automation. We reply within one business day.',
-    { keywords: ['book analytics demo', 'contact activity analytics', 'analytics demo request', 'vetra contact'] },
+    { keywords: ['book analytics demo', 'contact activity analytics', 'analytics demo request', 'vozango contact'] },
   );
   const { toast } = useToast();
   const { openLead } = useModals();

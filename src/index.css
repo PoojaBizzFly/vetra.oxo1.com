@@ -2,6 +2,7 @@
 /* Design-kit pages (/landing_page, /recognition, /pricing/fair-price-guarantee). Global so their prerendered HTML is styled on first paint. */
 @import "./styles/kit-tokens.css";
 @import "./styles/landing.css";
+@import "./styles/landing-motion.css";
 @import "./styles/landing-light.css";
 @import "./styles/ink-light.css";
 @import "./styles/directory.css";
@@ -499,7 +500,7 @@ html[data-preloaded] .vp-root { display: none; }
 @keyframes sim-auto { 50% { opacity: .35; } }
 @media (prefers-reduced-motion: reduce) { .sim-auto-dot { animation: none; } }
 
-/* Floating "Ask Vetra" chat button and panel (components/layout/ScrollControls.tsx, components/chat/ChatPanel.tsx) */
+/* Floating "Ask Vozango" chat button and panel (components/layout/ScrollControls.tsx, components/chat/ChatPanel.tsx) */
 .chat-fab {
   background: radial-gradient(120% 120% at 30% 20%, #818cf8, #4f46e5 60%, #3730a3);
   border: 1px solid rgb(255 255 255 / .22);

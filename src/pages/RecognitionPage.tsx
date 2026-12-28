@@ -13,7 +13,7 @@ import { PageFaq } from '../components/sections/PageContent';
 
 /**
  * /recognition: Awards & Recognition. Honest by design: verified awards appear only once issued and
- * checkable (src/data/recognition.ts, empty for now); review platforms are shown as places Vetra may be
+ * checkable (src/data/recognition.ts, empty for now); review platforms are shown as places Vozango may be
  * reviewed in future, with no ratings. Ported from the design kit (Kit 3).
  */
 const Icon = ({ d, size = 20 }: { d: string; size?: number }) => (
@@ -30,7 +30,7 @@ const scrollTo = (id: string) => (e: React.MouseEvent) => {
 };
 
 export default function RecognitionPage() {
-  usePageMeta('Recognition', 'Awards and recognition for Vetra. Verified awards are published here once received, along with the review platforms where Vetra may be reviewed.', { keywords: ['vetra awards', 'vetra recognition', 'activity analytics reviews'] });
+  usePageMeta('Recognition', 'Awards and recognition for Vozango. Verified awards are published here once received, along with the review platforms where Vozango may be reviewed.', { keywords: ['vozango awards', 'vozango recognition', 'activity analytics reviews'] });
   useJsonLd('breadcrumb', breadcrumbLd([{ name: 'Home', path: '/' }, { name: 'Recognition', path: '/about/recognition' }]));
   // Awards from src/data/awards.ts (placeholders only in dev/preview builds) plus verified ones from data/recognition.ts.
   const awards = visibleAwards();
@@ -58,7 +58,7 @@ export default function RecognitionPage() {
           <p className="rc-eyebrow rc-eyebrow-center"><span aria-hidden="true" />Awards &amp; Recognition<span aria-hidden="true" /></p>
           <h1 id="rc-hero-h"><TypedText text="Recognised For" /> <em><TypedText text="Excellence" /></em></h1>
           <p className="rc-lede">
-            Vetra is building its track record. We never claim awards we have not earned: every verified award or rating
+            Vozango is building its track record. We never claim awards we have not earned: every verified award or rating
             will be published on this page.
           </p>
           <div className="rc-hero-actions">
@@ -93,13 +93,13 @@ export default function RecognitionPage() {
             </div>
             <div className="rc-empty-copy" style={idx(3)}>
               <h3>Verified Awards Will Appear Here</h3>
-              <p>These places are reserved for recognition Vetra earns. Each award will be shown with its year and a link to verify it.</p>
+              <p>These places are reserved for recognition Vozango earns. Each award will be shown with its year and a link to verify it.</p>
             </div>
           </div>
         )}
       </RecognitionSection>
 
-      <RecognitionSection id="themes" tone="alt" eyebrow="Working Towards" title="Recognition Categories" intro="The kinds of recognition Vetra is working towards. None of these have been awarded.">
+      <RecognitionSection id="themes" tone="alt" eyebrow="Working Towards" title="Recognition Categories" intro="The kinds of recognition Vozango is working towards. None of these have been awarded.">
         <div className="rc-themes rc-stagger">
           {recognitionThemes.map((t, i) => (
             <article key={t.title} className="rc-theme" style={idx(i)}>
@@ -115,7 +115,7 @@ export default function RecognitionPage() {
         </div>
       </RecognitionSection>
 
-      <RecognitionSection id="platforms" eyebrow="Customer Ratings" title="Customer Ratings & Review Platforms" intro="Public platforms where customers may review Vetra in future. No ratings are shown because none have been verified.">
+      <RecognitionSection id="platforms" eyebrow="Customer Ratings" title="Customer Ratings & Review Platforms" intro="Public platforms where customers may review Vozango in future. No ratings are shown because none have been verified.">
         <ul className="rc-platforms rc-stagger">
           {recognitionPlatforms.map((p, i) => (
             <li key={p.id} style={idx(i)}>
@@ -135,21 +135,21 @@ export default function RecognitionPage() {
 
       <PageFaq
         className="mb-24"
-        subtitle="Quick answers about how Vetra publishes awards and ratings. Can’t find yours? Our team is one message away."
+        subtitle="Quick answers about how Vozango publishes awards and ratings. Can’t find yours? Our team is one message away."
         faqs={[
-          { q: 'Has Vetra won any awards?', a: hasVerified ? `Yes. ${realCount} verified award${realCount > 1 ? 's are' : ' is'} listed on this page, each with a link to check it on the issuing platform.` : 'Not yet. Vetra is building its track record, and awards are published here only after they are issued and can be checked on the issuing platform.' },
+          { q: 'Has Vozango won any awards?', a: hasVerified ? `Yes. ${realCount} verified award${realCount > 1 ? 's are' : ' is'} listed on this page, each with a link to check it on the issuing platform.` : 'Not yet. Vozango is building its track record, and awards are published here only after they are issued and can be checked on the issuing platform.' },
           { q: 'Why are no customer ratings shown?', a: 'We show a rating only once it has been verified on a public review platform. Until then, each platform is listed with “No Rating Yet” rather than an invented score.' },
-          { q: 'Which review platforms may list Vetra?', a: `Platforms where customers may review Vetra in future include ${recognitionPlatforms.map((p) => p.platform).join(', ')}.` },
-          { q: 'Do the recognition categories mean Vetra has won them?', a: 'No. The categories show the kinds of recognition Vetra is working towards. None of them have been awarded.' },
-          { q: 'How can I share feedback about Vetra?', a: 'Use the contact page to tell us how Vetra works for your team. Honest feedback helps us improve the product.' },
+          { q: 'Which review platforms may list Vozango?', a: `Platforms where customers may review Vozango in future include ${recognitionPlatforms.map((p) => p.platform).join(', ')}.` },
+          { q: 'Do the recognition categories mean Vozango has won them?', a: 'No. The categories show the kinds of recognition Vozango is working towards. None of them have been awarded.' },
+          { q: 'How can I share feedback about Vozango?', a: 'Use the contact page to tell us how Vozango works for your team. Honest feedback helps us improve the product.' },
         ]}
       />
 
       <section className="rc-cta-wrap" aria-labelledby="rc-cta-h">
         <div className="rc-wrap">
           <div className="rc-cta">
-            <h2 id="rc-cta-h">Using Vetra?</h2>
-            <p>Honest feedback helps us improve. Tell us how Vetra works for your team.</p>
+            <h2 id="rc-cta-h">Using Vozango?</h2>
+            <p>Honest feedback helps us improve. Tell us how Vozango works for your team.</p>
             <Link className="rc-btn rc-btn-primary" to="/contact-us">Share Your Feedback</Link>
           </div>
         </div>

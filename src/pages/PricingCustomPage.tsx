@@ -38,7 +38,7 @@ export default function PricingCustomPage() {
   const t = useT();
   const { currency } = useCountry();
   const exact = currency === PLAN_CURRENCY;
-  usePageMeta('Enterprise & Custom Quote', 'Get a custom Vetra plan: volume pricing, SSO, custom contracts, invoicing and a dedicated success manager. Talk to sales or book a demo.', { keywords: ['enterprise analytics pricing', 'custom analytics quote', 'analytics sso pricing'] });
+  usePageMeta('Enterprise & Custom Quote', 'Get a custom Vozango plan: volume pricing, SSO, custom contracts, invoicing and a dedicated success manager. Talk to sales or book a demo.', { keywords: ['enterprise analytics pricing', 'custom analytics quote', 'analytics sso pricing'] });
   return (
     <>
       <PageHero

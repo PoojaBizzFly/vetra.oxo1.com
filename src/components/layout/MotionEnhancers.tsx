@@ -6,8 +6,8 @@ import { finePointer, gsap, reducedMotion, ScrollTrigger } from '../../lib/motio
 export function RouteReady() {
   const { pathname } = useLocation();
   useEffect(() => {
-    (window as Window & { __vetraReady?: string }).__vetraReady = pathname;
-    window.dispatchEvent(new Event('vetra:route-ready'));
+    (window as Window & { __vozangoReady?: string }).__vozangoReady = pathname;
+    window.dispatchEvent(new Event('vozango:route-ready'));
     // New page content changes the document height: re-measure every ScrollTrigger once it settles.
     const id = window.setTimeout(() => ScrollTrigger.refresh(), 350);
     return () => window.clearTimeout(id);
@@ -37,11 +37,11 @@ export function RouteProgress() {
       grow.kill();
       gsap.to(el, { scaleX: 1, duration: 0.25, ease: 'power1.out', onComplete: () => { gsap.to(el, { autoAlpha: 0, duration: 0.3 }); } });
     };
-    const onReady = () => { if ((window as Window & { __vetraReady?: string }).__vetraReady === pathname) finish(); };
+    const onReady = () => { if ((window as Window & { __vozangoReady?: string }).__vozangoReady === pathname) finish(); };
     onReady(); // the page may already have mounted in this same commit (cached chunk)
-    window.addEventListener('vetra:route-ready', onReady);
+    window.addEventListener('vozango:route-ready', onReady);
     const failsafe = window.setTimeout(finish, 4000);
-    return () => { window.removeEventListener('vetra:route-ready', onReady); window.clearTimeout(failsafe); };
+    return () => { window.removeEventListener('vozango:route-ready', onReady); window.clearTimeout(failsafe); };
   }, [pathname]);
   return <div ref={bar} className="route-progress" aria-hidden="true" />;
 }

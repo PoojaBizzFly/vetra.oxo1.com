@@ -1,10 +1,16 @@
-import { AnimatePresence, m as motion, useInView, useReducedMotion } from 'framer-motion';
+import { animate, AnimatePresence, m as motion, useInView, useMotionValue, useReducedMotion, useScroll, useSpring, useTransform, useVelocity, type MotionStyle } from 'framer-motion';
 import { externalAuth, SIGNUP_URL } from '../lib/authLinks';
-import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
-import { Reveal } from '../components/landing/KitReveal';
-import { LandingDemoVisual, LandingEngineVisual, LandingHubVisual } from '../components/landing/LandingVisuals';
+import { Reveal, RevealReplay } from '../components/landing/KitReveal';
+import { LandingDemoVisual } from '../components/landing/LandingVisuals';
+import { IntegrationsMarquee, PlansDealsSwitch, TrustMetrics } from '../components/landing/LandingBands';
+import { AwardsSection } from '../components/sections/AwardsSection';
+import { visibleAwards } from '../data/awards';
+import { EngineDeck } from '../components/landing/EngineDeck';
+import { CompareFlip } from '../components/landing/CompareFlip';
+import { CaptureVault } from '../components/landing/CaptureVault';
 import { TiltSurface } from '../components/ui/Interactive3D';
 import { FinalBoard, FinalSignals } from '../components/landing/FinalBoard';
 import { Dash, dashTitle, dashUrl, type DashKind } from '../components/landing/Dash';
@@ -13,10 +19,7 @@ import { StepsBento } from '../components/landing/StepsBento';
 import { LandingFooter, scrollToSection } from '../components/landing/LandingFooter';
 import { LiveSimulator } from '../components/sections/LiveSimulator';
 import { PlanCards } from '../components/sections/PlanCards';
-import { PricingAssurance } from '../components/sections/PricingAssurance';
-import { FaqList } from '../components/sections/FaqList';
 import { TypedText } from '../components/ui/TypedText';
-import { Icon as SiteIcon } from '../components/ui/Icon';
 import { LogoMark } from '../components/ui/Logo';
 import { integrationsData } from '../data/integrationsData';
 import { usePageMeta } from '../hooks/usePageMeta';
@@ -24,10 +27,10 @@ import { softwareLd, useJsonLd } from '../lib/seo';
 import { lockScroll } from '../lib/smoothScroll';
 import { TRIAL_DAYS, TRIAL_LABEL, PAID_PLAN_NAMES, ENTRY_PRICE } from '../data/plans.config';
 
-/* /vetra: "The Vetra Platform" landing page. A single premium page that explains the whole product.
-   Every capability, plan note, integration and answer comes from the existing site content (featuresData,
-   pricing plans and comparison matrix, integrationsData, the home page steps and roles, existing FAQs).
-   Product screens are Vetra's own live views with sample data and are labelled as illustrations.
+/* /vozango: "The Vozango Platform" landing page. A single premium page that explains the whole product.
+   Every capability, plan note and integration comes from the existing site content (featuresData,
+   pricing plans and comparison matrix, integrationsData, the home page steps and roles).
+   Product screens are Vozango's own live views with sample data and are labelled as illustrations.
    Ported from the design kit (Kit 2, BUILD-THREE-PAGES.md). */
 
 const P = {
@@ -95,29 +98,59 @@ function Screen({ kind, label }: { kind: DashKind; label?: string }) {
   return (
     <div className="l3-frame">
       <div className="l7-chrome"><i /><i /><i /><span>{label ?? dashUrl(kind)}</span></div>
-      <Zoom alt={`Vetra ${dashTitle(kind)} screen (illustration with sample data)`} big={<Dash kind={kind} />}>
+      <Zoom alt={`Vozango ${dashTitle(kind)} screen (illustration with sample data)`} big={<Dash kind={kind} />}>
         <Dash kind={kind} />
       </Zoom>
     </div>
   );
 }
 
-function Btn({ children, onClick, to, kind = 'primary', lg = false }: { children: ReactNode; onClick?: () => void; to?: string; kind?: 'primary' | 'ghost'; lg?: boolean }) {
-  const cls = `l7-btn l7-btn-${kind}${lg ? ' l7-btn-lg' : ''} l3-btn${kind === 'primary' ? ' btn-magnetic' : ''}`;
+function Btn({ children, onClick, to, kind = 'primary', lg = false, magnetic = false }: { children: ReactNode; onClick?: () => void; to?: string; kind?: 'primary' | 'ghost'; lg?: boolean; magnetic?: boolean }) {
+  const cls = `l7-btn l7-btn-${kind}${lg ? ' l7-btn-lg' : ''} l3-btn${kind === 'primary' || magnetic ? ' btn-magnetic' : ''}`;
   const inner = <>{children}{kind === 'primary' && <Icon d={P.arrow} size={16} />}</>;
-  // Sign-up buttons open the Vetra app (vetra.oxo1.com/signup) in the same tab, carrying this page as the return URL.
+  // Sign-up buttons open the Vozango app (vetra.oxo1.com/signup) in the same tab, carrying this page as the return URL.
   if (to === SIGNUP_URL) return <a className={cls} {...externalAuth('signup')}>{inner}</a>;
   return to ? <Link className={cls} to={to}>{inner}</Link> : <button type="button" className={cls} onClick={onClick}>{inner}</button>;
 }
 
-const Words = ({ text, accent }: { text: string; accent?: string }) => <TypedText text={text} accent={accent} accentClass="l3-accent" />;
+/** Scroll replay for this page: blocks, headings, the demo and the counters animate in every time they enter
+ *  the screen (up or down) and reset when they leave. Set to false to make them play once and stay. */
+const REPLAY = true;
+
+const Words = ({ text, accent }: { text: string; accent?: string }) => <TypedText text={text} accent={accent} accentClass="l3-accent" replay={REPLAY} />;
+
+/* ---- scroll-linked helpers (reversible: they follow the scroll position both ways) ---- */
+const SOFT = { stiffness: 120, damping: 26, mass: 0.5 };
+
+/** Motion strength: 1 on a mouse, softer on touch, 0 for reduced motion. */
+function useMotionK(touch = 0.45) {
+  const reduce = useReducedMotion();
+  const [fine, setFine] = useState(true);
+  useEffect(() => setFine(window.matchMedia('(hover: hover) and (pointer: fine)').matches), []);
+  return reduce ? 0 : fine ? 1 : touch;
+}
+
+/** A small skew that follows scroll speed and settles when the scroll stops (clamped, spring-damped). */
+function useScrollSkew(max = 2.5) {
+  const k = useMotionK(0.35);
+  const { scrollY } = useScroll();
+  const v = useVelocity(scrollY);
+  return useSpring(useTransform(v, [-2600, 0, 2600], [max * k, 0, -max * k], { clamp: true }), { stiffness: 220, damping: 38 });
+}
 
 function Head({ kicker, title, accent, lead, center = false }: { kicker: string; title: string; accent?: string; lead?: string; center?: boolean }) {
+  // The title and the lead glide at two speeds as the heading crosses the screen (scrubbed, so it reverses).
+  const ref = useRef<HTMLHeadingElement>(null);
+  const k = useMotionK();
+  const { scrollYProgress: p } = useScroll({ target: ref, offset: ['start end', 'end start'] });
+  const ty = useSpring(useTransform(p, [0, 1], [34 * k, -34 * k]), SOFT);
+  const ly = useSpring(useTransform(p, [0, 1], [18 * k, -18 * k]), SOFT);
+  const kx = useSpring(useTransform(p, [0, 0.5, 1], [-18 * k, 0, 10 * k]), SOFT);
   return (
     <Reveal className={`l3-head${center ? ' l3-head-c' : ''}`}>
-      <span className="l3-kicker"><i />{kicker}</span>
-      <h2 className="l3-h2"><Words text={title} accent={accent} /></h2>
-      {lead && <p className="l3-lead">{lead}</p>}
+      <motion.span className="l3-kicker" style={{ x: kx }}><i />{kicker}</motion.span>
+      <motion.h2 ref={ref} className="l3-h2" style={{ y: ty }}><Words text={title} accent={accent} /></motion.h2>
+      {lead && <motion.p className="l3-lead" style={{ y: ly }}>{lead}</motion.p>}
     </Reveal>
   );
 }
@@ -141,7 +174,7 @@ const TPATH = [
 ];
 const SIGNALS = ['Activation', 'Feature adoption', 'Retention', 'Engagement'];
 
-function TelemetryStage() {
+function TelemetryStage({ style }: { style?: MotionStyle }) {
   // Reduced motion applies after mount, so the first render matches the prerendered HTML.
   const prefersReduced = useReducedMotion();
   const [mounted, setMounted] = useState(false);
@@ -180,7 +213,7 @@ function TelemetryStage() {
   const focus = (i: number) => ({ onPointerEnter: () => setHold(i), onPointerLeave: () => setHold(null) });
 
   return (
-    <div className="l3-tstage" ref={wrap} data-step={step} aria-hidden="true">
+    <motion.div className="l3-tstage" ref={wrap} data-step={step} aria-hidden="true" style={style}>
       <TiltSurface max={7} perspective={1400}>
       <div className="l3-tstage-in">
         <svg className="l3-tsvg" viewBox="0 0 600 560" width="600" height="560">
@@ -198,7 +231,7 @@ function TelemetryStage() {
           ))}
         </svg>
 
-        <span className="l3-thub-label">Vetra AI Engine</span>
+        <span className="l3-thub-label">Vozango AI Engine</span>
         <div className="l3-thub" data-on={step === 3}>
           <i className="l3-thub-slab" /><i className="l3-thub-slab" />
           <LogoMark className="l3-thub-logo" />
@@ -225,8 +258,39 @@ function TelemetryStage() {
         </div>
       </div>
       </TiltSurface>
-    </div>
+    </motion.div>
   );
+}
+
+/* Hero scroll lock-in: as the hero scrolls away, the copy recedes, the telemetry stage pushes toward the viewer and
+   four depth frames rush outward like a tunnel. Every value comes from scroll position, so it plays backwards on the way
+   up and nothing runs on load. Touch screens get smaller amounts; reduced motion gets none. */
+const TUNNEL = [0, 1, 2, 3];
+function useHeroLockIn(ref: RefObject<HTMLElement | null>) {
+  const reduce = useReducedMotion();
+  const [fine, setFine] = useState(true);
+  useEffect(() => setFine(window.matchMedia('(hover: hover) and (pointer: fine)').matches), []);
+  const k = reduce ? 0 : fine ? 1 : 0.45;
+  const { scrollYProgress: p } = useScroll({ target: ref, offset: ['start start', 'end start'] });
+  const copy: MotionStyle = {
+    scale: useTransform(p, [0, 1], [1, 1 - 0.1 * k]),
+    y: useTransform(p, [0, 1], [0, -60 * k]),
+    opacity: useTransform(p, [0, 0.75], [1, 1 - 0.85 * k]),
+  };
+  const stage: MotionStyle = {
+    scale: useTransform(p, [0, 1], [1, 1 + 0.22 * k]),
+    y: useTransform(p, [0, 1], [0, 90 * k]),
+    rotateX: useTransform(p, [0, 1], [0, 14 * k]),
+    transformPerspective: 1200,
+  };
+  const frames = [
+    useTransform(p, [0, 1], [1, 1 + 1.6 * k]),
+    useTransform(p, [0, 1], [0.82, 0.82 + 1.3 * k]),
+    useTransform(p, [0, 1], [0.64, 0.64 + 1.0 * k]),
+    useTransform(p, [0, 1], [0.46, 0.46 + 0.7 * k]),
+  ];
+  const frameOpacity = useTransform(p, [0, 0.12, 0.9], [0.4, 1, k ? 0 : 0.4]);
+  return { copy, stage, frames, frameOpacity };
 }
 
 function Hero() {
@@ -238,19 +302,22 @@ function Hero() {
     ref.current.style.setProperty('--my', String(((e.clientY - r.top) / r.height - 0.5) * 2));
   };
   const d = (sec: number) => ({ ['--d' as string]: `${sec}s` });
+  const lock = useHeroLockIn(ref);
   return (
     <section className="l3-hero" data-section="home" id="top" ref={ref} onPointerMove={onMove}>
       <div className="l3-hero-shade" aria-hidden="true" />
+      <div className="hx-tunnel" aria-hidden="true">
+        {TUNNEL.map((i) => <motion.i key={i} style={{ scale: lock.frames[i], opacity: lock.frameOpacity }} />)}
+      </div>
       <div className="lpx-container l3-hero-in">
-        <div className="l3-hero-copy">
-          <span className="l3-badge l3-in" style={d(0.05)}><span className="l7-dot" /> VETRA · Activity Analytics &amp; Workflow Automation</span>
+        <motion.div className="l3-hero-copy" style={lock.copy}>
+          <span className="l3-badge l3-in" style={d(0.05)}><span className="l7-dot" /> VOZANGO · Activity Analytics &amp; Workflow Automation</span>
           <h1 className="l3-h1">
             <span className="l3-line"><span style={d(0.15)}>See Every Action.</span></span>
             <span className="l3-line"><span style={d(0.27)}><span className="l3-accent">Automate What’s Next.</span></span></span>
           </h1>
           <p className="l3-hero-lead l3-in" style={d(0.42)}>
-            Vetra captures user activity automatically, explains behaviour with AI, and triggers intelligent workflows in real
-            time, with privacy built in from the first byte. One SDK covers web, mobile and server.
+            Vozango captures every user action, explains it with AI and triggers workflows in real time. One SDK, privacy built in.
           </p>
           <div className="l3-actions l3-in" style={d(0.52)}>
             <Btn lg kind="primary" onClick={() => scrollToId('showcase')}>Explore The Platform</Btn>
@@ -261,8 +328,8 @@ function Hero() {
               <li key={t} className="l3-in" style={d(0.62 + i * 0.07)}><Icon d={P.check} size={15} /> {t}</li>
             ))}
           </ul>
-        </div>
-        <TelemetryStage />
+        </motion.div>
+        <TelemetryStage style={lock.stage} />
       </div>
       <button type="button" className="l3-scrollcue" onClick={() => scrollToId('demo')} aria-label="Scroll to the interactive demo"><i /></button>
     </section>
@@ -271,13 +338,13 @@ function Hero() {
 
 /* ---- slim ticker under the hero: real capabilities */
 function Ticker() {
-  const items = ['Auto-Event Tracking', 'Session Replay', 'Click Heatmaps', 'Funnel Analytics', 'Retention Cohorts', 'AI Anomaly Detection', 'Natural Language Queries', 'Real-Time Alerts', 'Workflow Automation', 'Reverse ETL Sync', 'PII Masking At The Edge', 'Data Residency EU · US · IN', 'SSO & SCIM'];
+  const items = ['Auto-Event Tracking', 'Session Replay', 'Funnel Analytics', 'AI Anomaly Detection', 'Workflow Automation', 'PII Masking At The Edge'];
   return (
-    <div className="l3-ticker" aria-label="Vetra capabilities">
-      <ul className="sr-only">{items.map((t) => <li key={t}>{t}</li>)}</ul>
-      <div className="l3-ticker-track" aria-hidden="true">
-        {[...items, ...items].map((t, i) => <span key={i}>{t}</span>)}
-      </div>
+    // A fixed strip (no marquee): every capability once, wrapped and centred.
+    <div className="l3-ticker l3-ticker-static">
+      <ul className="l3-ticker-track" aria-label="Vozango capabilities">
+        {items.map((t) => <li key={t}><span>{t}</span></li>)}
+      </ul>
     </div>
   );
 }
@@ -288,7 +355,8 @@ function Demo() {
   const [phase, setPhase] = useState<'idle' | 'zoom' | 'scan' | 'done'>('idle');
   const timers = useRef<number[]>([]);
   const box = useRef<HTMLElement>(null);
-  const seen = useInView(box, { once: true, margin: '0px 0px -30% 0px' });
+  // With REPLAY, leaving the section resets the demo and coming back runs it again.
+  const seen = useInView(box, { once: !REPLAY, margin: '0px 0px -30% 0px' });
 
   const clear = useCallback(() => {
     timers.current.forEach((t) => clearTimeout(t));
@@ -306,10 +374,10 @@ function Demo() {
   }, [clear]);
   const reset = () => { clear(); setPhase('idle'); };
   useEffect(() => {
-    if (!seen) return;
+    if (!seen) { if (REPLAY) { clear(); setPhase('idle'); } return; }
     const t = window.setTimeout(run, 500);
     return () => clearTimeout(t);
-  }, [seen, run]);
+  }, [seen, run, clear]);
 
   const stepOf = { idle: 0, zoom: 1, scan: 2, done: 3 }[phase];
   const LABELS = ['Connect', 'Locate Region', 'Capture', 'Live'];
@@ -317,9 +385,9 @@ function Demo() {
     <section className="l3-sec l3-discover" data-section="demo" id="demo" ref={box}>
       <span id="about" className="l3-anchor" aria-hidden="true" />
       <div className="lpx-container">
-        <Head kicker="Interactive Demo" title="Pick An Action." accent="Watch It Become A Workflow." lead="This simulation follows one user action through Vetra: captured in the browser, masked at the edge, analysed in real time and turned into an automated response. Events stay in the data region you choose." />
+        <Head kicker="Interactive Demo" title="Pick An Action." accent="Watch It Become A Workflow." lead="Follow one action from capture to masking, analysis and an automated response." />
         <div className="l3-disc-grid l3-demo-grid">
-          <Reveal className="l3-disc-globe">
+          <Reveal className="l3-disc-globe" fx="zoom">
             <LandingDemoVisual phase={phase} onRun={run} />
             <ol className="l3-steps-row" aria-label="Demo progress">
               {LABELS.map((l, i) => <li key={l} data-on={i <= stepOf}><i />{l}</li>)}
@@ -331,7 +399,7 @@ function Demo() {
           </Reveal>
 
           <div className="l3-disc-ui">
-            <Reveal className="l3-sim">
+            <Reveal className="l3-sim" fx="drift">
               <LiveSimulator autoPlay={seen} />
             </Reveal>
             <p className="l3-note">Illustrative simulation with sample data. Data residency regions: EU (Frankfurt), US (Virginia) and India (Mumbai).</p>
@@ -345,67 +413,92 @@ function Demo() {
 
 /* ================================================= 3. HOW THE ENGINE WORKS */
 
-type StageViewT = { shot: DashKind } | { rows: [string, string][] };
+type StageViewT = { shot: DashKind } | { rows: [string, string][] } | { capture: true };
 const STAGES: { key: string; icon: string; name: string; body: string; view: StageViewT }[] = [
-  { key: 'capture', icon: P.click, name: 'Capture', body: 'Collect complete, trustworthy behavioural data from every platform. Auto-capture records clicks, inputs, route changes and API calls with no manual tagging, masks sensitive fields at the edge and batches events so performance is unaffected.', view: { shot: 'activity' } },
-  { key: 'analyze', icon: P.funnel, name: 'Analyze', body: 'Turn raw events into funnels, journeys, cohorts and answers. Breakdowns work by any user or event property, and dashboards are shareable and permission-aware.', view: { shot: 'funnel' } },
-  { key: 'ai', icon: P.brain, name: 'AI Intelligence', body: 'Let models watch your data and explain what changed. Anomaly detection that understands seasonal patterns flags spikes and drops, and the root-cause explorer jumps to the segments, releases and errors behind them.', view: { shot: 'anomaly' } },
-  { key: 'automate', icon: P.workflow, name: 'Automate', body: 'Act on behaviour the moment it happens. Chain triggers, conditions and actions visually, send alerts to Slack, email, PagerDuty or webhooks, and sync calculated user traits to your CRM.', view: { rows: [['Trigger', 'Any metric, threshold or anomaly'], ['Condition', 'Segments and properties, AND / OR'], ['Action', 'Slack · email · PagerDuty · webhooks · CRM sync']] } },
+  { key: 'capture', icon: P.click, name: 'Capture', body: 'Clicks, inputs, routes and API calls are captured with no tagging, masked at the edge and batched.', view: { capture: true } },
+  { key: 'analyze', icon: P.funnel, name: 'Analyze', body: 'Funnels, journeys and cohorts from raw events, broken down by any property. No SQL.', view: { shot: 'funnel' } },
+  { key: 'ai', icon: P.brain, name: 'AI Intelligence', body: 'Spikes and drops are flagged, with the segment, release or error behind them.', view: { shot: 'anomaly' } },
+  { key: 'automate', icon: P.workflow, name: 'Automate', body: 'Triggers, conditions and actions send alerts, call webhooks and sync traits to your CRM.', view: { rows: [['Trigger', 'Any metric, threshold or anomaly'], ['Condition', 'Segments and properties, AND / OR'], ['Action', 'Slack · email · PagerDuty · webhooks · CRM sync']] } },
 ];
 
 function StageView({ v }: { v: StageViewT }) {
+  if ('capture' in v) return <CaptureVault />;
   if ('shot' in v) return <Screen kind={v.shot} />;
   return (
     <div className="l3-mini">
       {v.rows.map(([k, t]) => <div key={k}><span className="l3-ok"><Icon d={P.check} size={13} /></span><b>{k}</b><small>{t}</small></div>)}
-      <p className="l3-note">Illustrative layout of a Vetra workflow.</p>
+      <p className="l3-note">Illustrative layout of a Vozango workflow.</p>
     </div>
   );
 }
 
+/* Compact engine: one stage at a time. It advances on its own (the progress segments fill with the timer),
+   pauses while hovered, for a few seconds after a click and while off screen; reduced motion = manual only. */
+const STAGE_MS = 5200;
+const HOLD_MS = 8000;
+
 function Engine({ openFeature }: { openFeature: (k: string) => void }) {
+  const n = STAGES.length;
   const [cur, setCur] = useState(0);
-  const arts = useRef<(HTMLElement | null)[]>([]);
+  const sec = useRef<HTMLElement>(null);
+  const inView = useInView(sec, { amount: 0.3 });
+  const reduce = useReducedMotion();
+  const [hover, setHover] = useState(false);
+  const [held, setHeld] = useState(false);
+  const holdT = useRef<number | undefined>(undefined);
+  const progress = useMotionValue(0);
+  const running = inView && !hover && !held && !reduce;
+
+  useEffect(() => () => window.clearTimeout(holdT.current), []);
   useEffect(() => {
-    const io = new IntersectionObserver(
-      (es) => es.forEach((e) => {
-        if (e.isIntersecting) {
-          const i = Number((e.target as HTMLElement).dataset.i);
-          setCur(i);
-        }
-      }),
-      { rootMargin: '-42% 0px -42% 0px' },
-    );
-    arts.current.forEach((a) => a && io.observe(a));
-    return () => io.disconnect();
-  }, []);
-  const jumpToStage = (i: number) => {
+    const start = cur / n, end = (cur + 1) / n;
+    const v = progress.get();
+    if (v < start || v > end) progress.set(start);
+    if (!running) return;
+    const c = animate(progress, end, {
+      duration: (STAGE_MS / 1000) * (end - progress.get()) * n, ease: 'linear',
+      onComplete: () => setCur((x) => (x + 1) % n),
+    });
+    return () => c.stop();
+  }, [cur, running, n, progress]);
+
+  const pick = (i: number) => {
     setCur(i);
-    arts.current[i]?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    progress.set(i / n);
+    setHeld(true);
+    window.clearTimeout(holdT.current);
+    holdT.current = window.setTimeout(() => setHeld(false), HOLD_MS);
   };
+  const s = STAGES[cur];
   return (
-    <section className="l3-sec l3-engine" data-section="engine" id="engine">
+    <section className="l3-sec l3-engine l3-engine-c" data-section="engine" id="engine" ref={sec}
+      onPointerEnter={(e) => { if (e.pointerType === 'mouse') setHover(true); }} onPointerLeave={() => setHover(false)}>
       <div className="lpx-container">
-        <Head kicker="How The Engine Works" title="From Raw Events To" accent="Automated Action." lead="Every event flows through four stages. Scroll to watch the engine change as your data moves through it." />
+        <Head kicker="How The Engine Works" title="From Raw Events To" accent="Automated Action." lead="Four stages, one pipeline. It plays on its own: hover to pause or pick a stage." />
         <div className="l3-engine-grid">
-          <div className="l3-engine-sticky">
-            <LandingEngineVisual stage={cur} onSelectStage={jumpToStage} />
-            <ol className="l3-rail" aria-label="Engine stages">
-              {STAGES.map((s, i) => <li key={s.key} data-on={i === cur}><i />{s.name}</li>)}
-            </ol>
+          <div className="l3-engine-deck">
+            <EngineDeck stage={cur} onSelectStage={pick} progress={progress} />
           </div>
-          <div className="l3-engine-steps">
-            {STAGES.map((s, i) => (
-              <article key={s.key} data-i={i} ref={(el) => { arts.current[i] = el; }} className="l3-stage" data-on={i === cur}>
-                <span className="l3-stage-n">0{i + 1}</span>
-                <h3><Icon d={s.icon} size={22} /> {s.name}</h3>
+          <div className="l3-engine-view">
+            {/* Connector from the deck into the stage detail; redraws (pathLength) on each stage change. */}
+            <svg className="l3-engine-wire" viewBox="0 0 48 64" preserveAspectRatio="none" aria-hidden="true">
+              <defs><linearGradient id="l3EngWire" x1="0" x2="1"><stop offset="0" stopColor="#6366f1" /><stop offset="1" stopColor="#a855f7" /></linearGradient></defs>
+              <path className="w-base" d="M0 52 C 20 52, 26 14, 48 14" />
+              <motion.path key={s.key} d="M0 52 C 20 52, 26 14, 48 14" stroke="url(#l3EngWire)" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 0.6, ease: [0.65, 0, 0.35, 1] }} />
+              <motion.circle key={`d-${s.key}`} cx="48" cy="14" r="3.5" initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ delay: 0.5, type: 'spring', stiffness: 400, damping: 18 }} style={{ transformOrigin: '48px 14px' }} />
+            </svg>
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.article key={s.key} className="l3-stage" data-on
+                initial={{ opacity: 0, x: 28 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }}
+                transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }}>
+                <h3><span className="l3-stage-n">0{cur + 1}</span><Icon d={s.icon} size={20} /> {s.name}</h3>
                 <p>{s.body}</p>
                 <StageView v={s.view} />
-              </article>
-            ))}
+              </motion.article>
+            </AnimatePresence>
             <div className="l3-cta-row">
               <Btn onClick={() => openFeature('anomaly')}>See AI Anomaly Detection</Btn>
-              <Btn kind="ghost" onClick={() => scrollToId('how-it-works')}>See The Rollout Plan</Btn>
+              <Btn kind="ghost" magnetic onClick={() => scrollToId('how-it-works')}>See The Rollout Plan</Btn>
             </div>
           </div>
         </div>
@@ -427,9 +520,9 @@ const TABS: { key: string; label: string; icon: string; title: string; body: str
   { key: 'workflows', label: 'Workflows', icon: P.workflow, title: 'Workflow Automation Builder', body: 'Chain triggers, conditions and actions visually to automate operations on live behaviour.', note: 'Growth includes 25 workflows; Enterprise is unlimited.', to: '/features/workflow-automation-builder', view: { flow: ['Trigger', 'Condition', 'Action'] } },
   { key: 'alerts', label: 'Alerts', icon: P.bell, title: 'Real-Time Alerts', body: 'Trigger alerts on any metric, threshold or anomaly to Slack, email, PagerDuty or webhooks.', to: '/features/real-time-alerts', view: { flow: ['Metric or anomaly', 'Alert rule', 'Slack · email · PagerDuty · webhooks'] } },
   { key: 'residency', label: 'Data Residency', icon: P.globe, title: 'Data Residency Controls', body: 'Keep data in the region your compliance rules require (EU, US or India), with no copying between regions.', note: 'Choose the EU, US or India region when you create your workspace.', to: '/features/data-residency-controls', view: { shot: 'residency' } },
-  { key: 'privacy', label: 'PII Masking', icon: P.eye, title: 'PII Masking & Redaction', body: 'Mask sensitive fields client-side before data ever leaves the browser.', to: '/features/pii-masking-and-redaction', view: { rows: [['Where', 'On the device, at the edge'], ['What', 'Sensitive form fields and text'], ['Result', 'Raw values never reach Vetra']] } },
+  { key: 'privacy', label: 'PII Masking', icon: P.eye, title: 'PII Masking & Redaction', body: 'Mask sensitive fields client-side before data ever leaves the browser.', to: '/features/pii-masking-and-redaction', view: { rows: [['Where', 'On the device, at the edge'], ['What', 'Sensitive form fields and text'], ['Result', 'Raw values never reach Vozango']] } },
   { key: 'rbac', label: 'Access Control', icon: P.key, title: 'RBAC Permissions', body: 'Role-based access with project, dashboard and property-level permissions.', note: 'Starter: basic roles · Growth: advanced roles · Enterprise: custom roles, SSO and SCIM.', to: '/features/rbac-permissions', view: { rows: [['Starter', 'Basic roles'], ['Growth', 'Advanced roles'], ['Enterprise', 'Custom roles · SSO · SCIM']] } },
-  { key: 'warehouse', label: 'Warehouse Export', icon: P.database, title: 'Data Warehouse Export', body: 'Continuously export raw and modelled data to Snowflake, BigQuery, Redshift or Postgres.', to: '/features/data-warehouse-export', view: { flow: ['Vetra events', 'Hourly export', 'Snowflake · BigQuery · Redshift · Postgres'] } },
+  { key: 'warehouse', label: 'Warehouse Export', icon: P.database, title: 'Data Warehouse Export', body: 'Continuously export raw and modelled data to Snowflake, BigQuery, Redshift or Postgres.', to: '/features/data-warehouse-export', view: { flow: ['Vozango events', 'Hourly export', 'Snowflake · BigQuery · Redshift · Postgres'] } },
 ];
 
 function TabView({ t }: { t: (typeof TABS)[number] }) {
@@ -446,7 +539,7 @@ function TabView({ t }: { t: (typeof TABS)[number] }) {
             {v.flow.map((f, i) => <span key={f}><b>{f}</b>{i < v.flow.length - 1 && <Icon d={P.arrow} size={16} />}</span>)}
           </div>
         )}
-        <p className="l3-note">Illustrative layout built from Vetra’s documented features.</p>
+        <p className="l3-note">Illustrative layout built from Vozango’s documented features.</p>
       </div>
     </div>
   );
@@ -455,6 +548,15 @@ function TabView({ t }: { t: (typeof TABS)[number] }) {
 function Showcase({ tab, setTab }: { tab: string; setTab: (k: string) => void }) {
   const t = TABS.find((x) => x.key === tab) ?? TABS[0];
   const tilt = useRef<HTMLDivElement>(null);
+  // Parallax zoom: the grid leans back and grows as it comes up, then settles and leans away as it leaves.
+  const grid = useRef<HTMLDivElement>(null);
+  const k = useMotionK();
+  const { scrollYProgress: gp } = useScroll({ target: grid, offset: ['start end', 'end start'] });
+  const gridFx: MotionStyle = {
+    scale: useSpring(useTransform(gp, [0, 0.35, 0.7, 1], [1 - 0.07 * k, 1, 1, 1 - 0.03 * k]), SOFT),
+    rotateX: useSpring(useTransform(gp, [0, 0.35, 0.72, 1], [11 * k, 0, 0, -6 * k]), SOFT),
+    transformPerspective: 1600,
+  };
   const onMove = (e: PointerEvent<HTMLDivElement>) => {
     if (e.pointerType !== 'mouse' || !tilt.current) return;
     const r = tilt.current.getBoundingClientRect();
@@ -474,9 +576,9 @@ function Showcase({ tab, setTab }: { tab: string; setTab: (k: string) => void })
     <section className="l3-sec l3-showcase" data-section="features" id="showcase">
       <span id="features" className="l3-anchor" aria-hidden="true" />
       <div className="lpx-container">
-        <Head kicker="The Complete Platform" title="Every Part Of Vetra," accent="One Click Away." lead="Pick a capability and the screen changes with it. Screens are illustrations with sample data; the plan notes come from the pricing comparison." />
-        <div className="l3-show-grid">
-          <div className="l3-tabs" role="tablist" aria-label="Vetra features" aria-orientation="vertical" onKeyDown={onKey}>
+        <Head kicker="The Complete Platform" title="Every Part Of Vozango," accent="One Click Away." lead="Pick a capability; the screen changes with it. Sample data." />
+        <motion.div className="l3-show-grid" ref={grid} style={gridFx}>
+          <div className="l3-tabs" role="tablist" aria-label="Vozango features" aria-orientation="vertical" onKeyDown={onKey}>
             {TABS.map((x) => (
               <button key={x.key} id={`l3-tab-${x.key}`} type="button" role="tab" aria-selected={x.key === tab} aria-controls="l3-tabpanel" tabIndex={x.key === tab ? 0 : -1} onClick={() => setTab(x.key)}>
                 <Icon d={x.icon} size={17} /><span>{x.label}</span>
@@ -497,7 +599,7 @@ function Showcase({ tab, setTab }: { tab: string; setTab: (k: string) => void })
               </motion.div>
             </AnimatePresence>
           </div>
-        </div>
+        </motion.div>
         <div className="l3-cta-row l3-cta-c">
           <Btn to="/features">Explore All Features</Btn>
         </div>
@@ -508,25 +610,15 @@ function Showcase({ tab, setTab }: { tab: string; setTab: (k: string) => void })
 
 /* ============================================ 5. INTEGRATIONS */
 
-const HUB_NAMES = ['React', 'Node.js', 'iOS (Swift)', 'Snowflake', 'Slack', 'Salesforce'];
-const HUB = HUB_NAMES.map((n) => integrationsData.find((i) => i.name === n)!).filter(Boolean);
 
 function Integrations() {
   return (
     <section className="l3-sec l3-integ" data-section="integrations" id="integrations">
       <div className="lpx-container">
-        <Head kicker="Integrations" title="One Hub For Every" accent="SDK And Destination." lead={`Vetra ships SDKs for web, mobile and server, and sends data to the warehouses, chat tools and CRMs your teams already use: ${integrationsData.length} integrations in all.`} />
+        <Head kicker="Integrations" title="One Hub For Every" accent="SDK And Destination." lead={`SDKs for web, mobile and server, and ${integrationsData.length} destinations your teams already use.`} />
       </div>
-      <LandingHubVisual items={HUB} />
+      <IntegrationsMarquee />
       <div className="lpx-container">
-        <ul className="l3-hub-list">
-          {HUB.map((h) => (
-            <li key={h.slug}>
-              <span className="l3-hub-ico" style={{ color: h.color }}><SiteIcon name={h.icon} className="h-5 w-5" /></span>
-              <div><Link to={`/sdks/${h.slug}`} className="l3-hub-name">{h.name}</Link> <em>{h.category}</em><p>{h.summary}</p></div>
-            </li>
-          ))}
-        </ul>
         <div className="l3-cta-row l3-cta-c"><Btn to="/sdks">Browse All Integrations</Btn></div>
       </div>
     </section>
@@ -537,11 +629,14 @@ function Integrations() {
 
 /* Step by step: interactive step cards + product window (src/components/landing/StepsBento.tsx). */
 function HowItWorks() {
+  const skewY = useScrollSkew(1.6);
   return (
+    <motion.div style={{ skewY }}>
     <StepsBento
       head={<><span className="l3-kicker"><i />Step By Step</span><h2 className="l3-h2 sb-h2"><Words text="From Install To Impact" accent="In Four Steps." /></h2></>}
       cta={<Btn to="/analytics">Try Interactive Demo</Btn>}
     />
+    </motion.div>
   );
 }
 
@@ -551,51 +646,12 @@ const BEFORE = ['Manual tagging work before every new event', 'SQL tickets for e
 const AFTER = ['Complete coverage without manual tagging', 'Answers in seconds, not SQL tickets', 'Consistent naming across web, mobile and server', 'Privacy-first capture with edge masking'];
 
 function Compare() {
-  const [pos, setPos] = useState(92);
-  const box = useRef<HTMLDivElement>(null);
-  const drag = useRef(false);
-  const seen = useInView(box, { once: true, amount: 0.5 });
-  const reduced = useReducedMotion();
-  useEffect(() => {
-    if (!seen) return;
-    if (reduced) {
-      const r = requestAnimationFrame(() => setPos(50));
-      return () => cancelAnimationFrame(r);
-    }
-    let raf = 0;
-    const t0 = performance.now() + 250;
-    const step = (n: number) => {
-      const k = Math.min(1, Math.max(0, (n - t0) / 1400));
-      setPos(92 - 42 * (1 - Math.pow(1 - k, 3)));
-      if (k < 1) raf = requestAnimationFrame(step);
-    };
-    raf = requestAnimationFrame(step);
-    return () => cancelAnimationFrame(raf);
-  }, [seen, reduced]);
-  const set = (clientX: number) => {
-    const r = box.current!.getBoundingClientRect();
-    setPos(Math.min(96, Math.max(4, ((clientX - r.left) / r.width) * 100)));
-  };
   return (
     <section className="l3-sec l3-compare" data-section="compare" id="compare">
       <div className="lpx-container">
-        <Head center kicker="Before Vs. After" title="Manual Analytics" accent="Vs. Vetra." lead="Drag the handle to move from hand-tagged events and SQL tickets to one automatic, privacy-first workflow." />
-        <Reveal>
-          <div className="l3-split" ref={box} onPointerDown={(e) => { drag.current = true; (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); set(e.clientX); }} onPointerMove={(e) => { if (drag.current) set(e.clientX); }} onPointerUp={() => { drag.current = false; }} onPointerCancel={() => { drag.current = false; }}>
-            <div className="l3-side l3-after">
-              <span className="l3-side-tag"><LogoMark className="h-[22px] w-[22px] rounded-[7px]" /> With Vetra</span>
-              <ul>{AFTER.map((a) => <li key={a}><span className="l3-ok"><Icon d={P.check} size={13} /></span>{a}</li>)}</ul>
-              <div className="l3-tidy" aria-hidden="true">{[0, 1, 2].map((i) => <span key={i}><Icon d={P.spark} size={14} /><b /><em /></span>)}</div>
-            </div>
-            <div className="l3-side l3-before" style={{ clipPath: `inset(0 ${100 - pos}% 0 0)` }}>
-              <span className="l3-side-tag">Without Vetra</span>
-              <ul>{BEFORE.map((b) => <li key={b}><span className="l3-x">×</span>{b}</li>)}</ul>
-              <div className="l3-mess" aria-hidden="true">{['tracking_plan_final.xlsx', 'events (copy)', 'SQL request', 'who renamed this?'].map((n, i) => <span key={n} style={{ ['--i' as string]: i }}>{n}</span>)}</div>
-            </div>
-            <div className="l3-handle" role="slider" tabIndex={0} aria-label="Compare without and with Vetra" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(pos)} style={{ left: `${pos}%` }} onKeyDown={(e) => { if (e.key === 'ArrowLeft') setPos((v) => Math.max(4, v - 6)); if (e.key === 'ArrowRight') setPos((v) => Math.min(96, v + 6)); }}>
-              <span><Icon d="M9 6l-6 6 6 6M15 6l6 6-6 6" size={16} /></span>
-            </div>
-          </div>
+        <Head center kicker="Before Vs. After" title="Manual Analytics" accent="Vs. Vozango." lead="Watch each job flip from manual to Vozango, or drag a messy note into auto-resolve." />
+        <Reveal fx="flip">
+          <CompareFlip before={BEFORE} after={AFTER} />
         </Reveal>
         <div className="l3-cta-row l3-cta-c"><Btn to="/features/auto-event-tracking">See Auto-Capture In Action</Btn></div>
       </div>
@@ -606,11 +662,11 @@ function Compare() {
 /* =================================================== 8. WHO IT IS FOR */
 
 const AUDIENCE = [
-  { icon: P.chart, name: 'Product & Growth Teams', body: 'Understand which features drive activation and retention, find exactly where users drop off, and measure every release against a clear baseline.', to: '/solutions/product-led-growth' },
-  { icon: P.code, name: 'Engineering Teams', body: 'Ship typed SDKs instead of fragile tracking code, connect errors to real user impact, and keep schemas reviewable in pull requests.', to: '/sdks' },
-  { icon: P.cog, name: 'Operations Teams', body: 'Watch live operational KPIs, detect bottlenecks in internal tools and processes, and automate the response before SLAs are breached.', to: '/solutions/operational-dashboards' },
-  { icon: P.headset, name: 'Customer Experience', body: 'See the journey behind every ticket, replay sessions with sensitive fields masked, and reduce repeat questions with better self-service.', to: '/solutions/call-center-performance' },
-  { icon: P.shield, name: 'Security & Compliance', body: 'Detect risky access patterns, keep tamper-proof audit trails, and work towards DPDP, GDPR, SOC 2 and ISO 27001 requirements.', to: '/about/security' },
+  { icon: P.chart, name: 'Product & Growth Teams', body: 'Find what drives activation and where users drop off.', to: '/solutions/product-led-growth' },
+  { icon: P.code, name: 'Engineering Teams', body: 'Typed SDKs, reviewable schemas and errors tied to real impact.', to: '/sdks' },
+  { icon: P.cog, name: 'Operations Teams', body: 'Live KPIs and automated responses before SLAs slip.', to: '/solutions/operational-dashboards' },
+  { icon: P.headset, name: 'Customer Experience', body: 'The journey behind every ticket, sensitive fields masked.', to: '/solutions/call-center-performance' },
+  { icon: P.shield, name: 'Security & Compliance', body: 'Risky-access alerts and tamper-proof audit trails.', to: '/about/security' },
 ];
 
 function Tilt({ children, className }: { children: ReactNode; className?: string }) {
@@ -629,14 +685,26 @@ function Tilt({ children, className }: { children: ReactNode; className?: string
   return <div ref={el} className={className} onPointerMove={move} onPointerLeave={leave}>{children}</div>;
 }
 
+/** One audience card's scroll lift: alternate columns travel at different speeds (staggered card lift). */
+function AudLift({ i, p, children }: { i: number; p: ReturnType<typeof useScroll>['scrollYProgress']; children: ReactNode }) {
+  const k = useMotionK();
+  const lag = 1 + (i % 3) * 0.3;
+  const y = useSpring(useTransform(p, [0, 0.5, 1], [52 * k * lag, 0, -22 * k * lag]), SOFT);
+  return <motion.div className="l3-aud-lift" style={{ y }}>{children}</motion.div>;
+}
+
 function Audience() {
+  const grid = useRef<HTMLDivElement>(null);
+  const { scrollYProgress: p } = useScroll({ target: grid, offset: ['start end', 'end start'] });
+  const skewY = useScrollSkew();
   return (
     <section className="l3-sec l3-aud" data-section="audience" id="audience">
       <div className="lpx-container">
         <Head kicker="Who It Is For" title="Built For Every Team That" accent="Ships, Runs Or Protects A Product." />
-        <div className="l3-aud-grid">
+        <motion.div className="l3-aud-grid" ref={grid} style={{ skewY }}>
           {AUDIENCE.map((a, i) => (
             <Reveal key={a.name} delay={i * 0.06} className="l3-aud-cell">
+              <AudLift i={i} p={p}>
               <Tilt className="l3-aud-card">
                 <span className="l3-aud-no">0{i + 1}</span>
                 <span className="l3-aud-ico"><Icon d={a.icon} size={26} /></span>
@@ -645,37 +713,52 @@ function Audience() {
                 <Link to={a.to} className="l3-more">Learn more <Icon d={P.arrow} size={14} /></Link>
                 <span className="l3-aud-glow" aria-hidden="true" />
               </Tilt>
+              </AudLift>
             </Reveal>
           ))}
-        </div>
+        </motion.div>
         <div className="l3-cta-row l3-cta-c"><Btn to="/contact-us">Find Your Use Case</Btn></div>
       </div>
     </section>
   );
 }
 
-/* ============================================================== 10. FAQ (existing site answers) */
-
-const FAQ_ITEMS = [
-  { q: 'What is Vetra?', a: 'Vetra captures user activity automatically, explains behaviour with AI, and triggers intelligent workflows in real time, with privacy built in from the first byte.' },
-  { q: 'What counts as an event?', a: 'Any call to track(), an auto-captured interaction, or a server-side event. Each plan includes a monthly event allowance, listed on the pricing page.' },
-  { q: 'What happens if I exceed my volume?', a: `Move up to a larger plan when you need more. If you need more than Pro includes, talk to our team about Custom.` },
-  { q: 'Can I switch plans anytime?', a: 'Yes. You can move to a larger or smaller plan from your workspace billing settings as your usage changes.' },
-  { q: 'Can data stay in our region?', a: 'Yes. Choose US, EU or India residency, or run the edge relay inside your own VPC so raw events never leave your network.' },
-  { q: 'Is there a self-hosted option?', a: 'Self-hosted edge relays and single-tenant deployments are available by custom agreement. Talk to our team.' },
-  { q: 'Do you offer discounts?', a: 'We offer startup, education and non-profit programmes, and the Fair Price Guarantee gives qualifying smaller companies a lifetime discount on annual plans based on their country.' },
-];
-
 /* ========================================================== 11. FINAL CTA */
+
+/* Final CTA: three translucent sheets drift at different rates as the section scrolls through (scrubbed, so they
+   reverse on the way up), and a sheen follows the pointer. Damped on touch; still for reduced motion. */
+function useSheets(ref: RefObject<HTMLElement | null>) {
+  const reduce = useReducedMotion();
+  const [fine, setFine] = useState(true);
+  useEffect(() => setFine(window.matchMedia('(hover: hover) and (pointer: fine)').matches), []);
+  const k = reduce ? 0 : fine ? 1 : 0.4;
+  const { scrollYProgress: p } = useScroll({ target: ref, offset: ['start end', 'end start'] });
+  return [
+    { y: useTransform(p, [0, 1], [140 * k, -140 * k]), rotate: useTransform(p, [0, 1], [-9 * k, -3 * k]) },
+    { y: useTransform(p, [0, 1], [70 * k, -70 * k]), rotate: useTransform(p, [0, 1], [5 * k, 1 * k]) },
+    { y: useTransform(p, [0, 1], [-60 * k, 60 * k]), rotate: useTransform(p, [0, 1], [-2 * k, 4 * k]) },
+  ];
+}
 
 function FinalCta() {
   const sec = useRef<HTMLElement>(null);
+  const sheets = useSheets(sec);
+  const sheen = (e: PointerEvent<HTMLElement>) => {
+    if (e.pointerType !== 'mouse') return;
+    const r = e.currentTarget.getBoundingClientRect();
+    e.currentTarget.style.setProperty('--sx', `${e.clientX - r.left}px`);
+    e.currentTarget.style.setProperty('--sy', `${e.clientY - r.top}px`);
+  };
   return (
-    <section className="l3-final" data-section="final" id="get-started" ref={sec}>
+    <section className="l3-final" data-section="final" id="get-started" ref={sec} onPointerMove={sheen}>
       <div className="l3-final-shade" aria-hidden="true" />
+      <div className="fs" aria-hidden="true">
+        {sheets.map((st, i) => <motion.i key={i} className={`fs-sheet fs-${i + 1}`} style={st} />)}
+        <span className="fs-sheen" />
+      </div>
       <FinalBoard host={sec} />
       <div className="lpx-container l3-final-in">
-        <Reveal>
+        <Reveal fx="wipe">
           <span className="l3-kicker"><i />Get started</span>
           <h2 className="l3-h2 l3-final-h"><Words text="Every Action Counts." accent="Start Capturing Today." /></h2>
           <p className="l3-lead">Create a free workspace, install one SDK and see your first events in minutes. No credit card required.</p>
@@ -715,12 +798,15 @@ function StickyCta() {
   );
 }
 
-export default function VetraLandingPage() {
-  usePageMeta('The Vetra Platform: Product Tour', 'See the whole Vetra platform on one page: automatic capture, AI anomaly detection, workflow automation, integrations, a live demo and pricing.', { keywords: ['vetra platform', 'user activity analytics platform', 'workflow automation analytics'] });
-  useJsonLd('software', softwareLd('Vetra Activity Analytics', `User activity analytics, AI insights and workflow automation. ${PAID_PLAN_NAMES} plans with a ${TRIAL_LABEL}.`));
+const hasAwards = visibleAwards().length > 0;
+
+export default function VozangoLandingPage() {
+  usePageMeta('The Vozango Platform: Product Tour', 'See the whole Vozango platform on one page: automatic capture, AI anomaly detection, workflow automation, integrations, a live demo and pricing.', { keywords: ['vozango platform', 'user activity analytics platform', 'workflow automation analytics'] });
+  useJsonLd('software', softwareLd('Vozango Activity Analytics', `User activity analytics, AI insights and workflow automation. ${PAID_PLAN_NAMES} plans with a ${TRIAL_LABEL}.`));
   const [tab, setTab] = useState('auto');
   const openFeature = (k: string) => { setTab(k); scrollToId('showcase'); };
   return (
+    <RevealReplay.Provider value={REPLAY}>
     <div className="vx l7 l3">
       <Hero />
       <Ticker />
@@ -731,17 +817,18 @@ export default function VetraLandingPage() {
       <HowItWorks />
       <Compare />
       <Audience />
+      <TrustMetrics replay={REPLAY} head={<Head center kicker="Trust & SLA" title="Fast, Reliable" accent="And Private By Design." lead="The numbers and commitments behind every workspace." />} />
+      {/* Shown only when there is an award to show; no empty-state card on the landing page. */}
+      {hasAwards && <div className="lp-awards"><AwardsSection /></div>}
       <section className="l3-sec l3-pricing" data-section="pricing" id="pricing">
         <div className="lpx-container">
-          <Head center kicker="Pricing" title="Start Free." accent="Scale When You Are Ready." lead={`The same plans as our pricing page and the app: a ${TRIAL_LABEL}, then ${PAID_PLAN_NAMES}, billed monthly.`} />
-          <PlanCards />
-          <PricingAssurance className="mt-10" />
-        </div>
-      </section>
-      <section className="l3-sec l3-faq" data-section="faq" id="faq">
-        <div className="lpx-container l3-faq-in">
-          <Head center kicker="FAQ" title="Frequently Asked" accent="Questions" lead="Quick answers about setup, pricing, security and support. Can’t find yours? Our team is one message away." />
-          <FaqList items={FAQ_ITEMS} />
+          <Head center kicker="Pricing" title="Start Free." accent="Scale When You Are Ready." lead={`A ${TRIAL_LABEL}, then ${PAID_PLAN_NAMES}, billed monthly.`} />
+          <Reveal fx="flip"><PlansDealsSwitch plans={<PlanCards />} /></Reveal>
+          <Reveal className="l3-assure">
+            <span className="l3-assure-t"><Icon d={P.shield} size={16} /> Fair Pricing Guarantee: country-based prices, no hidden fees, cancel monthly plans any time.</span>
+            <Link to="/pricing/fair-price-guarantee" className="l3-more">See your country’s price <Icon d={P.arrow} size={14} /></Link>
+            <Btn to="/pricing" magnetic>Compare All Plans</Btn>
+          </Reveal>
         </div>
       </section>
       <FinalCta />
@@ -749,5 +836,6 @@ export default function VetraLandingPage() {
       <PromoPopup onExplore={() => scrollToId('showcase')} />
       <LandingFooter />
     </div>
+    </RevealReplay.Provider>
   );
 }

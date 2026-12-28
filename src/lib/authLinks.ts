@@ -2,11 +2,11 @@ import type { MouseEvent } from 'react';
 import { SIGNUP_DEFAULT_PLAN_ID, getPlan } from '../data/plans.config';
 
 /**
- * Sign-in and sign-up live in the Vetra app at vetra.oxo1.com (its routes are /login and /signup; there is
+ * Sign-in and sign-up live in the Vozango app at vetra.oxo1.com (its routes are /login and /signup; there is
  * no /signin). This website has no auth pages of its own: every Login / Sign Up trigger (labels: AUTH_LABELS) uses
  * the helpers below, which
  *  1. add the exact page the visitor is on (window.location.href) as `redirect`, `returnTo` and `callbackUrl`,
- *  2. save that page (and the scroll position) in sessionStorage under `vetra:authReturnUrl`,
+ *  2. save that page (and the scroll position) in sessionStorage under `vozango:authReturnUrl`,
  *  3. open the auth page in the SAME tab, so the browser Back button returns to that page.
  * Sign Up links also carry the plan state from data/plans.config.ts: `plan` (canonical plan ID), `packageId`,
  * `billing` and `source` (pricing = a plan card, signup = any other button), and set the app's own pre-select
@@ -19,8 +19,8 @@ export const AUTH_LABELS = { login: 'Login', signup: 'Sign Up' } as const;
 
 export const LOGIN_URL = 'https://vetra.oxo1.com/login';
 export const SIGNUP_URL = 'https://vetra.oxo1.com/signup';
-export const AUTH_RETURN_KEY = 'vetra:authReturnUrl';
-const SCROLL_KEY = 'vetra:authReturnScroll';
+export const AUTH_RETURN_KEY = 'vozango:authReturnUrl';
+const SCROLL_KEY = 'vozango:authReturnScroll';
 /** Every "Get Started" button returns here after sign-up (on this site's own origin, e.g. localhost:5173 or vetra.oxo1.com). */
 export const GET_STARTED_RETURN = '/book-a-demo';
 
@@ -60,13 +60,13 @@ function prepare(mode: AuthTarget, plan?: SignupPlan, returnPath?: string): stri
   return authUrl(mode, here, plan);
 }
 
-/** For click handlers (buttons that are not links): go to the Vetra auth page in the same tab. */
+/** For click handlers (buttons that are not links): go to the Vozango auth page in the same tab. */
 export function openExternalAuth(mode: AuthTarget, plan?: SignupPlan) {
   window.location.assign(prepare(mode, plan));
 }
 
 /**
- * Props for an <a> to a Vetra auth page. The static href is the plain auth URL (prerender safe); on click the
+ * Props for an <a> to a Vozango auth page. The static href is the plain auth URL (prerender safe); on click the
  * current page is added and the browser navigates in the same tab. Ctrl/Cmd/Shift/middle clicks keep their
  * normal "open in new tab/window" behaviour, with the return URL added. `before` runs first (e.g. close a menu).
  * `returnPath` (a path on this site) replaces the current page as the return URL, e.g. GET_STARTED_RETURN.

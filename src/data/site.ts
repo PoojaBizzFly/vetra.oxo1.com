@@ -10,11 +10,11 @@ export const SOCIAL_EMAIL = 'contact@vetra.oxo1.com';
  * External profiles open in a new tab; Email is a mailto link. Social icons appear in footers only.
  */
 export const SOCIAL_BAR = [
-  { name: 'Instagram', label: 'Instagram', title: 'Vetra on Instagram', href: 'https://www.instagram.com/vetra', external: true },
-  { name: 'LinkedIn', label: 'LinkedIn', title: 'Vetra on LinkedIn', href: 'https://www.linkedin.com/company/vetra', external: true },
+  { name: 'Instagram', label: 'Instagram', title: 'Vozango on Instagram', href: 'https://www.instagram.com/vetra', external: true },
+  { name: 'LinkedIn', label: 'LinkedIn', title: 'Vozango on LinkedIn', href: 'https://www.linkedin.com/company/vetra', external: true },
   { name: 'Email', label: 'Email', title: SOCIAL_EMAIL, href: `mailto:${SOCIAL_EMAIL}`, external: false },
-  { name: 'X', label: 'Twitter', title: 'Vetra on X (Twitter)', href: 'https://x.com/vetra', external: true },
-  { name: 'Facebook', label: 'Facebook', title: 'Vetra on Facebook', href: 'https://www.facebook.com/vetra', external: true },
+  { name: 'X', label: 'Twitter', title: 'Vozango on X (Twitter)', href: 'https://x.com/vetra', external: true },
+  { name: 'Facebook', label: 'Facebook', title: 'Vozango on Facebook', href: 'https://www.facebook.com/vetra', external: true },
 ] as const;
 
 /** The external profiles only (structured data sameAs). */

@@ -9,10 +9,10 @@
  *
  * Type labels come from each detail page's own setup command (see getIntegrationSnippets):
  *   SDK          the "SDK" categories, set up with "Install the package"
- *   Destination  `vetra destinations add …`  (warehouses and databases Vetra loads data into)
- *   Connection   `vetra integrations connect …`  (apps and services connected from Settings → Integrations)
- *   Sign-in      `vetra auth providers add …`  (identity providers)
- *   Platform     part of Vetra itself: the API, webhooks, sync and export features, and the relay images,
+ *   Destination  `vozango destinations add …`  (warehouses and databases Vozango loads data into)
+ *   Connection   `vozango integrations connect …`  (apps and services connected from Settings → Integrations)
+ *   Sign-in      `vozango auth providers add …`  (identity providers)
+ *   Platform     part of Vozango itself: the API, webhooks, sync and export features, and the relay images,
  *                Helm chart and Terraform provider
  */
 import type { IconName } from '../components/ui/Icon';
@@ -49,13 +49,13 @@ export const CATEGORIES: CategoryDef[] = [
   { id: 'frontend-sdk', name: 'Frontend SDK', blurb: 'Track web apps built with React, Vue, Angular, Svelte and other frameworks.', icon: 'code' },
   { id: 'backend-sdk', name: 'Backend SDK', blurb: 'Send server-side events from Node.js, Python, Java, Go, Ruby, PHP, .NET and more.', icon: 'server' },
   { id: 'mobile-sdk', name: 'Mobile SDK', blurb: 'Capture screens and actions in iOS, Android, Flutter, React Native and Unity apps.', icon: 'smartphone' },
-  { id: 'database-warehouse', name: 'Database & Warehouse', blurb: 'Load Vetra events into your warehouse, database or search index.', icon: 'database' },
+  { id: 'database-warehouse', name: 'Database & Warehouse', blurb: 'Load Vozango events into your warehouse, database or search index.', icon: 'database' },
   { id: 'cloud-infra', name: 'Cloud & Infra', blurb: 'Run collectors and relays on your cloud, edge or Kubernetes cluster.', icon: 'cloud' },
   { id: 'collaboration', name: 'Collaboration', blurb: 'Send alerts and insights to chat, issue trackers, on-call and automation tools.', icon: 'chat' },
   { id: 'auth-identity', name: 'Auth & Identity', blurb: 'Sign in with your identity provider and link users to analytics profiles.', icon: 'key' },
   { id: 'crm-marketing', name: 'CRM & Marketing', blurb: 'Share product usage with sales, support, marketing and billing tools.', icon: 'megaphone' },
-  { id: 'data-pipelines', name: 'Data Pipelines', blurb: 'Move Vetra data through Kafka, Airbyte, Fivetran and dbt.', icon: 'network' },
-  { id: 'apis-webhooks', name: 'APIs & Webhooks', blurb: 'Build on Vetra with its API, event streams, sync, export and SSO.', icon: 'webhook' },
+  { id: 'data-pipelines', name: 'Data Pipelines', blurb: 'Move Vozango data through Kafka, Airbyte, Fivetran and dbt.', icon: 'network' },
+  { id: 'apis-webhooks', name: 'APIs & Webhooks', blurb: 'Build on Vozango with its API, event streams, sync, export and SSO.', icon: 'webhook' },
 ];
 
 const CATEGORY_ID: Record<IntegrationCategory, string> = {
@@ -150,9 +150,9 @@ const PLATFORM_FEATURES = ['public-rest-and-graphql-api', 'webhooks-and-event-st
 
 function kindOf(install: string, isSdk: boolean): IntegrationKind {
   if (isSdk) return 'SDK';
-  if (install.startsWith('vetra destinations add')) return 'Destination';
-  if (install.startsWith('vetra auth providers add')) return 'Sign-in';
-  if (install.startsWith('vetra integrations connect')) return 'Connection';
+  if (install.startsWith('vozango destinations add')) return 'Destination';
+  if (install.startsWith('vozango auth providers add')) return 'Sign-in';
+  if (install.startsWith('vozango integrations connect')) return 'Connection';
   return 'Platform'; // Helm chart, Docker images and the Terraform provider
 }
 

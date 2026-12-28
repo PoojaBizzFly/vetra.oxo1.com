@@ -1,11 +1,11 @@
-/** Picks the answer for a question in the "Ask Vetra" chat (components/chat/ChatPanel.tsx). */
+/** Picks the answer for a question in the "Ask Vozango" chat (components/chat/ChatPanel.tsx). */
 import { CHAT_KB, type ChatAction, type ChatLink } from '../data/chatKnowledge';
 import { searchPages } from '../data/pagesRegistry';
 import { matchSmallTalk, type SmallTalk } from './ama-small-talk';
 
 export interface ChatReply { text: string; links?: ChatLink[]; action?: ChatAction; chips?: boolean }
 
-const STOP = new Set('a an and are as at be by can could do does for from get have how i if in is it me my of on or our please should tell the there this to us vetra was we what when where which who why will with would you your'.split(' '));
+const STOP = new Set('a an and are as at be by can could do does for from get have how i if in is it me my of on or our please should tell the there this to us vozango was we what when where which who why will with would you your'.split(' '));
 const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9.\s-]/g, ' ').replace(/\s+/g, ' ').trim();
 const stem = (w: string) => (w.length > 3 && w.endsWith('s') ? w.slice(0, -1) : w);
 

@@ -113,16 +113,16 @@ const FUNNEL_AFTER = [100, 79, 63, 52, 43];
 
 function Funnel({ spec, seed }: SceneProps) {
   const active = useActive();
-  const [mode, setMode] = useState<'Before' | 'With Vetra'>('With Vetra');
+  const [mode, setMode] = useState<'Before' | 'With Vozango'>('With Vozango');
   const [hover, setHover] = useState<number | null>(null);
-  const after = mode === 'With Vetra';
+  const after = mode === 'With Vozango';
   const vals = after ? FUNNEL_AFTER : FUNNEL_BEFORE;
   const visitors = 8000 + (seed % 9) * 1000;
   const drops = vals.map((v, i) => (i ? vals[i - 1] - v : 0));
   const leak = drops.indexOf(Math.max(...drops));
   return (
     <Frame label={`${spec.title}: animated conversion funnel`} footer={<>
-      <Seg label="Compare funnel" options={['Before', 'With Vetra'] as const} value={mode} onChange={setMode} />
+      <Seg label="Compare funnel" options={['Before', 'With Vozango'] as const} value={mode} onChange={setMode} />
       <Stat label={`${spec.items[4]}`} value={`${vals[4]}%`} tone={after ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-500'} />
     </>}>
       <div className="flex flex-col gap-2.5 px-4 py-5">
@@ -313,7 +313,7 @@ function Flow({ spec, seed }: SceneProps) {
             className={cn('mt-5 rounded-xl border p-3', cur === neck ? 'border-amber-500/40 bg-amber-500/10' : 'border-line bg-bg/60')}>
             <p className="text-xs font-semibold text-fg">Step {cur + 1} · {spec.items[cur]}</p>
             {cur === neck
-              ? <p className="mt-1 flex items-start gap-1.5 text-[11px] leading-5 text-amber-700 dark:text-amber-300"><AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />Bottleneck: work waits 3.2 h here. Vetra now routes it automatically.</p>
+              ? <p className="mt-1 flex items-start gap-1.5 text-[11px] leading-5 text-amber-700 dark:text-amber-300"><AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />Bottleneck: work waits 3.2 h here. Vozango now routes it automatically.</p>
               : <div className="mt-1.5 grid grid-cols-3 gap-2 text-[11px]">
                   <span className="text-muted">Median <b className="block font-mono text-sm text-fg">{s.median}s</b></span>
                   <span className="text-muted">Automated <b className="block font-mono text-sm text-emerald-600 dark:text-emerald-400">{s.auto}%</b></span>

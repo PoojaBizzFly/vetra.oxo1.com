@@ -38,7 +38,7 @@ export default function IntegrationDetailPage() {
       <PageHero
         crumbs={[{ label: 'Integrations', to: '/sdks' }, { label: i.category, to: '/sdks' }, { label: i.name }]}
         eyebrow={<>{i.category}{isSdk && ' · Official SDK'}</>}
-        title={<>{i.name} <span className="text-gradient">+ Vetra</span></>}
+        title={<>{i.name} <span className="text-gradient">+ Vozango</span></>}
         subtitle={i.summary}
         aside={
           <div className="glass flex items-center justify-center gap-6 p-10 sm:p-14">
@@ -97,7 +97,7 @@ export default function IntegrationDetailPage() {
           </div>
           <div className="flat grid grid-cols-2 gap-4 text-sm">
             <div><p className="text-subtle">Category</p><p className="font-medium text-fg">{i.category}</p></div>
-            <div><p className="text-subtle">Maintained by</p><p className="font-medium text-fg">Vetra</p></div>
+            <div><p className="text-subtle">Maintained by</p><p className="font-medium text-fg">Vozango</p></div>
             <div><p className="text-subtle">Latest version</p><p className="font-mono font-medium text-fg">3.4.0</p></div>
             <div><p className="text-subtle">Plans</p><p className="font-medium text-fg">All plans</p></div>
             <Link to="/docs/release-v3-4-0" className="col-span-2 flex items-center gap-1 text-xs font-semibold text-brand hover:underline">View changelog <ExternalLink className="h-3 w-3" /></Link>

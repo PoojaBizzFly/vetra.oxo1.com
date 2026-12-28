@@ -211,7 +211,7 @@ export function BookDemoModal() {
                 <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-brand/15 text-brand ring-1 ring-brand/30 dark:text-indigo-300"><CalendarCheck2 className="h-5 w-5" aria-hidden="true" /></span>
                 <h2 id="book-demo-title" className="mt-4 pr-10 text-2xl font-bold tracking-tight text-fg"><TC>Book a demo</TC></h2>
                 <p id="book-demo-desc" className="mt-1.5 text-sm leading-relaxed text-muted">
-                  A 30-minute walkthrough of Vetra with a solutions engineer. Pick a time in your own time zone; we show it in India time (IST) too.
+                  A 30-minute walkthrough of Vozango with a solutions engineer. Pick a time in your own time zone; we show it in India time (IST) too.
                 </p>
 
                 <form onSubmit={submit} noValidate className="mt-6 space-y-5">

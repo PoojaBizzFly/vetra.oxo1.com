@@ -1,4 +1,4 @@
-// Tests for the "Ask Vetra" chat: small talk, then the knowledge base, then the fallback.
+// Tests for the "Ask Vozango" chat: small talk, then the knowledge base, then the fallback.
 // Usage: npm test (modules are loaded through Vite, like the other scripts here)
 import { after, test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -27,7 +27,7 @@ test('messages are normalised', () => {
 
 test('casual messages get the right small-talk group', () => {
   const cases: Record<string, string[]> = {
-    Greetings: ['hi', 'Hello!', 'hey there', 'GOOD MORNING.', 'hellooooo', 'hi 👋', 'hi vetra'],
+    Greetings: ['hi', 'Hello!', 'hey there', 'GOOD MORNING.', 'hellooooo', 'hi 👋', 'hi vozango'],
     'Check-ins': ['how are you?', 'Hi, how are you?', "what's up"],
     Thanks: ['thanks', 'Thank you so much!', 'ok thanks', 'thx'],
     Farewells: ['bye', 'ok bye', 'thanks, bye!', 'good night'],

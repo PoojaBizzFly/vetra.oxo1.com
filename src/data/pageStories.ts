@@ -244,7 +244,7 @@ const EXACT: Record<string, PageStory> = {
     ],
   },
   // '/about/recognition' has no story block: the page carries its own honest content (no ratings or awards until verified).
-  '/deals': {
+  '/pricing/deals_and_offers': {
     eyebrow: 'Offers Made For Indian Teams',
     title: ['Save more as you ', 'grow'],
     paras: [

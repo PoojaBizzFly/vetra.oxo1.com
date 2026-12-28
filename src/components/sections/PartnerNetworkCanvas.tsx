@@ -69,7 +69,7 @@ const TRACKS: PartnerTrack[] = [
 
 /**
  * "Partner ecosystem" visual for the /about/partners hero: a board of draggable partner-track nodes
- * wired to the Vetra partner hub. Drag any node (mouse or touch) and the connectors follow it; tap a
+ * wired to the Vozango partner hub. Drag any node (mouse or touch) and the connectors follow it; tap a
  * node to open its programme card. Auto-highlights each track while on screen and idle.
  */
 export function PartnerNetworkCanvas({ className }: { className?: string }) {
@@ -91,7 +91,7 @@ export function PartnerNetworkCanvas({ className }: { className?: string }) {
             <Handshake className="h-3.5 w-3.5" aria-hidden="true" />
           </span>
           <span className="whitespace-nowrap text-[11px] font-semibold leading-tight text-fg">
-            Vetra Partner Hub
+            Vozango Partner Hub
             <span className="block font-mono text-[9px] font-medium text-subtle">co-sell · rev share</span>
           </span>
         </div>
@@ -144,7 +144,7 @@ export function PartnerNetworkCanvas({ className }: { className?: string }) {
       onBlurCapture={() => setPaused(false)}
       onPointerDown={() => setPaused(true)}
       className={cn('relative w-full', className)}
-      aria-label="Vetra partner ecosystem diagram"
+      aria-label="Vozango partner ecosystem diagram"
     >
       <div
         className="pointer-events-none absolute -inset-2 rounded-3xl bg-gradient-to-br from-[#7c3aed]/15 via-[#4f46e5]/12 to-[#3b82f6]/15 blur-2xl dark:from-[#a78bfa]/20 dark:via-[#6366f1]/15 dark:to-[#3b82f6]/15"

@@ -14,10 +14,10 @@ const LABEL: Record<SearchType, string> = {
 };
 
 export default function SitemapPage() {
-  usePageMeta('Sitemap', 'Every page on vetra.oxo1.com in one place: platform, 48 features, 85 solutions, 76 integrations, 106 documentation pages, case studies and legal.');
+  usePageMeta('Sitemap', 'Every page on the Vozango website in one place: platform, 48 features, 85 solutions, 76 integrations, 106 documentation pages, case studies and legal.');
   return (
     <>
-      <PageHero crumbs={[{ label: 'Sitemap' }]} title="Sitemap" subtitle={`All ${PAGE_COUNTS.total} pages on vetra.oxo1.com, grouped by section.`} />
+      <PageHero crumbs={[{ label: 'Sitemap' }]} title="Sitemap" subtitle={`All ${PAGE_COUNTS.total} pages on the Vozango website, grouped by section.`} />
       <section className="container-x columns-1 gap-8 sm:columns-2 lg:columns-3">
         {ORDER.map((type) => {
           const items = searchIndex.filter((e) => e.type === type);

@@ -238,7 +238,7 @@ function StatVisual({ id, active, reduce }: { id: (typeof STATS)[number]['id']; 
 }
 
 export default function AboutPage() {
-  usePageMeta('About Vetra', 'Meet the team behind Vetra Activity Analytics: our mission to make behaviour insights accessible, our values, milestones and company story.', { keywords: ['about vetra', 'analytics company', 'behavioural intelligence'] });
+  usePageMeta('About Vozango', 'Meet the team behind Vozango Activity Analytics: our mission to make behaviour insights accessible, our values, milestones and company story.', { keywords: ['about vozango', 'analytics company', 'behavioural intelligence'] });
 
   const reduce = usePrefersReducedMotion();
   const statsRef = useRef<HTMLElement>(null);
@@ -261,7 +261,7 @@ export default function AboutPage() {
         crumbs={[{ label: 'About' }]}
         eyebrow="Our Mission"
         title={<>Making every user action <span className="text-gradient">understood</span></>}
-        subtitle="We believe software should adapt to the people who use it. Vetra gives teams the behaviour insights to make that happen, responsibly."
+        subtitle="We believe software should adapt to the people who use it. Vozango gives teams the behaviour insights to make that happen, responsibly."
         scene={false}
         aside={<AboutMissionCanvas />}
       />

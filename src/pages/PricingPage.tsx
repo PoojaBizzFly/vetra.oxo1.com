@@ -25,7 +25,7 @@ const PRO = tier('pro'), CUSTOM = tier('custom');
 const FAQS = [
   ['What do Free, Pro and Custom include?', `Free is a ${TRIAL_DAYS}-day trial with no card required. Pro is ${fmtPlanPrice(PRO.plan)}, billed monthly, with full analytics, automation and AI. Custom starts ${fmtPlanPrice(CUSTOM.plan)} and adds volume pricing, SSO, custom contracts and a dedicated success manager.`],
   ['Why are prices shown in my currency?', `We detect your country from your IP address and convert prices to your local currency at today’s exchange rate. Plans are billed in ${PLAN_CURRENCY}, so converted amounts are estimates; your invoice is in ${PLAN_CURRENCY}.`],
-  ['What counts as an event?', 'Any call to track(), an auto-captured interaction, or a server-side event sent to Vetra. Each plan includes a monthly event allowance, shown in the comparison table.'],
+  ['What counts as an event?', 'Any call to track(), an auto-captured interaction, or a server-side event sent to Vozango. Each plan includes a monthly event allowance, shown in the comparison table.'],
   ['How do seasonal deals work?', 'During each campaign the Deals & Offers section shows a promo code, the discount and when it ends. Enter the code at checkout on Pro. Seasonal codes cannot be combined with the Fair Price Guarantee.'],
   ['Can I switch plans later?', 'Yes. You can move to a larger or smaller plan from your workspace billing settings as your usage changes.'],
   ['When should I ask for a Custom quote?', `When you need more than Pro includes, or SSO, a custom contract, invoicing or an agreed SLA. Talk to sales or book a demo and we will put a plan together.`],
@@ -33,8 +33,8 @@ const FAQS = [
 
 export default function PricingPage() {
   const t = useT();
-  useJsonLd('software', softwareLd('Vetra Activity Analytics', `User activity analytics and workflow automation. Plans: Free, Pro and Custom. ${TRIAL_DAYS}-day free trial.`));
-  usePageMeta('Pricing: Free, Pro & Custom Plans', `Vetra plans: Free ${TRIAL_DAYS}-day trial, Pro ${fmtPlanPrice(PRO.plan)} and Custom quotes. Prices in your currency, seasonal deals and the Fair Price Guarantee.`, { keywords: ['analytics pricing', 'event based pricing', 'product analytics cost', 'analytics deals'] });
+  useJsonLd('software', softwareLd('Vozango Activity Analytics', `User activity analytics and workflow automation. Plans: Free, Pro and Custom. ${TRIAL_DAYS}-day free trial.`));
+  usePageMeta('Pricing: Free, Pro & Custom Plans', `Vozango plans: Free ${TRIAL_DAYS}-day trial, Pro ${fmtPlanPrice(PRO.plan)} and Custom quotes. Prices in your currency, seasonal deals and the Fair Price Guarantee.`, { keywords: ['analytics pricing', 'event based pricing', 'product analytics cost', 'analytics deals'] });
   return (
     <>
       <PageHero

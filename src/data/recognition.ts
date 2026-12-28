@@ -1,11 +1,11 @@
 /**
  * Awards & recognition data for /recognition.
  *
- * verifiedAwards starts EMPTY on purpose: Vetra publishes an award only once it has been issued and can be
+ * verifiedAwards starts EMPTY on purpose: Vozango publishes an award only once it has been issued and can be
  * checked on the issuing platform. To add one, append an entry with status 'verified', the exact title,
  * the issuer, the year and a proofUrl that opens the award on the issuer's own site.
  *
- * recognitionPlatforms are public review platforms where customers MAY review Vetra in future. They are not
+ * recognitionPlatforms are public review platforms where customers MAY review Vozango in future. They are not
  * awards, carry no rating, and are shown as text monograms only (no trademarked logos).
  */
 export interface Recognition {
@@ -23,7 +23,7 @@ export interface Recognition {
   proofUrl?: string;
 }
 
-/** Vetra's business category, used in the platform rows and theme titles. */
+/** Vozango's business category, used in the platform rows and theme titles. */
 export const RECOGNITION_CATEGORY = 'User Activity Analytics';
 
 export const verifiedAwards: Recognition[] = [];
@@ -38,7 +38,7 @@ export const recognitionPlatforms: Recognition[] = [
   { id: 'designrush', status: 'potential', platform: 'DesignRush', mark: 'DR', title: 'Agency Directory', category: RECOGNITION_CATEGORY, description: 'A B2B marketplace that lists and ranks agencies by service.' },
 ];
 
-/** Kinds of recognition Vetra is working towards. None of these have been awarded. */
+/** Kinds of recognition Vozango is working towards. None of these have been awarded. */
 export const recognitionThemes: { title: string; description: string; platforms: string[]; icon: string }[] = [
   { title: 'Industry Awards', description: 'Independent industry programmes that recognise user activity analytics.', platforms: ['G2', 'Clutch'], icon: 'M12 15a6 6 0 1 0 0-12 6 6 0 0 0 0 12zM8.5 13.9 7 22l5-3 5 3-1.5-8.1' },
   { title: 'Best Service Provider', description: 'Recognition earned through verified client feedback on delivery and support.', platforms: ['Clutch', 'GoodFirms'], icon: 'M12 2l3 6.5 7 .8-5.2 4.8 1.4 7L12 17.6 5.8 21.1l1.4-7L2 9.3l7-.8z' },

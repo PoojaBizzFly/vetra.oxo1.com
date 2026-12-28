@@ -70,7 +70,7 @@ export function DealHighlights({ className }: { className?: string }) {
           <p className="text-xs font-bold uppercase tracking-[0.16em] text-amber-600 dark:text-amber-300">{t('Active offers')}</p>
           <h3 id="pricing-offers-title" className="mt-1 text-2xl font-bold text-fg"><TC>Save more on your plan</TC></h3>
         </div>
-        <Link to="/deals" className="group inline-flex items-center gap-1 text-sm font-semibold text-brand hover:underline dark:text-indigo-300">{t('All offers and terms')} <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" /></Link>
+        <Link to="/pricing/deals_and_offers" className="group inline-flex items-center gap-1 text-sm font-semibold text-brand hover:underline dark:text-indigo-300">{t('All offers and terms')} <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" /></Link>
       </div>
       <Stagger className="mt-5 grid gap-4 md:grid-cols-3">
         {offers.map((o) => {

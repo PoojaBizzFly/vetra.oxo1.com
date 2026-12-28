@@ -53,8 +53,8 @@ export default function CaseStudyDetailPage() {
         <div className="space-y-10">
           {[
             ['The challenge', `${c.company} had grown quickly, but its teams lacked a reliable view of how people actually used its product. Analytics relied on manual tagging that broke with every release, and questions took days to answer.`],
-            ['The solution', `${c.company} rolled out Vetra in under two weeks. Auto-event tracking delivered complete coverage on day one, while ${features.map((f) => f.name).join(', ')} gave each team the specific capabilities it needed.`],
-            ['The results', `${c.summary} Today, Vetra dashboards are part of every weekly business review at ${c.company}.`],
+            ['The solution', `${c.company} rolled out Vozango in under two weeks. Auto-event tracking delivered complete coverage on day one, while ${features.map((f) => f.name).join(', ')} gave each team the specific capabilities it needed.`],
+            ['The results', `${c.summary} Today, Vozango dashboards are part of every weekly business review at ${c.company}.`],
           ].map(([h, p], i) => (
             <Reveal key={h} delay={i * 0.05}>
               <h2 className="text-2xl font-bold text-fg"><TC>{h}</TC></h2>
@@ -79,8 +79,8 @@ export default function CaseStudyDetailPage() {
 
       <DeepDive kind="case" name={c.company} topic={solution?.group ?? 'Technology'} slug={c.slug}
         next={[
-          ...(solution ? [{ label: `Vetra for ${solution.name}`, to: `/solutions/${solution.slug}`, desc: solution.summary, icon: solution.icon }] : []),
-          { label: 'All customer stories', to: '/case-studies', desc: 'See how other teams use Vetra.', icon: 'award' as const },
+          ...(solution ? [{ label: `Vozango for ${solution.name}`, to: `/solutions/${solution.slug}`, desc: solution.summary, icon: solution.icon }] : []),
+          { label: 'All customer stories', to: '/case-studies', desc: 'See how other teams use Vozango.', icon: 'award' as const },
         ]} />
 
       <section className="container-x mt-24">

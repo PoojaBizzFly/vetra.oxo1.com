@@ -149,7 +149,7 @@ function useHeroMotion(root: React.RefObject<HTMLElement | null>, first: boolean
     let failsafe = 0;
     const play = () => { window.clearTimeout(failsafe); tl.play(); };
     if (!first) tl.play();
-    else if (preloading) { window.addEventListener('vetra:preloader-exit', play, { once: true }); failsafe = window.setTimeout(play, 6000); }
+    else if (preloading) { window.addEventListener('vozango:preloader-exit', play, { once: true }); failsafe = window.setTimeout(play, 6000); }
     else tl.progress(1); // first paint already showed the hero: keep it exactly as rendered
 
     // Mouse parallax (fine pointers only).
@@ -171,31 +171,31 @@ function useHeroMotion(root: React.RefObject<HTMLElement | null>, first: boolean
       el.addEventListener('pointerleave', leave);
       off = () => { el.removeEventListener('pointermove', move); el.removeEventListener('pointerleave', leave); };
     }
-    return () => { off(); window.clearTimeout(failsafe); window.removeEventListener('vetra:preloader-exit', play); };
+    return () => { off(); window.clearTimeout(failsafe); window.removeEventListener('vozango:preloader-exit', play); };
   }, [first]);
 }
 
 const CODE_TABS = [
-  { label: 'React', language: 'tsx', code: `import { VetraProvider, useTrack } from '@vetra/react';
+  { label: 'React', language: 'tsx', code: `import { VozangoProvider, useTrack } from '@vozango/react';
 
-<VetraProvider apiKey="vt_live_xxxx" autoTrack maskPII>
+<VozangoProvider apiKey="vt_live_xxxx" autoTrack maskPII>
   <App />
-</VetraProvider>
+</VozangoProvider>
 
 const track = useTrack();
 track({ action: 'SAVE_EMPLOYEE', properties: { dept: 'finance' } });` },
-  { label: 'Node.js', language: 'ts', code: `import { VetraClient } from '@vetra/node';
+  { label: 'Node.js', language: 'ts', code: `import { VozangoClient } from '@vozango/node';
 
-const vetra = new VetraClient({ apiKey: process.env.VETRA_KEY });
+const vozango = new VozangoClient({ apiKey: process.env.VOZANGO_KEY });
 
-vetra.track({ userId: user.id, action: 'APPROVE_PAYROLL', properties: { runId } });
-await vetra.flush(); // → 202 Accepted (4.1ms)` },
-  { label: 'Python', language: 'python', code: `from vetra import Vetra
+vozango.track({ userId: user.id, action: 'APPROVE_PAYROLL', properties: { runId } });
+await vozango.flush(); // → 202 Accepted (4.1ms)` },
+  { label: 'Python', language: 'python', code: `from vozango import Vozango
 
-vetra = Vetra(api_key=os.environ["VETRA_KEY"])
-vetra.track(user_id=user.id, action="EXPORT_REPORT", properties={"format": "csv"})` },
+vozango = Vozango(api_key=os.environ["VOZANGO_KEY"])
+vozango.track(user_id=user.id, action="EXPORT_REPORT", properties={"format": "csv"})` },
   { label: 'cURL', language: 'bash', code: `curl -X POST https://api.vetra.oxo1.com/api/v1/events/batch \\
-  -H "Authorization: Bearer $VETRA_KEY" \\
+  -H "Authorization: Bearer $VOZANGO_KEY" \\
   -d '{"events":[{"action":"SAVE_EMPLOYEE","userId":"u_8f2a"}]}'
 
 # HTTP/2 202  {"accepted":1,"latencyMs":4.1}` },
@@ -203,7 +203,7 @@ vetra.track(user_id=user.id, action="EXPORT_REPORT", properties={"format": "csv"
 
 export default function HomePage() {
   useJsonLd('software', softwareLd());
-  usePageMeta('', 'Vetra captures every user action automatically, analyses behaviour with AI and triggers workflows in real time. 70+ SDKs, under-5ms capture, SOC 2 Type II. Start free.', { keywords: ['ai analytics platform', 'user behaviour analytics'] });
+  usePageMeta('', 'Vozango captures every user action automatically, analyses behaviour with AI and triggers workflows in real time. 70+ SDKs, under-5ms capture, SOC 2 Type II. Start free.', { keywords: ['ai analytics platform', 'user behaviour analytics'] });
   const first = isFirstPage();
   const hero = useRef<HTMLElement>(null);
   useHeroMotion(hero, first);
@@ -222,7 +222,7 @@ export default function HomePage() {
               <span className="inline-block"><Tr>See Every Action.</Tr></span> <span className="text-gradient inline"><Tr>Automate What’s Next.</Tr></span>
             </h1>
             <p data-hero="copy" className="mt-6 max-w-xl text-lg leading-relaxed text-muted">
-              vetra.oxo1.com captures user activity automatically, explains behaviour with AI, and triggers intelligent workflows in real time, with privacy built in from the first byte.
+              Vozango captures user activity automatically, explains behaviour with AI, and triggers intelligent workflows in real time, with privacy built in from the first byte.
             </p>
             <div data-hero="cta" className="mt-8 flex flex-col gap-3 sm:flex-row">
               <ButtonLink to="/analytics" size="lg"><PlayCircle className="h-4 w-4" /> Explore live demo</ButtonLink>

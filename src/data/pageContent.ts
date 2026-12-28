@@ -20,7 +20,7 @@ export const PAGE_COPY: Record<string, PageCopy> = {
     eyebrow: 'Why Activity Analytics',
     title: 'Insight that drives action',
     intro: [
-      'Activity Analytics, the platform behind vetra.oxo1.com, captures every meaningful interaction across your web apps, mobile apps and backend services, then turns it into answers your teams can trust. Instead of combining a tag manager, a replay tool, a product-analytics suite and a pile of SQL, product, engineering, operations and leadership teams work from one trusted, well-managed event stream.',
+      'Vozango Activity Analytics captures every meaningful interaction across your web apps, mobile apps and backend services, then turns it into answers your teams can trust. Instead of combining a tag manager, a replay tool, a product-analytics suite and a pile of SQL, product, engineering, operations and leadership teams work from one trusted, well-managed event stream.',
       'Auto-capture records clicks, inputs, page views, route changes and API calls without hand-written tracking code. Edge gateways in 42 locations add identity, account, device and consent details to each event in under five milliseconds, and check it against your schemas before it is stored. Because the data is clean at the source, dashboards, funnels and AI-driven anomaly detection are accurate from the first day.',
       'Insight is only useful when it leads to action. Activity Analytics routes alerts to Slack, Microsoft Teams and PagerDuty, triggers playbooks and webhooks, and syncs behaviour data into your CRM, support desk and warehouse. Teams use it to raise conversion, cut churn, stop fraud, measure genuine engagement and remove repetitive manual work, all with privacy controls that pass enterprise security reviews.',
     ],
@@ -74,14 +74,14 @@ export const PAGE_COPY: Record<string, PageCopy> = {
       'Preferred time slots for a call, in IST or your time zone',
     ],
     faqs: [
-      { category: 'Setup & SDKs', q: 'How long does it take to get Vetra running?', a: 'Most teams send their first events in under ten minutes. Add the JavaScript snippet or install an SDK, and auto-capture starts recording clicks, page views, route changes and API calls without hand-written tracking code.' },
-      { category: 'Setup & SDKs', q: 'Which platforms and SDKs do you support?', a: 'Vetra has SDKs for web (JavaScript and TypeScript), iOS, Android, React Native and Flutter, plus server-side SDKs for Node.js, Python, Go, Java and C#. A REST API for sending events and warehouse connectors cover everything else.' },
+      { category: 'Setup & SDKs', q: 'How long does it take to get Vozango running?', a: 'Most teams send their first events in under ten minutes. Add the JavaScript snippet or install an SDK, and auto-capture starts recording clicks, page views, route changes and API calls without hand-written tracking code.' },
+      { category: 'Setup & SDKs', q: 'Which platforms and SDKs do you support?', a: 'Vozango has SDKs for web (JavaScript and TypeScript), iOS, Android, React Native and Flutter, plus server-side SDKs for Node.js, Python, Go, Java and C#. A REST API for sending events and warehouse connectors cover everything else.' },
       { category: 'Setup & SDKs', q: 'Can I book a demo without talking to sales first?', a: 'Yes. Use the “Book a 30-min demo” button to pick a time directly. You will receive a calendar invite and a short questionnaire so our solutions engineers can tailor the walkthrough to your product.' },
       { category: 'Pricing & Plans', q: 'Is there a free trial?', a: `Every workspace starts with a ${TRIAL_LABEL}. After that, choose ${PAID_PLAN_NAMES}, billed monthly ${PRICE_FROM}. Need more than the largest plan? Talk to our team.` },
       { category: 'Pricing & Plans', q: 'Do you offer annual or startup discounts?', a: `We run programmes for startups, education and non-profits, and every offer can be combined with the ${TRIAL_LABEL}.` },
-      { category: 'Pricing & Plans', q: 'What happens if we go over our event volume?', a: 'Nothing breaks. Vetra keeps collecting events and bills the extra usage at your tier rate. You can set hard caps and spend alerts in billing settings at any time.' },
+      { category: 'Pricing & Plans', q: 'What happens if we go over our event volume?', a: 'Nothing breaks. Vozango keeps collecting events and bills the extra usage at your tier rate. You can set hard caps and spend alerts in billing settings at any time.' },
       { category: 'Security & Support', q: 'How quickly will I get a response?', a: 'Sales and partnership enquiries are answered within one business day. Support tickets are acknowledged within four business hours, and Severity 1 incidents on paid plans receive a response within 30 minutes at any time.' },
-      { category: 'Security & Support', q: 'Is Vetra secure and compliant?', a: 'Our controls are independently audited every year for SOC 2 Type II and ISO 27001. Vetra supports GDPR and DPDP, masks PII on the device, and offers data residency in India, the EU and the US.' },
+      { category: 'Security & Support', q: 'Is Vozango secure and compliant?', a: 'Our controls are independently audited every year for SOC 2 Type II and ISO 27001. Vozango supports GDPR and DPDP, masks PII on the device, and offers data residency in India, the EU and the US.' },
       { category: 'Security & Support', q: 'Where do I send security questionnaires or an NDA?', a: 'Email them to support@vetra.oxo1.com with “Security review” in the subject line, or choose the Security review topic in the form. Our security team typically returns completed questionnaires within five business days, and we can sign your mutual NDA, or share ours, within one business day.' },
       { category: 'Security & Support', q: 'Do you offer support in Indian languages?', a: 'Our team supports customers in English and Hindi, and can arrange calls in Marathi, Tamil, Telugu and Kannada on request.' },
     ],
@@ -158,7 +158,7 @@ export const PAGE_COPY: Record<string, PageCopy> = {
     eyebrow: 'Navigating The Site',
     title: 'How this site is organised',
     intro: [
-      'vetra.oxo1.com is organised around how people evaluate and use Activity Analytics. Core pages explain the platform, how it works, pricing, security and the company. Feature pages describe each capability in depth, solution pages show how specific industries and use cases apply it, and integration pages cover every SDK, destination and tool we connect with.',
+      'The Vozango website is organised around how people evaluate and use Activity Analytics. Core pages explain the platform, how it works, pricing, security and the company. Feature pages describe each capability in depth, solution pages show how specific industries and use cases apply it, and integration pages cover every SDK, destination and tool we connect with.',
       'Developer documentation includes quickstarts, SDK references, the REST API reference, core concepts, tutorials, error codes, the changelog and engineering blog posts. Case studies show measurable results from customers, and the legal section contains our policies and agreements.',
     ],
     highlights: [
@@ -189,7 +189,7 @@ export const PAGE_COPY: Record<string, PageCopy> = {
     ],
     faqs: [
       { q: 'I forgot my password. What should I do?', a: 'Use the “Forgot password” link on the sign-in form. You will receive a reset link valid for 30 minutes. If you use SSO, reset your password with your identity provider instead.' },
-      { q: 'Do I need a credit card to start?', a: `Every workspace starts with a ${TRIAL_LABEL}, so you can try Vetra before choosing a plan.` },
+      { q: 'Do I need a credit card to start?', a: `Every workspace starts with a ${TRIAL_LABEL}, so you can try Vozango before choosing a plan.` },
       { q: 'Can I enforce SSO for my whole company?', a: 'Yes. Enterprise workspaces can require SAML SSO for every member and add or remove users automatically through SCIM.' },
       { q: 'How do I invite teammates?', a: 'Open Settings → Members, enter their work emails and choose a role. Invitations expire after seven days and can be resent at any time.' },
       SUPPORT_FAQ,

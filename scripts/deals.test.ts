@@ -66,3 +66,23 @@ test('dates are shown in IST and campaign pages use the same window', () => {
   assert.equal(seasonRunForPath('/deals/halloween'), null);
   assert.equal(getSeasonRuns(at('2026-12-31T10:00:00')).live[0].code, 'NYE26');
 });
+
+test('every campaign has its own page under /pricing/deals_and_offers, and old /deals URLs redirect to it', async () => {
+  const { SEASONS, DEALS_HUB, dealSlug, seasonBySlug } = await server.ssrLoadModule('/src/data/deals.ts');
+  const { canonicalAliasPath } = await server.ssrLoadModule('/src/lib/routeAlias.ts');
+  assert.equal(DEALS_HUB, '/pricing/deals_and_offers');
+  assert.equal(dealSlug('year-end-clearance'), 'year_end_clearance');
+  for (const s of SEASONS) {
+    assert.equal(s.path, `${DEALS_HUB}/${dealSlug(s.id)}`);
+    assert.match(s.path, /^\/pricing\/deals_and_offers\/[a-z0-9_]+$/);
+    assert.equal(seasonBySlug(dealSlug(s.id)).id, s.id);
+    if (s.legacyPath) assert.equal(canonicalAliasPath(s.legacyPath), s.path);
+  }
+  assert.equal(canonicalAliasPath('/deals'), DEALS_HUB);
+  assert.equal(seasonBySlug('year-end-clearance'), undefined, 'hyphenated slugs are not pages (only the canonical underscore slug)');
+});
+
+test('footer deal links point at the campaign pages', () => {
+  const { live, upcoming } = getFooterDeals(at('2026-12-28T10:00:00'));
+  for (const o of [...live, ...upcoming].filter((x: { kind: string }) => x.kind === 'seasonal')) assert.match(o.path, /^\/pricing\/deals_and_offers\/[a-z0-9_]+$/);
+});

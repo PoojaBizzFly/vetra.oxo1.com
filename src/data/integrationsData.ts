@@ -6,7 +6,7 @@ type Row = [name: string, kind: SnippetKind, icon: IconName, color: string, summ
 
 const RAW: Record<IntegrationCategory, Row[]> = {
   'Frontend SDK': [
-    ['React', 'react', 'code', '#61DAFB', 'Hooks-first SDK with a <VetraProvider>, useTrack() and automatic route tracking.'],
+    ['React', 'react', 'code', '#61DAFB', 'Hooks-first SDK with a <VozangoProvider>, useTrack() and automatic route tracking.'],
     ['Next.js', 'next', 'code', '#A3A3A3', 'App Router and Pages Router support with server components and edge middleware.'],
     ['Vite', 'js', 'zap', '#A855F7', 'Zero-config plugin that injects the tracker and maps source files to events.'],
     ['Vue.js', 'vue', 'code', '#42B883', 'Vue 3 plugin with directives for declarative click and view tracking.'],
@@ -92,14 +92,14 @@ const RAW: Record<IntegrationCategory, Row[]> = {
     ['Salesforce', 'pipeline', 'cloud', '#00A1E0', 'Sync product usage and health scores to accounts and contacts.'],
     ['HubSpot', 'pipeline', 'megaphone', '#FF7A59', 'Push behavioural traits for lead scoring and workflows.'],
     ['Intercom', 'pipeline', 'chat', '#1F8DED', 'Trigger messages and give support agents usage context.'],
-    ['Segment', 'pipeline', 'share', '#52BD94', 'Use Vetra as a Segment destination or source.'],
+    ['Segment', 'pipeline', 'share', '#52BD94', 'Use Vozango as a Segment destination or source.'],
     ['Stripe', 'webhook', 'card', '#635BFF', 'Join billing events with behaviour for revenue analytics.'],
   ],
   'Data Pipelines': [
     ['Apache Kafka', 'pipeline', 'network', '#94A3B8', 'Produce and consume context-rich events on Kafka topics.'],
     ['Airbyte', 'pipeline', 'blocks', '#615EFF', 'Open-source connector for ELT pipelines.'],
     ['dbt', 'sql', 'layers', '#FF694B', 'Pre-built dbt package with sessionisation and funnel models.'],
-    ['Fivetran', 'pipeline', 'share', '#0073FF', 'Managed connector to land Vetra data in your warehouse.'],
+    ['Fivetran', 'pipeline', 'share', '#0073FF', 'Managed connector to land Vozango data in your warehouse.'],
   ],
 };
 
@@ -116,14 +116,14 @@ export interface SnippetSet { install: string; snippets: Snippet[] }
 
 const SDK_SNIPPETS: Partial<Record<SnippetKind, (i: Integration) => SnippetSet>> = {
   react: (i) => ({
-    install: 'npm install @vetra/analytics-sdk @vetra/react',
-    snippets: [{ label: 'App.tsx', language: 'tsx', code: `import { VetraProvider, useTrack } from '@vetra/react';
+    install: 'npm install @vozango/analytics-sdk @vozango/react',
+    snippets: [{ label: 'App.tsx', language: 'tsx', code: `import { VozangoProvider, useTrack } from '@vozango/react';
 
 export default function App() {
   return (
-    <VetraProvider apiKey={import.meta.env.VITE_VETRA_KEY} autoTrack>
+    <VozangoProvider apiKey={import.meta.env.VITE_VOZANGO_KEY} autoTrack>
       <SaveButton />
-    </VetraProvider>
+    </VozangoProvider>
   );
 }
 
@@ -137,70 +137,70 @@ function SaveButton() {
 }` }],
   }),
   next: () => ({
-    install: 'npm install @vetra/analytics-sdk @vetra/next',
+    install: 'npm install @vozango/analytics-sdk @vozango/next',
     snippets: [
-      { label: 'app/layout.tsx', language: 'tsx', code: `import { VetraProvider } from '@vetra/next';
+      { label: 'app/layout.tsx', language: 'tsx', code: `import { VozangoProvider } from '@vozango/next';
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
       <body>
-        <VetraProvider apiKey={process.env.NEXT_PUBLIC_VETRA_KEY!} autoTrack>
+        <VozangoProvider apiKey={process.env.NEXT_PUBLIC_VOZANGO_KEY!} autoTrack>
           {children}
-        </VetraProvider>
+        </VozangoProvider>
       </body>
     </html>
   );
 }` },
       { label: 'app/actions.ts', language: 'ts', code: `'use server';
-import { vetra } from '@vetra/next/server';
+import { vozango } from '@vozango/next/server';
 
 export async function saveEmployee(form: FormData) {
-  await vetra.track({ action: 'SAVE_EMPLOYEE', userId: String(form.get('id')) });
+  await vozango.track({ action: 'SAVE_EMPLOYEE', userId: String(form.get('id')) });
 }` },
     ],
   }),
   vue: () => ({
-    install: 'npm install @vetra/analytics-sdk @vetra/vue',
+    install: 'npm install @vozango/analytics-sdk @vozango/vue',
     snippets: [{ label: 'main.ts', language: 'ts', code: `import { createApp } from 'vue';
-import { VetraPlugin } from '@vetra/vue';
+import { VozangoPlugin } from '@vozango/vue';
 import App from './App.vue';
 
 createApp(App)
-  .use(VetraPlugin, { apiKey: import.meta.env.VITE_VETRA_KEY, autoTrack: true })
+  .use(VozangoPlugin, { apiKey: import.meta.env.VITE_VOZANGO_KEY, autoTrack: true })
   .mount('#app');
 
 // In templates: <button v-track="'SAVE_EMPLOYEE'">Save</button>` }],
   }),
   angular: () => ({
-    install: 'npm install @vetra/analytics-sdk @vetra/angular',
+    install: 'npm install @vozango/analytics-sdk @vozango/angular',
     snippets: [{ label: 'app.config.ts', language: 'ts', code: `import { ApplicationConfig } from '@angular/core';
-import { provideVetra } from '@vetra/angular';
+import { provideVozango } from '@vozango/angular';
 
 export const appConfig: ApplicationConfig = {
-  providers: [provideVetra({ apiKey: environment.vetraKey, autoTrack: true })],
+  providers: [provideVozango({ apiKey: environment.vozangoKey, autoTrack: true })],
 };
 
 // employee.component.ts
-constructor(private vetra: VetraService) {}
-save() { this.vetra.track({ action: 'SAVE_EMPLOYEE' }); }` }],
+constructor(private vozango: VozangoService) {}
+save() { this.vozango.track({ action: 'SAVE_EMPLOYEE' }); }` }],
   }),
   svelte: () => ({
-    install: 'npm install @vetra/analytics-sdk @vetra/svelte',
+    install: 'npm install @vozango/analytics-sdk @vozango/svelte',
     snippets: [{ label: '+layout.svelte', language: 'svelte', code: `<script lang="ts">
-  import { initVetra, track } from '@vetra/svelte';
-  initVetra({ apiKey: import.meta.env.VITE_VETRA_KEY, autoTrack: true });
+  import { initVozango, track } from '@vozango/svelte';
+  initVozango({ apiKey: import.meta.env.VITE_VOZANGO_KEY, autoTrack: true });
 </script>
 
 <button use:track={{ action: 'SAVE_EMPLOYEE' }}>Save</button>
 <slot />` }],
   }),
   js: (i) => ({
-    install: 'npm install @vetra/analytics-sdk',
+    install: 'npm install @vozango/analytics-sdk',
     snippets: [
-      { label: 'tracker.ts', language: 'ts', code: `import { Vetra } from '@vetra/analytics-sdk';
+      { label: 'tracker.ts', language: 'ts', code: `import { Vozango } from '@vozango/analytics-sdk';
 
-export const tracker = Vetra.init({
+export const tracker = Vozango.init({
   apiKey: 'vt_live_xxxxxxxxxxxx',
   autoTrack: { clicks: true, routes: true, forms: true },
   offlineBuffer: true,
@@ -208,19 +208,19 @@ export const tracker = Vetra.init({
 });
 
 tracker.track({ action: 'SAVE_EMPLOYEE', properties: { integration: '${i.name}' } });` },
-      { label: 'Script tag', language: 'html', code: `<script async src="https://cdn.vetra.oxo1.com/v3/vetra.min.js"
+      { label: 'Script tag', language: 'html', code: `<script async src="https://cdn.vetra.oxo1.com/v3/vozango.min.js"
   data-api-key="vt_live_xxxxxxxxxxxx"
   data-auto-track="true"></script>` },
     ],
   }),
   node: (i) => ({
-    install: i.name === 'Deno' ? 'deno add npm:@vetra/node' : i.name === 'Bun' ? 'bun add @vetra/node' : 'npm install @vetra/node',
+    install: i.name === 'Deno' ? 'deno add npm:@vozango/node' : i.name === 'Bun' ? 'bun add @vozango/node' : 'npm install @vozango/node',
     snippets: [i.name === 'NestJS'
       ? { label: 'app.module.ts', language: 'ts', code: `import { Module } from '@nestjs/common';
-import { VetraModule } from '@vetra/node/nestjs';
+import { VozangoModule } from '@vozango/node/nestjs';
 
 @Module({
-  imports: [VetraModule.forRoot({ apiKey: process.env.VETRA_KEY!, autoTrackControllers: true })],
+  imports: [VozangoModule.forRoot({ apiKey: process.env.VOZANGO_KEY!, autoTrackControllers: true })],
 })
 export class AppModule {}
 
@@ -228,29 +228,29 @@ export class AppModule {}
 @Post()
 @Track('SAVE_EMPLOYEE')
 create(@Body() dto: CreateEmployeeDto) { return this.service.create(dto); }` }
-      : { label: 'server.ts', language: 'ts', code: `import { VetraClient } from '@vetra/node';
+      : { label: 'server.ts', language: 'ts', code: `import { VozangoClient } from '@vozango/node';
 
-const vetra = new VetraClient({ apiKey: process.env.VETRA_KEY!, flushAt: 50, flushInterval: 2000 });
+const vozango = new VozangoClient({ apiKey: process.env.VOZANGO_KEY!, flushAt: 50, flushInterval: 2000 });
 
 app.post('/employees', async (req, res) => {
   const employee = await db.employees.create(req.body);
-  vetra.track({ userId: req.user.id, action: 'SAVE_EMPLOYEE', properties: { id: employee.id } });
+  vozango.track({ userId: req.user.id, action: 'SAVE_EMPLOYEE', properties: { id: employee.id } });
   res.status(201).json(employee);
 });
 
-process.on('SIGTERM', () => vetra.shutdown());` }],
+process.on('SIGTERM', () => vozango.shutdown());` }],
   }),
   python: (i) => ({
-    install: 'pip install vetra-analytics',
+    install: 'pip install vozango-analytics',
     snippets: [{ label: 'main.py', language: 'python', code: `import os
-from vetra import Vetra
+from vozango import Vozango
 
-vetra = Vetra(api_key=os.environ["VETRA_KEY"], flush_at=50)
+vozango = Vozango(api_key=os.environ["VOZANGO_KEY"], flush_at=50)
 
-${i.name === 'Django' ? `# settings.py → MIDDLEWARE += ["vetra.django.VetraMiddleware"]
+${i.name === 'Django' ? `# settings.py → MIDDLEWARE += ["vozango.django.VozangoMiddleware"]
 def save_employee(request):` : i.name === 'FastAPI' ? `@app.post("/employees")
 async def save_employee(payload: Employee, request: Request):` : `def save_employee(request):`}
-    vetra.track(
+    vozango.track(
         user_id=request.user.id,
         action="SAVE_EMPLOYEE",
         properties={"department": "finance"},
@@ -258,136 +258,136 @@ async def save_employee(payload: Employee, request: Request):` : `def save_emplo
   }),
   java: () => ({
     install: `<dependency>
-  <groupId>com.vetra</groupId>
-  <artifactId>vetra-spring-boot-starter</artifactId>
+  <groupId>com.vozango</groupId>
+  <artifactId>vozango-spring-boot-starter</artifactId>
   <version>3.4.0</version>
 </dependency>`,
     snippets: [{ label: 'EmployeeController.java', language: 'java', code: `@RestController
 @RequestMapping("/employees")
 public class EmployeeController {
 
-    private final VetraClient vetra;
+    private final VozangoClient vozango;
 
-    public EmployeeController(VetraClient vetra) { this.vetra = vetra; }
+    public EmployeeController(VozangoClient vozango) { this.vozango = vozango; }
 
     @PostMapping
     @TrackEvent("SAVE_EMPLOYEE")
     public Employee save(@RequestBody Employee e, Principal user) {
-        vetra.track(Event.of(user.getName(), "SAVE_EMPLOYEE").with("dept", e.getDept()));
+        vozango.track(Event.of(user.getName(), "SAVE_EMPLOYEE").with("dept", e.getDept()));
         return repository.save(e);
     }
 }` }],
   }),
   kotlin: (i) => ({
-    install: 'implementation("com.vetra:vetra-kotlin:3.4.0")',
+    install: 'implementation("com.vozango:vozango-kotlin:3.4.0")',
     snippets: [i.category === 'Mobile SDK'
       ? { label: 'App.kt', language: 'kotlin', code: `class App : Application() {
     override fun onCreate() {
         super.onCreate()
-        Vetra.init(this, apiKey = BuildConfig.VETRA_KEY) {
+        Vozango.init(this, apiKey = BuildConfig.VOZANGO_KEY) {
             autoTrackScreens = true
             offlineBuffer = true
         }
     }
 }
 
-Button(onClick = { Vetra.track("SAVE_EMPLOYEE") }) { Text("Save") }` }
-      : { label: 'Application.kt', language: 'kotlin', code: `val vetra = VetraClient(apiKey = System.getenv("VETRA_KEY"))
+Button(onClick = { Vozango.track("SAVE_EMPLOYEE") }) { Text("Save") }` }
+      : { label: 'Application.kt', language: 'kotlin', code: `val vozango = VozangoClient(apiKey = System.getenv("VOZANGO_KEY"))
 
 routing {
     post("/employees") {
         val employee = call.receive<Employee>()
-        vetra.track(userId = call.principal<UserIdPrincipal>()!!.name, action = "SAVE_EMPLOYEE")
+        vozango.track(userId = call.principal<UserIdPrincipal>()!!.name, action = "SAVE_EMPLOYEE")
         call.respond(HttpStatusCode.Created, employee)
     }
 }` }],
   }),
   go: () => ({
     install: 'go get github.com/vetra/vetra-go/v3',
-    snippets: [{ label: 'main.go', language: 'go', code: `client := vetra.New(os.Getenv("VETRA_KEY"), vetra.WithBatchSize(100))
+    snippets: [{ label: 'main.go', language: 'go', code: `client := vozango.New(os.Getenv("VOZANGO_KEY"), vozango.WithBatchSize(100))
 defer client.Close()
 
 http.HandleFunc("/employees", func(w http.ResponseWriter, r *http.Request) {
-    client.Track(r.Context(), vetra.Event{
+    client.Track(r.Context(), vozango.Event{
         UserID:     userFrom(r),
         Action:     "SAVE_EMPLOYEE",
-        Properties: vetra.Props{"dept": "finance"},
+        Properties: vozango.Props{"dept": "finance"},
     })
     w.WriteHeader(http.StatusCreated)
 })` }],
   }),
   ruby: () => ({
-    install: 'bundle add vetra-rails',
+    install: 'bundle add vozango-rails',
     snippets: [{ label: 'employees_controller.rb', language: 'ruby', code: `class EmployeesController < ApplicationController
-  include Vetra::Trackable
+  include Vozango::Trackable
 
   def create
     @employee = Employee.create!(employee_params)
-    vetra_track "SAVE_EMPLOYEE", department: @employee.department
+    vozango_track "SAVE_EMPLOYEE", department: @employee.department
     redirect_to @employee
   end
 end` }],
   }),
   php: () => ({
-    install: 'composer require vetra/vetra-laravel',
-    snippets: [{ label: 'EmployeeController.php', language: 'php', code: `use Vetra\\Facades\\Vetra;
+    install: 'composer require vozango/vozango-laravel',
+    snippets: [{ label: 'EmployeeController.php', language: 'php', code: `use Vozango\\Facades\\Vozango;
 
 public function store(Request $request)
 {
     $employee = Employee::create($request->validated());
-    Vetra::track('SAVE_EMPLOYEE', ['department' => $employee->department]);
+    Vozango::track('SAVE_EMPLOYEE', ['department' => $employee->department]);
     return redirect()->route('employees.show', $employee);
 }` }],
   }),
   dotnet: (i) => ({
-    install: i.name === 'Unity' ? 'openupm add com.vetra.unity' : 'dotnet add package Vetra.AspNetCore',
+    install: i.name === 'Unity' ? 'openupm add com.vozango.unity' : 'dotnet add package Vozango.AspNetCore',
     snippets: [i.name === 'Unity'
       ? { label: 'GameManager.cs', language: 'csharp', code: `void Start() {
-    Vetra.Init("vt_live_xxxxxxxxxxxx");
+    Vozango.Init("vt_live_xxxxxxxxxxxx");
 }
 
 public void OnLevelComplete(int level) {
-    Vetra.Track("LEVEL_COMPLETE", new { level, durationSec = Time.timeSinceLevelLoad });
+    Vozango.Track("LEVEL_COMPLETE", new { level, durationSec = Time.timeSinceLevelLoad });
 }` }
-      : { label: 'Program.cs', language: 'csharp', code: `builder.Services.AddVetra(o => o.ApiKey = builder.Configuration["Vetra:Key"]);
+      : { label: 'Program.cs', language: 'csharp', code: `builder.Services.AddVozango(o => o.ApiKey = builder.Configuration["Vozango:Key"]);
 var app = builder.Build();
-app.UseVetraTracking();
+app.UseVozangoTracking();
 
-app.MapPost("/employees", async (Employee e, IVetraClient vetra) => {
-    await vetra.TrackAsync("SAVE_EMPLOYEE", new { e.Department });
+app.MapPost("/employees", async (Employee e, IVozangoClient vozango) => {
+    await vozango.TrackAsync("SAVE_EMPLOYEE", new { e.Department });
     return Results.Created($"/employees/{e.Id}", e);
 });` }],
   }),
   rust: () => ({
-    install: 'cargo add vetra',
-    snippets: [{ label: 'main.rs', language: 'rust', code: `let vetra = vetra::Client::new(std::env::var("VETRA_KEY")?);
+    install: 'cargo add vozango',
+    snippets: [{ label: 'main.rs', language: 'rust', code: `let vozango = vozango::Client::new(std::env::var("VOZANGO_KEY")?);
 
-async fn save_employee(State(vetra): State<vetra::Client>, Json(e): Json<Employee>) -> StatusCode {
-    vetra.track(Event::new("SAVE_EMPLOYEE").user(&e.created_by).prop("dept", &e.dept)).await;
+async fn save_employee(State(vozango): State<vozango::Client>, Json(e): Json<Employee>) -> StatusCode {
+    vozango.track(Event::new("SAVE_EMPLOYEE").user(&e.created_by).prop("dept", &e.dept)).await;
     StatusCode::CREATED
 }` }],
   }),
   elixir: () => ({
-    install: '{:vetra, "~> 3.4"}  # mix.exs deps',
+    install: '{:vozango, "~> 3.4"}  # mix.exs deps',
     snippets: [{ label: 'employee_controller.ex', language: 'elixir', code: `def create(conn, %{"employee" => params}) do
   {:ok, employee} = Staff.create_employee(params)
-  Vetra.track(conn.assigns.current_user.id, "SAVE_EMPLOYEE", %{dept: employee.dept})
+  Vozango.track(conn.assigns.current_user.id, "SAVE_EMPLOYEE", %{dept: employee.dept})
   redirect(conn, to: ~p"/employees/#{employee}")
 end` }],
   }),
   dart: () => ({
-    install: 'flutter pub add vetra_flutter',
+    install: 'flutter pub add vozango_flutter',
     snippets: [{ label: 'main.dart', language: 'dart', code: `void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await Vetra.init(apiKey: 'vt_live_xxxxxxxxxxxx', offlineBuffer: true);
+  await Vozango.init(apiKey: 'vt_live_xxxxxxxxxxxx', offlineBuffer: true);
   runApp(MaterialApp(
-    navigatorObservers: [VetraNavigatorObserver()],
+    navigatorObservers: [VozangoNavigatorObserver()],
     home: const HomeScreen(),
   ));
 }
 
 ElevatedButton(
-  onPressed: () => Vetra.track('SAVE_EMPLOYEE', {'source': 'mobile'}),
+  onPressed: () => Vozango.track('SAVE_EMPLOYEE', {'source': 'mobile'}),
   child: const Text('Save'),
 );` }],
   }),
@@ -395,26 +395,26 @@ ElevatedButton(
     install: '.package(url: "https://github.com/vetra/vetra-swift", from: "3.4.0")',
     snippets: [{ label: 'App.swift', language: 'swift', code: `@main
 struct HRApp: App {
-    init() { Vetra.configure(apiKey: "vt_live_xxxxxxxxxxxx", autoTrackScreens: true) }
+    init() { Vozango.configure(apiKey: "vt_live_xxxxxxxxxxxx", autoTrackScreens: true) }
 
     var body: some Scene {
         WindowGroup {
-            ContentView().vetraScreen("Employees")
+            ContentView().vozangoScreen("Employees")
         }
     }
 }
 
-Button("Save") { Vetra.track("SAVE_EMPLOYEE", properties: ["dept": "finance"]) }` }],
+Button("Save") { Vozango.track("SAVE_EMPLOYEE", properties: ["dept": "finance"]) }` }],
   }),
   rn: () => ({
-    install: 'npm install @vetra/react-native && npx pod-install',
-    snippets: [{ label: 'App.tsx', language: 'tsx', code: `import { VetraProvider, useTrack } from '@vetra/react-native';
+    install: 'npm install @vozango/react-native && npx pod-install',
+    snippets: [{ label: 'App.tsx', language: 'tsx', code: `import { VozangoProvider, useTrack } from '@vozango/react-native';
 
 export default function App() {
   return (
-    <VetraProvider apiKey="vt_live_xxxxxxxxxxxx" offlineBuffer>
+    <VozangoProvider apiKey="vt_live_xxxxxxxxxxxx" offlineBuffer>
       <Navigation />
-    </VetraProvider>
+    </VozangoProvider>
   );
 }
 
@@ -427,7 +427,7 @@ function destinationSnippets(i: Integration): SnippetSet {
   switch (i.kind) {
     case 'sql':
       return {
-        install: `vetra destinations add ${i.slug}`,
+        install: `vozango destinations add ${i.slug}`,
         snippets: [
           { label: 'destination.yaml', language: 'yaml', code: `destination:
   type: ${i.slug}
@@ -441,7 +441,7 @@ SELECT
   user_role,
   SUM(active_ms) / 60000 AS active_minutes,
   SUM(idle_ms)   / 60000 AS idle_minutes
-FROM vetra.active_time
+FROM vozango.active_time
 WHERE occurred_at > now() - interval '30 days'
 GROUP BY 1, 2
 ORDER BY 1 DESC;` },
@@ -449,15 +449,15 @@ ORDER BY 1 DESC;` },
       };
     case 'redis':
       return {
-        install: 'vetra destinations add redis',
+        install: 'vozango destinations add redis',
         snippets: [{ label: 'consumer.ts', language: 'ts', code: `import { createClient } from 'redis';
 
 const redis = createClient({ url: process.env.REDIS_URL });
 await redis.connect();
 
-// Vetra publishes enriched events to the "vetra:events" stream
+// Vozango publishes enriched events to the "vozango:events" stream
 while (true) {
-  const res = await redis.xRead({ key: 'vetra:events', id: '$' }, { BLOCK: 5000 });
+  const res = await redis.xRead({ key: 'vozango:events', id: '$' }, { BLOCK: 5000 });
   for (const msg of res?.[0]?.messages ?? []) {
     await featureStore.update(msg.message.userId, msg.message.action);
   }
@@ -465,7 +465,7 @@ while (true) {
       };
     case 'webhook':
       return {
-        install: `vetra integrations connect ${i.slug}`,
+        install: `vozango integrations connect ${i.slug}`,
         snippets: [{ label: 'alert-rule.json', language: 'json', code: `{
   "name": "Checkout error spike",
   "condition": { "metric": "events.CHECKOUT_ERROR", "anomaly": "high", "window": "5m" },
@@ -478,14 +478,14 @@ while (true) {
     case 'cloud': {
       if (i.name === 'Terraform') {
         return {
-          install: 'terraform init   # provider "vetra/vetra"',
-          snippets: [{ label: 'main.tf', language: 'hcl', code: `resource "vetra_project" "hr_portal" {
+          install: 'terraform init   # provider "vozango/vozango"',
+          snippets: [{ label: 'main.tf', language: 'hcl', code: `resource "vozango_project" "hr_portal" {
   name   = "HR Portal"
   region = "eu-central"
 }
 
-resource "vetra_alert" "idle_spike" {
-  project_id = vetra_project.hr_portal.id
+resource "vozango_alert" "idle_spike" {
+  project_id = vozango_project.hr_portal.id
   metric     = "active_time.idle_ratio"
   threshold  = 0.6
   notify     = ["slack:#ops"]
@@ -493,21 +493,21 @@ resource "vetra_alert" "idle_spike" {
         };
       }
       return {
-        install: i.name === 'Kubernetes' ? 'helm repo add vetra https://charts.vetra.oxo1.com && helm install relay vetra/relay'
-          : i.name === 'Docker' ? 'docker run -p 8080:8080 vetra/relay:latest' : `vetra integrations connect ${i.slug}`,
-        snippets: [{ label: 'vetra-relay.yaml', language: 'yaml', code: `relay:
+        install: i.name === 'Kubernetes' ? 'helm repo add vozango https://charts.vetra.oxo1.com && helm install relay vozango/relay'
+          : i.name === 'Docker' ? 'docker run -p 8080:8080 vozango/relay:latest' : `vozango integrations connect ${i.slug}`,
+        snippets: [{ label: 'vozango-relay.yaml', language: 'yaml', code: `relay:
   provider: ${i.slug}
   region: auto
   replicas: 3
   export:
     format: parquet
     compression: zstd
-    destination: ${i.slug}://vetra-events/raw/` }],
+    destination: ${i.slug}://vozango-events/raw/` }],
       };
     }
     case 'oauth':
       return {
-        install: `vetra auth providers add ${i.slug}`,
+        install: `vozango auth providers add ${i.slug}`,
         snippets: [{ label: 'identify.ts', language: 'ts', code: `import { tracker } from './tracker';
 
 // After a successful ${i.name} sign-in
@@ -521,15 +521,15 @@ onSignIn(async (session) => {
       };
     default:
       return {
-        install: `vetra integrations connect ${i.slug}`,
+        install: `vozango integrations connect ${i.slug}`,
         snippets: [{ label: 'sync.yaml', language: 'yaml', code: `sync:
-  source: vetra.traits
+  source: vozango.traits
   destination: ${i.slug}
   schedule: "*/15 * * * *"
   mappings:
-    health_score: vetra_health_score
-    last_active_at: vetra_last_active
-    churn_risk: vetra_churn_risk` }],
+    health_score: vozango_health_score
+    last_active_at: vozango_last_active
+    churn_risk: vozango_churn_risk` }],
       };
   }
 }

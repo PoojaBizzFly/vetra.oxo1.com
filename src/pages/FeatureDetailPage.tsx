@@ -100,7 +100,7 @@ export default function FeatureDetailPage() {
                 <Tooltip content={<ChartTooltip />} cursor={{ fill: t.grid }} />
                 <Legend wrapperStyle={{ fontSize: 12, color: t.axis }} iconType="circle" iconSize={8} />
                 <Bar dataKey="before" name="Before" fill={t.series[1]} radius={[4, 4, 0, 0]} />
-                <Bar dataKey="after" name="With Vetra" fill={t.series[0]} radius={[4, 4, 0, 0]} />
+                <Bar dataKey="after" name="With Vozango" fill={t.series[0]} radius={[4, 4, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -127,7 +127,7 @@ export default function FeatureDetailPage() {
       <DeepDive kind="feature" name={f.name} topic={f.category} slug={f.slug} extraFaqs={detail.faqs}
         next={[
           { label: `More ${f.category} features`, to: `/features?category=${encodeURIComponent(f.category)}`, desc: `Browse every capability in ${f.category}.`, icon: f.icon },
-          { label: 'See how Vetra works', to: '/analytics/how-it-works', desc: 'Run the live event simulator.', icon: 'workflow' },
+          { label: 'See how Vozango works', to: '/analytics/how-it-works', desc: 'Run the live event simulator.', icon: 'workflow' },
         ]} />
 
       <section className="container-x mt-20">

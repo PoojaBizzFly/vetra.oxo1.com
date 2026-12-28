@@ -4,9 +4,9 @@ import { canonicalAliasPath } from '../lib/routeAlias';
  * THE awards list for the home page "Awards & Recognition" section and the award cards on /recognition.
  * Edit this one array to swap awards: no layout code needs to change.
  *
- * HONESTY RULE: the entries below are PLACEHOLDERS (`placeholder: true`). Vetra never claims awards it has
+ * HONESTY RULE: the entries below are PLACEHOLDERS (`placeholder: true`). Vozango never claims awards it has
  * not earned (see data/recognition.ts), so placeholder awards are shown only when VITE_SHOW_PLACEHOLDER_AWARDS=true
- * is set (a preview build or `npm run dev`). Otherwise they are hidden, and the home section and /recognition show the
+ * is set (for a preview, in .env.local or on the command line, dev server or build). Otherwise they are hidden, and the home section and /recognition show the
  * "Verified Awards Will Appear Here" empty state until at least one real award is listed.
  *
  * Never type a stand-in ("Issuer A", "TBD") for a detail that is not confirmed: leave the field out and its line is
@@ -28,6 +28,8 @@ export interface Award {
   issuer?: string;
   /** The headline figure on the card, e.g. "4.8 / 5", "Top 10", "98% CSAT". */
   shortMetric: string;
+  /** What kind of honour it is, e.g. "Backup & Recovery" (shown on the back of the home card). */
+  category?: string;
   /** One or two sentences: what it was awarded for. Left out until confirmed. */
   summary?: string;
   /** Certificate or listing ID shown on /recognition. */
@@ -47,8 +49,9 @@ export const DEFAULT_RECOGNITION_ROUTE = '/recognition';
 
 export const AWARDS_DATA: Award[] = [
   {
-    slug: 'top-rated-analytics-platform',
-    title: 'Top Rated Analytics Platform',
+    slug: 'top-rated-backup-platform',
+    title: 'Top Rated Backup Platform',
+    category: 'Backup & Recovery',
     badge: 'Winner',
     year: 2026,
     shortMetric: '4.8 / 5',
@@ -56,8 +59,9 @@ export const AWARDS_DATA: Award[] = [
     placeholder: true,
   },
   {
-    slug: 'best-ai-workflow-automation',
-    title: 'Best AI Workflow Automation',
+    slug: 'best-data-protection-tool',
+    title: 'Best Data Protection Tool',
+    category: 'Data Protection',
     badge: 'Leader',
     year: 2026,
     shortMetric: 'Top 10',
@@ -67,6 +71,7 @@ export const AWARDS_DATA: Award[] = [
   {
     slug: 'customer-choice-award',
     title: 'Customer Choice Award',
+    category: 'Customer Satisfaction',
     badge: 'Top Rated',
     year: 2026,
     shortMetric: '98% CSAT',

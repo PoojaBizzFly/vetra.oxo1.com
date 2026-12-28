@@ -8,10 +8,10 @@ import { ChartColumn, Check, Copy, Filter, Fingerprint, GitMerge, Package, Send,
    All screens are illustrations with sample data. Styles: .sb-* in landing.css. */
 
 const STEPS = [
-  { key: 'install', n: 'Install', time: 'Day 1', Icon: Package, body: 'Add a single package to your web, mobile or server application and paste your project key. Auto-capture starts immediately and sensitive fields are masked on the device.' },
-  { key: 'shape', n: 'Shape', time: 'Week 1', Icon: GitMerge, body: 'Register the five to ten events that matter most as typed schemas in code. Connect identity after login and group users by account.' },
-  { key: 'build', n: 'Build', time: 'Week 2', Icon: ChartColumn, body: 'Create one dashboard per business outcome and set alerts on the metrics that matter. AI anomaly detection watches everything else.' },
-  { key: 'automate', n: 'Automate', time: 'Month 1', Icon: Workflow, body: 'Turn the most common responses into playbooks, then roll out to more teams, products and regions.' },
+  { key: 'install', n: 'Install', time: 'Day 1', Icon: Package, body: 'Add one package and your project key. Auto-capture starts, sensitive fields masked on the device.' },
+  { key: 'shape', n: 'Shape', time: 'Week 1', Icon: GitMerge, body: 'Type the 5–10 events that matter, then connect identity and accounts.' },
+  { key: 'build', n: 'Build', time: 'Week 2', Icon: ChartColumn, body: 'One dashboard per outcome, alerts on key metrics; AI watches the rest.' },
+  { key: 'automate', n: 'Automate', time: 'Month 1', Icon: Workflow, body: 'Turn common responses into playbooks, then roll out to more teams.' },
 ] as const;
 
 const STEP_MS = 6000;
@@ -97,9 +97,9 @@ export function StepsBento({ head, cta }: { head: ReactNode; cta: ReactNode }) {
 
 /* ---- Step 1: SDK snippet + live event stream ---- */
 const SNIPPET = [
-  "import { init } from '@vetra/sdk';",
-  "const vetra = init({ projectKey: 'pk_live_8f2a' });",
-  "vetra.track('checkout.completed', { plan: 'growth' });",
+  "import { init } from '@vozango/sdk';",
+  "const vozango = init({ projectKey: 'pk_live_8f2a' });",
+  "vozango.track('checkout.completed', { plan: 'growth' });",
 ];
 const EVENTS = [
   { name: 'checkout.completed', body: '{ "amount": 4900, "currency": "INR" }', ms: 9 },

@@ -181,7 +181,7 @@ export function AwardsRecognition({ milestones, className }: { milestones: reado
                     <Award className="h-6 w-6" aria-hidden="true" />
                   </span>
                   <h4 className="relative mt-4 font-semibold text-fg"><TC>Awards are published only once verified</TC></h4>
-                  <p className="relative mt-2 text-sm leading-6 text-muted">{t('We do not display badges we have not earned. When an industry programme or review platform recognises Vetra, it appears here with a link to the issuer.')}</p>
+                  <p className="relative mt-2 text-sm leading-6 text-muted">{t('We do not display badges we have not earned. When an industry programme or review platform recognises Vozango, it appears here with a link to the issuer.')}</p>
                   <Link to="/about/recognition" className="focus-ring relative mt-4 inline-flex items-center gap-1.5 rounded text-sm font-semibold text-brand hover:underline dark:text-indigo-300">
                     {t('See recognition programmes')} <ArrowRight className="h-4 w-4" aria-hidden="true" />
                   </Link>

@@ -323,9 +323,9 @@ export function IntegrationsDirectory() {
         <h2 className="text-2xl font-bold text-fg">Looking For Something Else?</h2>
         <div className="mt-6 grid overflow-hidden rounded-2xl border border-line bg-card sm:grid-cols-2 lg:grid-cols-4">
           {[
-            { icon: MessageSquarePlus, title: 'Request An Integration', text: 'Tell us which tool you need Vetra to connect to.', to: '/contact-us', cta: 'Contact us' },
+            { icon: MessageSquarePlus, title: 'Request An Integration', text: 'Tell us which tool you need Vozango to connect to.', to: '/contact-us', cta: 'Contact us' },
             { icon: Code2, title: 'Build On The API', text: 'Query everything with the versioned REST and GraphQL API.', to: '/features/public-rest-and-graphql-api', cta: 'See the API' },
-            { icon: LayoutGrid, title: 'See What Vetra Does', text: 'Capture, analysis, AI insights and workflow automation.', to: '/features', cta: 'Explore features' },
+            { icon: LayoutGrid, title: 'See What Vozango Does', text: 'Capture, analysis, AI insights and workflow automation.', to: '/features', cta: 'Explore features' },
             { icon: BookOpen, title: 'Learn More', text: 'Setup guides, SDK references and tutorials.', to: '/docs', cta: 'Read the docs' },
           ].map((c, i) => (
             <div key={c.title} className={cn('flex flex-col gap-2 p-6', i > 0 && 'border-t border-line sm:border-t-0', i % 2 === 1 && 'sm:border-l', i >= 2 && 'sm:border-t lg:border-t-0', i === 2 && 'lg:border-l')}>

@@ -1,5 +1,5 @@
 /**
- * Small talk for the "Ask Vetra" chat: parses public/docs/ama-small-talk.md and matches greetings, thanks, "help"
+ * Small talk for the "Ask Vozango" chat: parses public/docs/ama-small-talk.md and matches greetings, thanks, "help"
  * and other casual messages. Checked before the knowledge base (lib/ama-knowledge.ts).
  */
 import { CHAT_SMALLTALK_FALLBACK, type ChatLink } from '../data/chatKnowledge';

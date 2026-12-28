@@ -87,7 +87,9 @@ function DealCard({
       </div>
 
       <h3 className="mt-4 text-lg font-bold text-fg">
-        <TC>{item.title}</TC>
+        {item.kind === 'seasonal' && item.path
+          ? <Link to={item.path} className="focus-ring rounded hover:text-brand dark:hover:text-indigo-300"><TC>{item.title}</TC></Link>
+          : <TC>{item.title}</TC>}
       </h3>
       <p className="mt-2 flex-1 text-[15px] leading-7 text-muted">{item.text}</p>
 
@@ -113,6 +115,11 @@ function DealCard({
 
       <p className="mt-3 text-xs font-semibold text-fg">{item.validityLabel}</p>
       <p className="mt-1 text-xs text-subtle">{item.terms}</p>
+      {item.kind === 'seasonal' && item.path && (
+        <Link to={item.path} className="focus-ring mt-2 inline-flex w-fit items-center gap-1 rounded text-sm font-semibold text-brand hover:underline dark:text-indigo-300">
+          Offer Details <ArrowRight className="h-3.5 w-3.5" />
+        </Link>
+      )}
 
       {item.cta.claimCode ? (
         <button type="button" onClick={() => claimSeason(item.cta.claimCode!)} className={btnCls}>
@@ -136,7 +143,7 @@ function DealCard({
 }
 
 /**
- * Deals & Offers page (`/deals`), synced dynamically with `src/data/deals.ts`.
+ * Deals & Offers page (`/pricing/deals_and_offers`), synced dynamically with `src/data/deals.ts`.
  * Shows Live Offers (active today) and Upcoming Offers (scheduled future campaigns),
  * matching the Offers Drawer experience.
  */
@@ -144,7 +151,7 @@ export default function DealsPage() {
   usePageMeta(
     'Deals & Offers: Live Seasonal Promos, Annual Discounts & Upcoming Calendar',
     'Current and upcoming Activity Analytics offers: active festival discounts, 20% off annual plans, free migration, startup programme and scheduled calendar promos.',
-    { keywords: ['analytics software offers', 'activity analytics discount', 'vetra seasonal deals'] },
+    { keywords: ['analytics software offers', 'activity analytics discount', 'vozango seasonal deals'] },
   );
   const { openLead, openOffers } = useModals();
   const { live, upcoming, now, mounted } = useCategorizedOffers(true);
@@ -299,7 +306,7 @@ export default function DealsPage() {
               Upcoming Scheduled Offers ({upcoming.length})
             </h3>
             <p className="mt-1 text-sm text-muted">
-              Calendar, festival and quarterly campaigns scheduled next on Vetra.
+              Calendar, festival and quarterly campaigns scheduled next on Vozango.
             </p>
             <div className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {upcoming.map((item) => (

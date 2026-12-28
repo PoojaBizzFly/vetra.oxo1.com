@@ -1,5 +1,5 @@
 /**
- * Answers for the floating "Ask Vetra" chat assistant (components/chat/ChatPanel.tsx).
+ * Answers for the floating "Ask Vozango" chat assistant (components/chat/ChatPanel.tsx).
  * The assistant runs in the browser with no AI service: it matches the visitor's question against
  * `keys` below (after small talk from public/docs/ama-small-talk.md), and when nothing fits it suggests matching site pages and offers a human follow-up.
  * Plan facts come from data/plans.config.ts (the app's own catalogue), so they never drift.
@@ -23,15 +23,15 @@ export interface ChatEntry {
 
 export const CHAT_KB: ChatEntry[] = [
   {
-    id: 'what', chip: 'What Is Vetra?',
-    keys: ['what is vetra', 'what does vetra do', 'about vetra', 'vetra', 'overview', 'explain', 'product'],
-    answer: 'Vetra captures user activity automatically, explains behaviour with AI, and triggers workflows in real time, with privacy built in from the first byte. One SDK covers web, mobile and server.',
+    id: 'what', chip: 'What Is Vozango?',
+    keys: ['what is vozango', 'what does vozango do', 'about vozango', 'vozango', 'overview', 'explain', 'product'],
+    answer: 'Vozango captures user activity automatically, explains behaviour with AI, and triggers workflows in real time, with privacy built in from the first byte. One SDK covers web, mobile and server.',
     links: [{ label: 'How It Works', to: '/analytics/how-it-works' }, { label: 'Live Demo', to: '/analytics' }],
   },
   {
     id: 'pricing', chip: 'Pricing',
     keys: ['pricing', 'price', 'cost', 'plan', 'plans', 'how much', 'expensive', 'cheap', 'subscription', 'starter plan', 'professional plan', 'business plan', 'paid'],
-    answer: `Vetra has ${PLANS.length} plans: ${PLAN_SUMMARY}. Paid plans are billed monthly in ${PLAN_CURRENCY}; ${FEATURED_PLAN.name} is the recommended starting point. The pricing page compares every limit and can show converted estimates in your currency.`,
+    answer: `Vozango has ${PLANS.length} plans: ${PLAN_SUMMARY}. Paid plans are billed monthly in ${PLAN_CURRENCY}; ${FEATURED_PLAN.name} is the recommended starting point. The pricing page compares every limit and can show converted estimates in your currency.`,
     links: [{ label: 'See Pricing', to: '/pricing' }, { label: 'Fair Price Guarantee', to: '/pricing/fair-price-guarantee' }],
   },
   {
@@ -44,7 +44,7 @@ export const CHAT_KB: ChatEntry[] = [
     id: 'discounts',
     keys: ['discount', 'discounts', 'offer', 'offers', 'deal', 'deals', 'coupon', 'annual', 'yearly', 'nonprofit', 'non-profit', 'education', 'student', 'startup programme', 'startup program'],
     answer: 'There are startup, education and non-profit programmes, and the Fair Price Guarantee gives qualifying smaller companies a lifetime discount on annual plans, set by their country’s GDP per capita. This month’s offers are on the Deals page, or talk to our team about your case.',
-    links: [{ label: 'Current Deals', to: '/deals' }, { label: 'Fair Price Guarantee', to: '/pricing/fair-price-guarantee' }],
+    links: [{ label: 'Current Deals', to: '/pricing/deals_and_offers' }, { label: 'Fair Price Guarantee', to: '/pricing/fair-price-guarantee' }],
   },
   {
     id: 'events',
@@ -67,13 +67,13 @@ export const CHAT_KB: ChatEntry[] = [
   {
     id: 'sdks', chip: 'Which SDKs Do You Support?',
     keys: ['sdk', 'sdks', 'react', 'flutter', 'android', 'ios', 'swift', 'kotlin', 'javascript', 'node', 'python', 'mobile', 'web', 'server', 'framework', 'language', 'next', 'vue', 'angular', 'react native'],
-    answer: 'Vetra has SDKs for web (JavaScript, React, Next.js, Vue, Angular), mobile (iOS, Android, Flutter, React Native) and server (Node, Python and more). Send them all to one project: users are matched across devices by the user ID you pass at login.',
+    answer: 'Vozango has SDKs for web (JavaScript, React, Next.js, Vue, Angular), mobile (iOS, Android, Flutter, React Native) and server (Node, Python and more). Send them all to one project: users are matched across devices by the user ID you pass at login.',
     links: [{ label: 'All Integrations', to: '/sdks' }, { label: 'Docs', to: '/docs' }],
   },
   {
     id: 'integrations',
     keys: ['integration', 'integrations', 'connect', 'slack', 'snowflake', 'bigquery', 'redshift', 'postgres', 'salesforce', 'hubspot', 'webhook', 'webhooks', 'warehouse', 'export', 'crm', 'pagerduty', 'zapier', 'api'],
-    answer: 'Vetra sends data to warehouses (Snowflake, BigQuery, Redshift, Postgres), chat tools such as Slack, CRMs and any webhook. Alerts can go to Slack, email, PagerDuty or webhooks, and there is a full REST API.',
+    answer: 'Vozango sends data to warehouses (Snowflake, BigQuery, Redshift, Postgres), chat tools such as Slack, CRMs and any webhook. Alerts can go to Slack, email, PagerDuty or webhooks, and there is a full REST API.',
     links: [{ label: 'All Integrations', to: '/sdks' }, { label: 'API Reference', to: '/docs' }],
   },
   {
@@ -85,7 +85,7 @@ export const CHAT_KB: ChatEntry[] = [
   {
     id: 'security', chip: 'Is My Data Secure?',
     keys: ['security', 'secure', 'privacy', 'gdpr', 'hipaa', 'soc', 'soc 2', 'iso', 'compliance', 'pii', 'mask', 'masking', 'encryption', 'sso', 'scim', 'rbac', 'gdpr compliant', 'safe'],
-    answer: 'Sensitive fields are masked on the device, so raw values never reach Vetra. Vetra is SOC 2 Type II, supports GDPR, DPDP and HIPAA (a Business Associate Agreement is available by custom agreement), encrypts data in transit and at rest, and offers SSO, SCIM, role-based access and customer-managed keys.',
+    answer: 'Sensitive fields are masked on the device, so raw values never reach Vozango. Vozango is SOC 2 Type II, supports GDPR, DPDP and HIPAA (a Business Associate Agreement is available by custom agreement), encrypts data in transit and at rest, and offers SSO, SCIM, role-based access and customer-managed keys.',
     links: [{ label: 'Security', to: '/about/security' }],
   },
   {
@@ -97,13 +97,13 @@ export const CHAT_KB: ChatEntry[] = [
   {
     id: 'features',
     keys: ['feature', 'features', 'funnel', 'funnels', 'session replay', 'replay', 'heatmap', 'heatmaps', 'cohort', 'cohorts', 'retention', 'dashboard', 'dashboards', 'workflow', 'workflows', 'automation', 'alerts', 'idle', 'active time'],
-    answer: 'Vetra covers auto-event tracking, funnels, journeys and cohorts, session replay, active vs. idle time, AI anomaly detection, natural-language queries, a visual workflow builder, real-time alerts, PII masking, data residency and warehouse export.',
+    answer: 'Vozango covers auto-event tracking, funnels, journeys and cohorts, session replay, active vs. idle time, AI anomaly detection, natural-language queries, a visual workflow builder, real-time alerts, PII masking, data residency and warehouse export.',
     links: [{ label: 'All Features', to: '/features' }, { label: 'Live Demo', to: '/analytics' }],
   },
   {
     id: 'demo', chip: 'Book A Demo',
     keys: ['demo', 'book a demo', 'call', 'meeting', 'talk', 'sales', 'speak', 'walkthrough', 'presentation', 'schedule'],
-    answer: 'Happy to show you around. Book a short call and a solutions engineer will walk you through Vetra with your own use case. You can also try the interactive demo straight away.',
+    answer: 'Happy to show you around. Book a short call and a solutions engineer will walk you through Vozango with your own use case. You can also try the interactive demo straight away.',
     links: [{ label: 'Interactive Demo', to: '/analytics' }],
     action: 'demo',
   },
@@ -116,13 +116,13 @@ export const CHAT_KB: ChatEntry[] = [
   {
     id: 'careers',
     keys: ['job', 'jobs', 'career', 'careers', 'hiring', 'hire', 'fresher', 'freshers', 'intern', 'internship', 'remote', 'work at', 'vacancy', 'apply'],
-    answer: 'Vetra runs a yearly graduate engineering programme with six months of structured mentoring. Most roles are hybrid from Pune, and some senior roles are fully remote within India. Open roles are on the careers page.',
+    answer: 'Vozango runs a yearly graduate engineering programme with six months of structured mentoring. Most roles are hybrid from Pune, and some senior roles are fully remote within India. Open roles are on the careers page.',
     links: [{ label: 'Careers', to: '/about/careers' }],
   },
   {
     id: 'customers',
     keys: ['customer', 'customers', 'case study', 'case studies', 'who uses', 'clients', 'examples', 'success stories', 'bank', 'banking', 'healthcare', 'ecommerce', 'fintech', 'edtech', 'saas'],
-    answer: 'Teams in banking, fintech, healthcare, ed-tech, e-commerce and SaaS use Vetra. The case studies show the results they measured.',
+    answer: 'Teams in banking, fintech, healthcare, ed-tech, e-commerce and SaaS use Vozango. The case studies show the results they measured.',
     links: [{ label: 'Case Studies', to: '/case-studies' }, { label: 'Solutions', to: '/solutions' }],
   },
   {
@@ -139,7 +139,7 @@ Ignored words: there, so, much, very, please
 
 ## Greetings
 Triggers: hi, hello, hey, good morning, good afternoon, good evening, namaste, नमस्ते, नमस्कार, हाय
-Reply: Hello! Ask me anything about Vetra: pricing, setup, SDKs, security or data residency.
+Reply: Hello! Ask me anything about Vozango: pricing, setup, SDKs, security or data residency.
 
 ## Help
 Triggers: help, help me, can you help me, what can you do
@@ -155,5 +155,5 @@ Triggers: bye, goodbye, see you
 Reply: Thanks for stopping by. You can reopen this chat any time from the corner of the page.
 `;
 
-export const CHAT_GREETING = 'Hi, I’m the Vetra assistant. Ask me about pricing, setup, SDKs, security or anything else, or pick a topic below.';
+export const CHAT_GREETING = 'Hi, I’m the Vozango assistant. Ask me about pricing, setup, SDKs, security or anything else, or pick a topic below.';
 export const CHAT_CHIPS = CHAT_KB.filter((e) => e.chip).map((e) => ({ id: e.id, label: e.chip! }));

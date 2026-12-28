@@ -12,7 +12,7 @@ import { PAID_PLANS, PLAN_CURRENCY, TOP_PLAN, TRIAL_DAYS, type Plan } from '../.
 
 /**
  * Plan finder for /pricing. It recommends the smallest paid plan whose limits (from data/plans.config.ts,
- * i.e. the Vetra app's own catalogue) fit the visitor's monthly events, users and applications. Prices and
+ * i.e. the Vozango app's own catalogue) fit the visitor's monthly events, users and applications. Prices and
  * limits are never typed here, so the finder cannot disagree with the plan cards or the app.
  */
 const MIN = 10_000;

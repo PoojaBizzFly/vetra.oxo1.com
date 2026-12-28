@@ -1,5 +1,5 @@
-/* /vetra product landing page + promo popup. Ported from the design kit (BUILD-THREE-PAGES.md, Kit 2);
-   colours mapped to the Vetra palette, theme selectors mapped to the site's html.dark class. Tokens: kit-tokens.css */
+/* /vozango product landing page + promo popup. Ported from the design kit (BUILD-THREE-PAGES.md, Kit 2);
+   colours mapped to the Vozango palette, theme selectors mapped to the site's html.dark class. Tokens: kit-tokens.css */
 /* Lead27 product landing page (/lead27) + promo popup. Uses the .ls-page theme tokens. */
 .l7{--l7-r:20px;--l7-card:color-mix(in srgb,var(--surface) 88%,transparent);--l7-ring:color-mix(in srgb,var(--primary) 30%,var(--border))}
 
@@ -174,11 +174,9 @@
 .l7f-glow{position:absolute;left:50%;top:-220px;width:760px;height:380px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(closest-side,rgb(40 104 245/.35),transparent);filter:blur(40px);pointer-events:none}
 .l7f-in{position:relative;padding-top:88px;padding-bottom:36px}
 .l7f-top{display:grid;grid-template-columns:minmax(260px,1.1fr) 2fr;gap:64px}
-.l7f-logo{display:inline-flex;align-items:center;gap:12px;font-family:var(--font-heading);font-size:24px;font-weight:800;letter-spacing:-.03em;color:#fff;text-decoration:none}
 .l7f-mark{display:grid;place-items:center;width:42px;height:42px;border-radius:12px;font-size:19px;color:#fff;background:linear-gradient(135deg,#95c0ff,#2868f5);box-shadow:0 10px 26px -10px rgb(40 104 245/.8)}
-.l7f-tagline{margin-top:18px;font-size:13px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--f-accent)}
+.l7f-tagline{margin-top:0;font-size:13px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--f-accent)}
 .l7f-desc{margin-top:12px;max-width:380px;font-size:15.5px;line-height:1.7;color:var(--f-muted)}
-.l7f-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
 .l7f .l7-btn-ghost{color:#e6ecf5;border-color:#2a3650;background:rgb(255 255 255/.03)}
 .l7f-cols{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:32px}
 .l7f-col h3{position:relative;padding-bottom:14px;margin-bottom:20px;font-size:13px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#fff}
@@ -189,7 +187,7 @@
 .l7f a:focus-visible{outline:2px solid var(--f-accent);outline-offset:3px;border-radius:4px}
 @media (max-width:1024px){.l7f-top{grid-template-columns:1fr;gap:48px}}
 @media (max-width:700px){.l7f-cols{grid-template-columns:repeat(2,minmax(0,1fr));gap:36px 24px}}
-@media (max-width:639px){.l7f-in{padding-top:56px;padding-bottom:28px}.l7f-actions .l7-btn{flex:1 1 auto}}
+@media (max-width:639px){.l7f-in{padding-top:56px;padding-bottom:28px}}
 @media (max-width:360px){.l7f-cols{grid-template-columns:1fr}}
 
 /* ---------- CTA strips + sticky CTA ---------- */
@@ -527,8 +525,8 @@
 .l3-aud-card h3{margin-top:26px;font-family:var(--font-heading);font-size:clamp(22px,2vw,28px);font-weight:800;letter-spacing:-.035em;transform:translateZ(30px)}
 .l3-aud-card p{margin-top:10px;max-width:440px;font-size:15.5px;line-height:1.65;color:var(--text-muted);transform:translateZ(18px)}
 
-/* ---------- 9/10. pricing + faq inherit existing components in the dark palette ---------- */
-.l3-pricing,.l3-faq{position:relative}
+/* ---------- 9. pricing inherits existing components in the dark palette ---------- */
+.l3-pricing{position:relative}
 .l3-pricing .lpx-card{backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-radius:26px}
 
 /* ---------- 11. final ---------- */
@@ -639,8 +637,8 @@
 .l7.l3 .lpx-container{max-width:none;margin-inline:0;padding-inline:clamp(24px,5vw,96px)}
 @media (max-width:768px){.l7.l3 .lpx-container{padding-inline:18px}}
 
-/* FAQ and pricing blocks centred in the wide layout (the FAQ container carries its own max-width) */
-.l7.l3 .l3-faq .lpx-container,.l7.l3 .l3-pricing .lpx-container{margin-inline:auto}
+/* Pricing block centred in the wide layout */
+.l7.l3 .l3-pricing .lpx-container{margin-inline:auto}
 
 /* dashboards and mockups: give them room so the (already high-resolution) screenshots read clearly */
 .l3-frame img{image-rendering:auto}
@@ -712,7 +710,7 @@ html:not(.dark) .l3-discover{background:radial-gradient(60% 50% at 20% 30%,rgb(4
 html:not(.dark) .l3-showcase{background:radial-gradient(70% 50% at 70% 40%,rgb(14 165 233/.06),transparent 70%)}
 html:not(.dark) .l3-integ{background:radial-gradient(60% 40% at 50% 55%,rgb(40 104 245/.05),transparent 70%)}
 html:not(.dark) .l3-aud{background:radial-gradient(60% 40% at 30% 60%,rgb(14 165 233/.05),transparent 70%)}
-html:not(.dark) .l3-compare::after,html:not(.dark) .l3-pricing::before,html:not(.dark) .l3-faq::after{opacity:.5}
+html:not(.dark) .l3-compare::after,html:not(.dark) .l3-pricing::before{opacity:.5}
 html:not(.dark) .l3-how-bg{opacity:.45}
 html:not(.dark) .l3-how-pin::before{display:none}
 @media (min-width:961px){html:not(.dark) .l3-engine-sticky{background:transparent}}
@@ -736,7 +734,7 @@ html:not(.dark) .l3-plat[data-on=true]{background:linear-gradient(145deg,#dbe7ff
 html:not(.dark) .l3-leadcard{background:#fff;box-shadow:0 0 28px rgb(40 104 245/.35)}
 html:not(.dark) .l3-stage-n{-webkit-text-stroke-color:rgb(40 104 245/.35)}
 html:not(.dark) .l3-how-ghost{-webkit-text-stroke-color:rgb(40 104 245/.14)}
-html:not(.dark) .l3-sec::before,html:not(.dark) .l3-faq::before{background:linear-gradient(90deg,transparent,rgb(40 104 245/.3),transparent)}
+html:not(.dark) .l3-sec::before{background:linear-gradient(90deg,transparent,rgb(40 104 245/.3),transparent)}
 html:not(.dark) .l3-showcase::after,html:not(.dark) .l3-aud::after{background-image:radial-gradient(rgb(40 104 245/.22) 1px,transparent 1.5px)}
 html:not(.dark) .l3-discover::after,html:not(.dark) .l3-integ::after{border-color:rgb(40 104 245/.14);background-image:repeating-radial-gradient(circle,transparent 0 58px,rgb(40 104 245/.08) 58px 59px)}
 html:not(.dark) .l3-ticker{background:#fff}
@@ -805,26 +803,24 @@ html:not(.dark) .l3-tabs button:hover{background:rgb(40 104 245/.07)}
 .l3-aud-card::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;background:linear-gradient(135deg,rgb(110 160 255/.8),transparent 40%,rgb(167 139 250/.8));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;opacity:0;transition:opacity .3s;pointer-events:none}
 .l3-aud-card:hover::after{opacity:1}
 
-/* 9 pricing + 10 faq: own atmospheres */
+/* 9 pricing: own atmosphere */
 .l3-pricing::before{content:"";position:absolute;left:50%;top:0;width:900px;height:420px;transform:translateX(-50%);background:radial-gradient(closest-side,rgb(80 110 255/.2),transparent);pointer-events:none}
-.l3-pricing>*,.l3-faq>*{position:relative;z-index:1}
-.l3-faq::before{content:"";position:absolute;left:8%;right:8%;top:0;height:1px;background:linear-gradient(90deg,transparent,rgb(140 180 255/.3),transparent)}
-.l3-faq::after{content:"";position:absolute;right:-8%;top:20%;width:520px;height:520px;border-radius:50%;background:radial-gradient(closest-side,rgb(167 139 250/.13),transparent);pointer-events:none}
+.l3-pricing>*{position:relative;z-index:1}
 
-@media (max-width:639px){.l3-faq::after{display:none}.l3-how-ghost{font-size:90px}.l3-hero::after{height:24%}}
-/* Vetra: live-view screens keep their own 16:9 frame inside the landing page and popup (the base
+@media (max-width:639px){.l3-how-ghost{font-size:90px}.l3-hero::after{height:24%}}
+/* Vozango: live-view screens keep their own 16:9 frame inside the landing page and popup (the base
    .lv-preview rule fills a sized parent, which these frames do not have). */
 .l3-dash{position:relative;width:100%}
 .l3-dash .lv-preview{height:auto;aspect-ratio:16/9}
 .l3-more{display:inline-flex;align-items:center;gap:6px;margin-top:14px;font-size:14.5px;font-weight:600;color:var(--primary);text-decoration:none;transform:translateZ(18px);transition:gap .2s}
 .l3-more:hover{gap:10px}
 .l3-more svg{flex:none}
-/* Vetra: the final CTA is a short card here, so keep the floating chips clear of the buttons and
+/* Vozango: the final CTA is a short card here, so keep the floating chips clear of the buttons and
    keep the area behind the heading calm for legibility. */
 .l3-cf-a{left:7%;top:16%}.l3-cf-b{right:7%;top:22%}.l3-cf-c{left:auto;right:10%;bottom:14%}
 .dark .l3-final-shade{background:radial-gradient(52% 46% at 50% 50%,rgb(6 11 25/.86),rgb(6 11 25/.35) 70%,transparent),linear-gradient(180deg,#07071a,transparent 22%,transparent 78%,#07071a)}
 @media (max-width:1100px){.l3-chip-float{display:none}}
-/* Vetra: while the landing sticky CTA bar is showing, lift the site's fixed Offers / scroll buttons above it. */
+/* Vozango: while the landing sticky CTA bar is showing, lift the site's fixed Offers / scroll buttons above it. */
 div:has(> .offers-fab){transition:bottom .35s cubic-bezier(.22,1,.36,1)}
 body:has(.l7-sticky[data-show=true]) div:has(> .offers-fab){bottom:92px}
 @media (max-width:767px){body:has(.l7-sticky[data-show=true]) div:has(> .offers-fab){bottom:78px}}
@@ -1128,3 +1124,6 @@ html:not(.dark) .sb{margin-inline:clamp(12px,2vw,32px);border-radius:32px}
 .l3-fsig li svg{color:var(--primary)}
 @media (max-width:1100px){.l3-fb{display:none}.l3-fsig{display:flex}}
 @media (prefers-reduced-motion:reduce){.l3-chip-drag{animation:none}}
+/* Landing footer: a centred, roomier column (the landing sections run edge to edge; the footer reads better boxed in). */
+.l7f .lpx-container,.l7.l3 .l7f .lpx-container{max-width:var(--wrap,1280px);margin-inline:auto;padding-inline:var(--gut,clamp(20px,5vw,64px))}
+@media (min-width:1025px){.l7f-top{gap:40px}.l7f-cols{gap:24px}.l7f-tagline{letter-spacing:.1em}}

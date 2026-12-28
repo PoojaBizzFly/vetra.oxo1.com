@@ -150,7 +150,7 @@ const EXACT: Record<string, HeroExtras> = {
     ],
     facts: [['4.8/5', 'Customer rating'], ['2,400+', 'Teams'], ['6', 'Frameworks']],
   },
-  '/deals': {
+  '/pricing/deals_and_offers': {
     points: [
       '20% off paid plans billed yearly',
       'Free migration from your current analytics tool, done by our engineers',

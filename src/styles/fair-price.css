@@ -310,7 +310,7 @@ html:not(.dark) .pb-board::after{background-image:linear-gradient(105deg,transpa
   .fp-snapshot-dot{animation:none}
   .fp-tier,.fp-rule,.fp-step{transition:none}
 }
-/* ---------- Vetra adjustments ---------- */
+/* ---------- Vozango adjustments ---------- */
 /* The site header is sticky (in flow), so the hero needs less top space than the kit's fixed-header layout. */
 .fp-page .pp-hero{padding-top:56px}
 @media (max-width:640px){.fp-page .pp-hero{padding-top:36px}}

@@ -22,7 +22,7 @@ import { ChallengeCards, OutcomeTiles, TrendChart, WorkflowStepper } from '../co
 export default function SolutionDetailPage() {
   const { slug = '' } = useParams();
   const s = getSolution(slug);
-  usePageMeta(s ? `${s.name} Analytics & Automation` : 'Not found', s ? `${s.summary} See workflows, event examples, benchmarks and results from ${s.name} teams using Vetra.` : undefined, s ? { keywords: [`${s.name.toLowerCase()} analytics`, `${s.name.toLowerCase()} software`, s.group], image: solutionImages(s.slug, s.group, hash(s.slug))[0] } : { noindex: true });
+  usePageMeta(s ? `${s.name} Analytics & Automation` : 'Not found', s ? `${s.summary} See workflows, event examples, benchmarks and results from ${s.name} teams using Vozango.` : undefined, s ? { keywords: [`${s.name.toLowerCase()} analytics`, `${s.name.toLowerCase()} software`, s.group], image: solutionImages(s.slug, s.group, hash(s.slug))[0] } : { noindex: true });
   const { openAuth } = useModals();
   const d = useMemo(() => (s ? getSolutionDetail(s) : null), [s]);
   if (!s || !d) return <NotFoundPage />;
@@ -33,7 +33,7 @@ export default function SolutionDetailPage() {
       <PageHero
         crumbs={[{ label: 'Solutions', to: '/solutions' }, { label: s.group, to: '/solutions' }, { label: s.name }]}
         eyebrow={<><Icon name={s.icon} className="h-3.5 w-3.5 text-growth" />{s.kind === 'industry' ? 'Industry solution' : 'Use case'} · {s.group}</>}
-        title={<>Vetra for <span className="text-gradient">{s.name}</span></>}
+        title={<>Vozango for <span className="text-gradient">{s.name}</span></>}
         subtitle={s.summary}
         aside={
           <div className="relative">
@@ -58,7 +58,7 @@ export default function SolutionDetailPage() {
       <section className="container-x grid gap-10 lg:grid-cols-2">
         <Reveal>
           <h2 className="text-2xl font-bold text-fg"><TC>The challenge</TC></h2>
-          <p className="mt-1 text-sm text-subtle">Hover or tap a challenge to see how Vetra solves it.</p>
+          <p className="mt-1 text-sm text-subtle">Hover or tap a challenge to see how Vozango solves it.</p>
           <ChallengeCards items={d.challenges} />
         </Reveal>
         <Reveal delay={0.1}>
@@ -85,7 +85,7 @@ export default function SolutionDetailPage() {
       <DeepDive kind="solution" name={s.name} topic={s.group} slug={s.slug}
         next={[
           { label: `${story.company} case study`, to: `/case-studies/${story.slug}`, desc: story.headline, icon: 'award' },
-          { label: 'Book a tailored demo', to: '/contact-us', desc: `See Vetra configured for ${s.name}.`, icon: 'calendar' },
+          { label: 'Book a tailored demo', to: '/contact-us', desc: `See Vozango configured for ${s.name}.`, icon: 'calendar' },
         ]} />
 
       <section className="container-x mt-24 grid gap-8 lg:grid-cols-[1fr_1.2fr] lg:items-center">

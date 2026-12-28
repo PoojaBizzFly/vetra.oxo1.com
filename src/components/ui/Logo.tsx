@@ -39,13 +39,13 @@ export function LogoMark({ className, animated = false }: { className?: string; 
 }
 
 function Wordmark({ className }: { className?: string }) {
-  return <span className={cn('text-xl font-bold tracking-tight', className)} translate="no">Vetra</span>;
+  return <span className={cn('text-xl font-bold tracking-tight', className)} translate="no">Vozango</span>;
 }
 
 /** `compact`: hide the wordmark at 1360–1499px, where the one-row desktop nav needs the room. */
 export function Logo({ className, tagline = true, compact = false }: { className?: string; tagline?: boolean; compact?: boolean }) {
   return (
-    <Link to="/" className={cn('focus-ring group flex shrink-0 items-center gap-2.5 rounded-lg', className)} aria-label="Vetra Activity Analytics, home">
+    <Link to="/" className={cn('focus-ring group flex shrink-0 items-center gap-2.5 rounded-lg', className)} aria-label="Vozango Activity Analytics, home">
       <LogoMark className="rounded-[14px] shadow-lg shadow-indigo-600/30 transition-transform duration-300 group-hover:scale-105" animated />
       {tagline && <Wordmark className={cn('hidden text-fg min-[380px]:block', compact && 'min-[1360px]:max-[1499px]:hidden')} />}
     </Link>

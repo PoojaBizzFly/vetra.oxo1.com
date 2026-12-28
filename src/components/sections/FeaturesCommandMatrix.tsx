@@ -316,7 +316,7 @@ export function FeaturesCommandMatrix({
       onFocusCapture={() => setPaused(true)}
       onBlurCapture={() => setPaused(false)}
       className={cn('relative w-full', className)}
-      aria-label="Interactive Vetra platform capabilities preview"
+      aria-label="Interactive Vozango platform capabilities preview"
     >
       <div
         className="pointer-events-none absolute -inset-2 rounded-3xl bg-gradient-to-br from-[#7c3aed]/15 via-[#4f46e5]/12 to-[#3b82f6]/15 blur-2xl dark:from-[#a78bfa]/20 dark:via-[#6366f1]/15 dark:to-[#3b82f6]/15"

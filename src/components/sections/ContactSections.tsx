@@ -410,7 +410,7 @@ export function ContactBeforeReachOut({
           {story.items.map((item, idx) => {
             const meta = ROUTING_META[item.title] ?? {
               topic: 'General Inquiry',
-              badge: 'Vetra Specialist',
+              badge: 'Vozango Specialist',
               icon: Sparkles,
             };
             const Icon = meta.icon;

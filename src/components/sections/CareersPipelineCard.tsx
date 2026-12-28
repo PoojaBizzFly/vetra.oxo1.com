@@ -38,7 +38,7 @@ function usePrefersReducedMotion() {
 
 /**
  * Interactive "Hybrid Team & 1-Week Hiring Flow" card for the /careers hero.
- * Displays Vetra's 4 core squads on a hybrid grid, a 4-stage 1-week hiring progress wave,
+ * Displays Vozango's 4 core squads on a hybrid grid, a 4-stage 1-week hiring progress wave,
  * and a subtle cycling perks micro-badge strip.
  */
 export function CareersPipelineCard({ openRolesCount = 12, className }: { openRolesCount?: number; className?: string }) {

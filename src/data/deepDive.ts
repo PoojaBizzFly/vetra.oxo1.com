@@ -237,9 +237,9 @@ export interface DeepDiveData {
   workflows: { title: string; actor: string; steps: string[]; outcome: string; code: string }[];
   architecture: { icon: IconName; name: string; detail: string; latency: string }[];
   archNotes: string[];
-  benchmarks: { metric: string; vetra: string; baseline: string }[];
+  benchmarks: { metric: string; vozango: string; baseline: string }[];
   security: string[];
-  comparison: { capability: string; vetra: string; manual: string; legacy: string }[];
+  comparison: { capability: string; vozango: string; manual: string; legacy: string }[];
   practices: { do: string[]; avoid: string[] };
   faqs: { q: string; a: string }[];
   guide: GuideData;
@@ -350,12 +350,12 @@ function buildGuide(kind: DeepKind, name: string, p: Profile, domain: Domain, r:
   const weeks = 2 + Math.floor(r() * 3);
   const intro = [
     kind === 'integration'
-      ? `${name} is one of the most common places where ${p.actors} want behavioural data to flow, yet it is also where tracking tends to drift. Events are named differently by each team, identity is lost between the client and the server, and nobody is quite sure whether the numbers in a dashboard match what really happened. The ${name} integration solves this by giving you one typed, validated path from your code to Vetra and back out to the rest of your stack.`
+      ? `${name} is one of the most common places where ${p.actors} want behavioural data to flow, yet it is also where tracking tends to drift. Events are named differently by each team, identity is lost between the client and the server, and nobody is quite sure whether the numbers in a dashboard match what really happened. The ${name} integration solves this by giving you one typed, validated path from your code to Vozango and back out to the rest of your stack.`
       : kind === 'case'
-        ? `${name} came to Vetra with a familiar problem: data about how people really used its ${p.surfaces} was scattered across tag managers, spreadsheets and one-off SQL queries. Teams argued about definitions instead of acting on what they learned, and the most important questions took weeks to answer. This section explains how the rollout was planned, what was measured first, and which decisions changed as a result.`
+        ? `${name} came to Vozango with a familiar problem: data about how people really used its ${p.surfaces} was scattered across tag managers, spreadsheets and one-off SQL queries. Teams argued about definitions instead of acting on what they learned, and the most important questions took weeks to answer. This section explains how the rollout was planned, what was measured first, and which decisions changed as a result.`
         : kind === 'doc'
           ? `Documentation is most useful when it connects an API or concept to the outcome you actually want. This guide walks through how ${p.actors} typically apply “${name}” in production, what to set up first, which mistakes to avoid, and how to verify that everything is working before you rely on it for decisions.`
-          : `${name} is about turning everyday interactions across your ${p.surfaces} into decisions you can trust. For ${p.actors}, the challenge is rarely a lack of data; it is that the data is incomplete, inconsistent, late, or locked inside a single tool. Vetra captures every interaction once, adds identity and context at the edge, and makes it available to every team in seconds.`,
+          : `${name} is about turning everyday interactions across your ${p.surfaces} into decisions you can trust. For ${p.actors}, the challenge is rarely a lack of data; it is that the data is incomplete, inconsistent, late, or locked inside a single tool. Vozango captures every interaction once, adds identity and context at the edge, and makes it available to every team in seconds.`,
     `A successful ${rollout} starts small and grows over time. Most teams begin with five to ten business-critical events, agree on names and owners, and connect a single destination such as Slack or their warehouse. Within ${weeks} weeks they typically have production dashboards, alerting on the metrics that matter, and at least one automated workflow that removes manual effort. Because auto-capture records everything else in the background, nothing is lost while the tracking plan matures.`,
     `Privacy and governance are built in from the start, not added later. Sensitive fields are masked on the device before an event leaves it, consent is enforced at the edge gateway, and every change to schemas, permissions and data exports is written to a tamper-proof audit log. That is why teams in ${p.label} can meet ${p.compliance.slice(0, 2).join(' and ')} requirements from day one, and why legal and security teams usually support the project rather than block it.`,
   ];
@@ -385,7 +385,7 @@ function buildGuide(kind: DeepKind, name: string, p: Profile, domain: Domain, r:
     'Warehouse or reverse-ETL destination connected and verified',
     'Monthly review of event quality, alert noise and dashboard usage scheduled',
   ];
-  const closing = `Whether you are just starting with ${subject} or replacing an existing analytics stack, the same principle applies: capture once, govern centrally, and act automatically. Vetra handles the infrastructure, privacy controls and scale, so your teams can focus on the questions that move the business forward.`;
+  const closing = `Whether you are just starting with ${subject} or replacing an existing analytics stack, the same principle applies: capture once, govern centrally, and act automatically. Vozango handles the infrastructure, privacy controls and scale, so your teams can focus on the questions that move the business forward.`;
   return { title, intro, steps, benefits, checklist, roles: ROLE_ROWS[domain], closing };
 }
 
@@ -396,20 +396,20 @@ export function getDeepDive(kind: DeepKind, name: string, topic: string, slug: s
   const r = seeded(seed);
   const id = (prefix: string) => `${prefix}_${Math.floor(r() * 0xffffff).toString(16).padStart(6, '0')}`;
   const subject = kind === 'case' ? name : kind === 'solution' ? `${name} teams` : name;
-  const ctx = kind === 'integration' ? `${name} + Vetra` : kind === 'feature' ? `Vetra ${name}` : kind === 'doc' ? name : `Vetra for ${name}`;
+  const ctx = kind === 'integration' ? `${name} + Vozango` : kind === 'feature' ? `Vozango ${name}` : kind === 'doc' ? name : `Vozango for ${name}`;
 
   const overview = {
     lead: kind === 'feature'
       ? `${name} gives ${p.actors} a precise, real-time view of behaviour across ${p.surfaces}.`
       : kind === 'integration'
-        ? `The ${name} integration connects your stack to Vetra in minutes, so ${p.actors} get trustworthy behavioural data without custom plumbing.`
+        ? `The ${name} integration connects your stack to Vozango in minutes, so ${p.actors} get trustworthy behavioural data without custom plumbing.`
         : kind === 'doc'
-          ? `This guide is part of the Vetra developer documentation for ${p.actors}. It explains the concepts, shows real payloads and links to the next steps.`
+          ? `This guide is part of the Vozango developer documentation for ${p.actors}. It explains the concepts, shows real payloads and links to the next steps.`
           : kind === 'platform'
-            ? `Vetra gives ${p.actors} one real-time view of behaviour across ${p.surfaces}: captured once, analysed with AI and acted on automatically.`
+            ? `Vozango gives ${p.actors} one real-time view of behaviour across ${p.surfaces}: captured once, analysed with AI and acted on automatically.`
           : kind === 'case'
-            ? `${name} uses Vetra to understand behaviour across its ${p.surfaces}, and to act on it automatically.`
-            : `${subject} use Vetra to capture behaviour across ${p.surfaces}, find friction with AI, and automate the response.`,
+            ? `${name} uses Vozango to understand behaviour across its ${p.surfaces}, and to act on it automatically.`
+            : `${subject} use Vozango to capture behaviour across ${p.surfaces}, find friction with AI, and automate the response.`,
     body: `Instead of stitching together tag managers, replay tools and one-off SQL, ${p.actors} work from a single event stream. Every interaction is captured once, given identity and context at the edge, analysed in real time, and pushed to the tools where work happens. The result is faster decisions, measurable outcomes and a data foundation that meets ${p.compliance.slice(0, 2).join(' and ')} requirements.`,
     kpis: p.kpis.map(([label, f]) => ({ label, value: f(r) })),
   };
@@ -430,7 +430,7 @@ export function getDeepDive(kind: DeepKind, name: string, topic: string, slug: s
       userId: id('usr'),
       timestamp: `2026-11-${String(10 + Math.floor(r() * 18)).padStart(2, '0')}T${String(8 + Math.floor(r() * 10)).padStart(2, '0')}:${String(Math.floor(r() * 60)).padStart(2, '0')}:17.512Z`,
       properties: w.props,
-      context: { source: ctx, sdk: kind === 'integration' ? `vetra-${slug}@3.4.0` : '@vetra/analytics-sdk@3.4.0', sessionId: id('ses'), consent: 'granted' },
+      context: { source: ctx, sdk: kind === 'integration' ? `vozango-${slug}@3.4.0` : '@vozango/analytics-sdk@3.4.0', sessionId: id('ses'), consent: 'granted' },
     }, null, 2),
   }));
 
@@ -449,23 +449,23 @@ export function getDeepDive(kind: DeepKind, name: string, topic: string, slug: s
   ];
 
   const benchmarks = [
-    { metric: 'Event receipt time (p95)', vetra: `${(3 + r() * 1.8).toFixed(1)}ms`, baseline: `${Math.round(80 + r() * 140)}ms` },
-    { metric: 'Event to dashboard', vetra: `${Math.round(2 + r() * 4)}s`, baseline: `${Math.round(15 + r() * 45)} min` },
-    { metric: 'SDK main-thread cost', vetra: `${(0.3 + r() * 0.6).toFixed(1)}ms`, baseline: `${Math.round(6 + r() * 18)}ms` },
-    { metric: 'Query latency, 1B events (p95)', vetra: `${(0.4 + r() * 0.9).toFixed(1)}s`, baseline: `${Math.round(8 + r() * 30)}s` },
-    { metric: 'Platform uptime (12 months)', vetra: `99.9${Math.floor(7 + r() * 3)}%`, baseline: '99.5%' },
-    { metric: 'Anomaly detection time', vetra: `${Math.round(1 + r() * 4)} min`, baseline: `${Math.round(6 + r() * 30)} h` },
+    { metric: 'Event receipt time (p95)', vozango: `${(3 + r() * 1.8).toFixed(1)}ms`, baseline: `${Math.round(80 + r() * 140)}ms` },
+    { metric: 'Event to dashboard', vozango: `${Math.round(2 + r() * 4)}s`, baseline: `${Math.round(15 + r() * 45)} min` },
+    { metric: 'SDK main-thread cost', vozango: `${(0.3 + r() * 0.6).toFixed(1)}ms`, baseline: `${Math.round(6 + r() * 18)}ms` },
+    { metric: 'Query latency, 1B events (p95)', vozango: `${(0.4 + r() * 0.9).toFixed(1)}s`, baseline: `${Math.round(8 + r() * 30)}s` },
+    { metric: 'Platform uptime (12 months)', vozango: `99.9${Math.floor(7 + r() * 3)}%`, baseline: '99.5%' },
+    { metric: 'Anomaly detection time', vozango: `${Math.round(1 + r() * 4)} min`, baseline: `${Math.round(6 + r() * 30)} h` },
   ];
   const security = [...p.compliance, 'AES-256 at rest', 'TLS 1.3 in transit', 'SSO & SCIM', 'Audit logs'];
 
   const comparison = [
-    { capability: 'Time to first insight', vetra: 'Minutes', manual: 'Weeks', legacy: 'Days' },
-    { capability: 'Event coverage', vetra: 'Automatic, 100%', manual: 'Only what is tagged', legacy: 'Partial' },
-    { capability: 'Real-time alerting', vetra: 'Yes, < 5s', manual: 'No', legacy: 'Batch, hourly' },
-    { capability: 'AI root-cause analysis', vetra: 'Built in', manual: 'No', legacy: 'Add-on' },
-    { capability: 'PII masking on device', vetra: 'Default on', manual: 'Manual review', legacy: 'Server-side only' },
-    { capability: 'Automated workflows', vetra: 'Playbooks & webhooks', manual: 'Scripts', legacy: 'Limited' },
-    { capability: 'Data residency choice', vetra: 'US · EU · India · VPC', manual: 'Depends', legacy: 'US only' },
+    { capability: 'Time to first insight', vozango: 'Minutes', manual: 'Weeks', legacy: 'Days' },
+    { capability: 'Event coverage', vozango: 'Automatic, 100%', manual: 'Only what is tagged', legacy: 'Partial' },
+    { capability: 'Real-time alerting', vozango: 'Yes, < 5s', manual: 'No', legacy: 'Batch, hourly' },
+    { capability: 'AI root-cause analysis', vozango: 'Built in', manual: 'No', legacy: 'Add-on' },
+    { capability: 'PII masking on device', vozango: 'Default on', manual: 'Manual review', legacy: 'Server-side only' },
+    { capability: 'Automated workflows', vozango: 'Playbooks & webhooks', manual: 'Scripts', legacy: 'Limited' },
+    { capability: 'Data residency choice', vozango: 'US · EU · India · VPC', manual: 'Depends', legacy: 'US only' },
   ];
 
   const practices = {
@@ -486,14 +486,14 @@ export function getDeepDive(kind: DeepKind, name: string, topic: string, slug: s
 
   const faqs = [
     { q: `How long does it take to get ${kind === 'doc' ? 'this working' : name} live?`, a: `Most teams send their first events within 10 minutes and have production dashboards within a day. ${kind === 'integration' ? `The ${name} integration needs no extra infrastructure.` : 'Auto-capture means there is no tagging backlog.'}` },
-    { q: 'Does Vetra affect application performance?', a: 'No. SDKs batch and compress events in idle time, adding well under 1ms of main-thread work, and server SDKs send in the background with flow control.' },
+    { q: 'Does Vozango affect application performance?', a: 'No. SDKs batch and compress events in idle time, adding well under 1ms of main-thread work, and server SDKs send in the background with flow control.' },
     { q: 'Where is our data stored?', a: 'You choose: US, EU or India regions, or a self-hosted relay in your VPC. Data is encrypted at rest and in transit, and never used to train shared models.' },
     { q: 'Can we export the raw data?', a: 'Yes. Stream to your warehouse every minute, export via the REST API, or use reverse ETL. There is no lock-in.' },
     ...p.faqs,
-    { q: `Who on our team should own ${kind === 'doc' ? 'this setup' : name}?`, a: `Most successful rollouts have a business owner from among your ${p.actors} and a technical owner from engineering or data. The business owner defines outcomes and reviews dashboards monthly; the technical owner manages schemas, masking rules and destinations. Vetra's role-based access lets each of them work independently without stepping on each other.` },
+    { q: `Who on our team should own ${kind === 'doc' ? 'this setup' : name}?`, a: `Most successful rollouts have a business owner from among your ${p.actors} and a technical owner from engineering or data. The business owner defines outcomes and reviews dashboards monthly; the technical owner manages schemas, masking rules and destinations. Vozango's role-based access lets each of them work independently without stepping on each other.` },
     { q: `How is ${kind === 'doc' ? 'usage' : name} priced?`, a: `Every workspace starts with a ${TRIAL_LABEL}, then ${PAID_PLAN_NAMES} are billed monthly ${PRICE_FROM}, each with clear limits on events, users and applications. SSO, SCIM and custom agreements are available on request. Use the plan finder on the pricing page to pick the right plan.` },
     { q: 'What support do we get during implementation?', a: 'Every workspace gets in-app chat and email support from our engineering team in India, with responses during IST business hours and 24×7 coverage for Severity 1 issues on paid plans. Customers with priority support also receive a guided onboarding, a tracking-plan review and a named solutions engineer.' },
-    { q: `How do we prove ${kind === 'doc' ? 'it' : name} is delivering value?`, a: 'Capture a four-week baseline before go-live, then compare the same metrics after each change using cohorts or controlled experiments. Vetra keeps the before-and-after definitions identical, so improvements reflect real behaviour change rather than shifts in how data was collected.' },
+    { q: `How do we prove ${kind === 'doc' ? 'it' : name} is delivering value?`, a: 'Capture a four-week baseline before go-live, then compare the same metrics after each change using cohorts or controlled experiments. Vozango keeps the before-and-after definitions identical, so improvements reflect real behaviour change rather than shifts in how data was collected.' },
   ];
 
   const guide = buildGuide(kind, name, p, domain, seeded(seed + 7));

@@ -1,6 +1,6 @@
-/* Design-kit token layer for the /vetra landing page, /recognition and /pricing/fair-price-guarantee.
+/* Design-kit token layer for the /vozango landing page, /recognition and /pricing/fair-price-guarantee.
    The kit's components read --surface, --text, --primary, --color-ink and friends; .vx maps every one of
-   them onto Vetra's own theme variables (index.css :root / .dark), so the pages follow the site's
+   them onto Vozango's own theme variables (index.css :root / .dark), so the pages follow the site's
    light/dark toggle. Light is the :root default here and .dark overrides, exactly like the rest of the site. */
 .vx {
   --font-ui: var(--font-sans, "Inter", system-ui, sans-serif);

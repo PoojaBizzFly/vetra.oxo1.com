@@ -90,7 +90,7 @@ function DealsNav({ group, live, upcoming }: { group: Group; live: UnifiedOffer[
           <ul className={listCls}>
             {live.map((o) => (
               <li key={o.id}>
-                <Link to={o.path ?? '/deals#live-offers'} className={linkCls}>{o.title}</Link>
+                <Link to={o.path ?? '/pricing/deals_and_offers#live-offers'} className={linkCls}>{o.title}</Link>
               </li>
             ))}
           </ul>
@@ -102,7 +102,7 @@ function DealsNav({ group, live, upcoming }: { group: Group; live: UnifiedOffer[
           <ul className={listCls}>
             {upcoming.map((o) => (
               <li key={o.id}>
-                <Link to={o.path ?? '/deals#upcoming-offers'} className={linkCls}>{o.title}</Link>
+                <Link to={o.path ?? '/pricing/deals_and_offers#upcoming-offers'} className={linkCls}>{o.title}</Link>
                 {o.startsAt && (
                   <span className="footer-text -mt-0.5 block pb-1 text-[11px] leading-4 opacity-80">
                     Starts {shortDate(o.startsAt)}
@@ -118,7 +118,7 @@ function DealsNav({ group, live, upcoming }: { group: Group; live: UnifiedOffer[
       )}
       <ul className={cn('mt-4', listCls)}>
         <li>
-          <Link to="/deals" className={cn(linkCls, 'font-bold text-fg')}>
+          <Link to="/pricing/deals_and_offers" className={cn(linkCls, 'font-bold text-fg')}>
             See all offers →
           </Link>
         </li>

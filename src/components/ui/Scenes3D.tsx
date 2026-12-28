@@ -175,7 +175,7 @@ function SceneAct({ p }: { p: number }) {
   );
 }
 
-export function MotionPlayer({ title = 'Vetra in 20 seconds', className }: { title?: string; className?: string }) {
+export function MotionPlayer({ title = 'Vozango in 20 seconds', className }: { title?: string; className?: string }) {
   const total = SCENE_MS * CHAPTERS.length;
   const reduce = useReducedMotionPref();
   const { ref, on } = useOnScreen<HTMLDivElement>();

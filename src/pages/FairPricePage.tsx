@@ -9,7 +9,7 @@ import { usePageMeta } from '../hooks/usePageMeta';
 import { breadcrumbLd, useJsonLd } from '../lib/seo';
 import { PageFaq } from '../components/sections/PageContent';
 
-/* /pricing/fair-price-guarantee: Vetra's Fair Price Guarantee. Lifetime discounts for qualifying companies,
+/* /pricing/fair-price-guarantee: Vozango's Fair Price Guarantee. Lifetime discounts for qualifying companies,
    set per primary country (data/fairPrice.ts is the datasheet), with eligibility rules, the four-step
    application and a searchable, filterable discount-per-country table. Styles: styles/fair-price.css. */
 
@@ -29,7 +29,7 @@ const FAQS = [
 export default function FairPricePage() {
   usePageMeta(
     'Fair Price Guarantee: Lifetime Discounts by Country',
-    'Vetra’s Fair Price Guarantee: lifetime discounts for qualifying companies based on their country’s GDP per capita and business need. Eligibility rules, how to apply and the discount for every country.',
+    'Vozango’s Fair Price Guarantee: lifetime discounts for qualifying companies based on their country’s GDP per capita and business need. Eligibility rules, how to apply and the discount for every country.',
     { keywords: ['fair price guarantee', 'country based pricing', 'gdp per capita discount', 'purchasing power pricing analytics'] },
   );
   useJsonLd('breadcrumb', breadcrumbLd([{ name: 'Home', path: '/' }, { name: 'Pricing', path: '/pricing' }, { name: 'Fair Price Guarantee', path: '/pricing/fair-price-guarantee' }]));
@@ -66,7 +66,7 @@ export default function FairPricePage() {
               <TypedText text="Fair Price" accent="Guarantee." accentClass="lpx-grad-text" />
             </h1>
             <p className="pp-lead vx-in" style={d(0.12)}>
-              Vetra offers a lifetime discount that factors in two things: the GDP per capita of your country, and how much your organisation genuinely needs the discount. We judge that need on business size, profitability and other factors at our discretion. The guarantee is for smaller companies and does not apply to mid-size or large companies.
+              Vozango offers a lifetime discount that factors in two things: the GDP per capita of your country, and how much your organisation genuinely needs the discount. We judge that need on business size, profitability and other factors at our discretion. The guarantee is for smaller companies and does not apply to mid-size or large companies.
             </p>
             <div className="pp-hero-actions vx-in" style={d(0.18)}>
               <button type="button" className="lpx-btn lpx-btn-primary btn-magnetic" onClick={toTable}><span className="relative z-10">Find Your Country</span></button>

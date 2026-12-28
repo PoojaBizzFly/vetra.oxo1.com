@@ -15,7 +15,7 @@ type Column = { title: string; links: LinkItem[] };
 /**
  * Master link directory. Every `to` is an exact route from routes.tsx (or a prerendered
  * :slug page), so each click navigates client-side with no redirect or 404. Requested aliases map
- * to their real routes: Customers → /case-studies, Offers → /deals, SDKs → /integrations,
+ * to their real routes: Customers → /case-studies, Offers → /pricing/deals_and_offers, SDKs → /integrations,
  * Contact → /contact-us, Resources & Blog → the engineering blog post in /docs.
  */
 const COLUMNS: Column[] = [
@@ -75,14 +75,14 @@ const COLUMNS: Column[] = [
   { title: 'Company & Community', links: [
     { label: 'Home', to: '/' },
     { label: 'Landing Page', to: '/landing_page' },
-    { label: 'About Vetra', to: '/about' },
+    { label: 'About Vozango', to: '/about' },
     { label: 'How It Works', to: '/analytics/how-it-works' },
     { label: 'Architecture', to: '/analytics/architecture' },
     { label: 'Customers & Case Studies', to: '/case-studies' },
     { label: 'Pricing', to: '/pricing' },
     { label: 'Fair Pricing', to: '/pricing/fair-price-guarantee' },
     // Deal links appear while deals are enabled (data/deals.ts).
-    ...(hasActiveDeals ? [{ label: 'Live & Upcoming Deals', to: '/deals' }, { label: 'Seasonal Pricing Offers', to: '/pricing#deals-offers' }] : []),
+    ...(hasActiveDeals ? [{ label: 'Live & Upcoming Deals', to: '/pricing/deals_and_offers' }, { label: 'Seasonal Pricing Offers', to: '/pricing#deals-offers' }] : []),
     { label: 'Careers', to: '/about/careers' },
     { label: 'Partners', to: '/about/partners' },
     { label: 'Awards & Recognition', to: '/about/recognition' },
@@ -147,7 +147,7 @@ export function Footer() {
   const fixed = (
     <>
       <p className="footer-text m-0 max-w-md text-sm font-medium leading-6">
-        {t('vetra.oxo1.com captures user activity automatically, explains behaviour with AI, and triggers smart workflows in real time, with privacy built in from the first byte.')}
+        {t('Vozango captures user activity automatically, explains behaviour with AI, and triggers smart workflows in real time, with privacy built in from the first byte.')}
       </p>
       {/* Follow Us: the standard heading, 14px above one row of 44px brand tiles. */}
       <p className={`${headingCls} mb-3.5 mt-6`}>{t('Follow Us')}</p>

@@ -38,7 +38,7 @@ export function ExitIntent() {
     return () => window.removeEventListener('keydown', onKey);
   }, [open]);
 
-  const show = open && !lead && !searchOpen && pathname !== '/deals';
+  const show = open && !lead && !searchOpen && pathname !== '/pricing/deals_and_offers';
 
   return (
     <AnimatePresence>
@@ -54,7 +54,7 @@ export function ExitIntent() {
             <h2 id="exit-title" className="mt-5 text-2xl font-bold sm:text-3xl"><TC>Before you go: this month’s offers</TC></h2>
             <p className="mt-3 text-sm leading-7 text-blue-100/90">Get 20% off annual plans, free migration from your current analytics tool and extended trials for startups. Or speak to our team and get answers in a 15-minute call.</p>
             <div className="mt-7 flex flex-col gap-3 sm:flex-row">
-              <Link to="/deals" onClick={() => setOpen(false)} className="focus-ring inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-xl bg-white px-5 text-sm font-bold text-blue-700 transition hover:bg-blue-50">
+              <Link to="/pricing/deals_and_offers" onClick={() => setOpen(false)} className="focus-ring inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-xl bg-white px-5 text-sm font-bold text-blue-700 transition hover:bg-blue-50">
                 View deals <ArrowRight className="h-4 w-4" />
               </Link>
               <button onClick={() => { setOpen(false); openLead('demo-call'); }} className="focus-ring inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-xl border border-white/30 px-5 text-sm font-semibold text-white transition hover:bg-white/10">

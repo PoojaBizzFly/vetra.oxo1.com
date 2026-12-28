@@ -47,7 +47,7 @@ export function LiveSimulator({ autoPlay = false, onActionChange }: Props) {
   const [total, setTotal] = useState(18_420_391);
   const [sent, setSent] = useState(0);
   const [lastLatency, setLastLatency] = useState<number | null>(null);
-  const [logs, setLogs] = useState<LogLine[]>([{ id: logId++, text: '› vetra relay connected · region=eu-central · ws=live', tone: 'muted' }]);
+  const [logs, setLogs] = useState<LogLine[]>([{ id: logId++, text: '› vozango relay connected · region=eu-central · ws=live', tone: 'muted' }]);
   const [series, setSeries] = useState(() => Array.from({ length: 24 }, (_, i) => ({ t: `${i}s`, eps: 40 + ((i * 37 + 11) % 21) })));
   // Rendered markup must be identical at build time and in the browser: start from a fixed timestamp
   // and switch to the live clock after mount.

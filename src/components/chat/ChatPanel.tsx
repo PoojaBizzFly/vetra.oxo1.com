@@ -8,7 +8,7 @@ import { loadSmallTalk } from '../../lib/ama-small-talk';
 
 interface Msg extends ChatReply { id: number; from: 'bot' | 'user' }
 
-const STORE = 'vetra-chat';
+const STORE = 'vozango-chat';
 const greeting = (): Msg[] => [{ id: 0, from: 'bot', text: CHAT_GREETING, chips: true }];
 function load(): Msg[] {
   try { const v = JSON.parse(sessionStorage.getItem(STORE) ?? 'null'); if (Array.isArray(v) && v.length) return v; } catch { /* ignore */ }
@@ -71,14 +71,14 @@ export default function ChatPanel({ onClose }: { onClose: () => void }) {
   };
 
   return (
-    <div role="dialog" aria-label="Ask Vetra chat assistant" className="chat-panel pointer-events-auto fixed inset-x-3 bottom-3 z-[70] flex h-[min(600px,calc(100svh-88px))] flex-col overflow-hidden rounded-3xl border border-line bg-card text-fg shadow-2xl shadow-black/40 sm:inset-x-auto sm:right-4 sm:w-[390px] md:bottom-6 md:right-6">
+    <div role="dialog" aria-label="Ask Vozango chat assistant" className="chat-panel pointer-events-auto fixed inset-x-3 bottom-3 z-[70] flex h-[min(600px,calc(100svh-88px))] flex-col overflow-hidden rounded-3xl border border-line bg-card text-fg shadow-2xl shadow-black/40 sm:inset-x-auto sm:right-4 sm:w-[390px] md:bottom-6 md:right-6">
       <header className="chat-head relative flex items-center gap-3 px-4 py-3.5 text-white">
         <span className="relative grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-white/15 ring-1 ring-white/25">
           <Sparkles className="h-5 w-5" aria-hidden="true" />
           <i className="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full border-2 border-indigo-600 bg-emerald-400" aria-hidden="true" />
         </span>
         <span className="min-w-0 flex-1">
-          <b className="block text-[15px] font-bold leading-tight">Ask Vetra</b>
+          <b className="block text-[15px] font-bold leading-tight">Ask Vozango</b>
           <small className="block text-xs text-white/75">Instant Answers · Online</small>
         </span>
         <button type="button" onClick={reset} className="focus-ring grid h-9 w-9 place-items-center rounded-full text-white/80 transition hover:bg-white/15 hover:text-white" aria-label="Start a new conversation" title="New conversation">
@@ -138,7 +138,7 @@ export default function ChatPanel({ onClose }: { onClose: () => void }) {
             <SendHorizontal className="h-4 w-4" />
           </button>
         </div>
-        <p className="mt-2 text-center text-[11px] text-subtle">Automated answers from Vetra’s help content.</p>
+        <p className="mt-2 text-center text-[11px] text-subtle">Automated answers from Vozango’s help content.</p>
       </form>
     </div>
   );

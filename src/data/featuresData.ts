@@ -118,10 +118,10 @@ export function getFeatureDetail(f: Feature) {
     after: Math.round(40 + rnd() * 15 + i * 4.5),
   }));
   const eventName = f.name.toUpperCase().replace(/[^A-Z]+/g, '_').replace(/^_|_$/g, '');
-  const code = `import { Vetra } from '@vetra/analytics-sdk';
+  const code = `import { Vozango } from '@vozango/analytics-sdk';
 
-const tracker = Vetra.init({
-  apiKey: process.env.VETRA_KEY,
+const tracker = Vozango.init({
+  apiKey: process.env.VOZANGO_KEY,
   features: { ${camel(f.name)}: true },
 });
 

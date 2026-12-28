@@ -12,14 +12,14 @@ import { formatOfferDate, getCategorizedOffers, hasActiveDeals, type UnifiedOffe
 import { Countdown, PromoCode, claimSeason, goToDeals, useCategorizedOffers } from '../sections/DealsOffers';
 
 /** sessionStorage key: set once the visitor closes (or acts on) the auto pop-up; from then on only the docked button shows until clicked. */
-export const DEALS_POPUP_KEY = 'vetra:deals-popup-dismissed';
+export const DEALS_POPUP_KEY = 'vozango:deals-popup-dismissed';
 /** The /landing_page promo pop-up's own key: if that one already interrupted this session, start docked. */
-const LANDING_PROMO_KEY = 'vetra-promo-dismissed';
-const PRELOADER_KEY = 'vetra:preloaded';
+const LANDING_PROMO_KEY = 'vozango-promo-dismissed';
+const PRELOADER_KEY = 'vozango:preloaded';
 /** Pages with their own offer pop-up: the auto pop-up waits, and the landing tour hides the docked button too. */
-const NO_AUTO_POPUP = new Set(['/deals', '/landing_page']);
+const NO_AUTO_POPUP = new Set(['/pricing/deals_and_offers', '/landing_page']);
 const NO_DOCK = new Set(['/landing_page']);
-/** The pop-up shows only the top live offer (seasonal first); the rest are on /deals. */
+/** The pop-up shows only the top live offer (seasonal first); the rest are on /pricing/deals_and_offers. */
 const POPUP_MAX_OFFERS = 1;
 /** Pause after the preloader before the pop-up opens automatically. */
 const OPEN_DELAY_MS = 900;
@@ -193,8 +193,8 @@ function OfferRow({
 /**
  * Dynamic Offers Modal/Drawer and Docked Floating Pill.
  * - Shows LIVE offers only, evaluated against today's date via `useCategorizedOffers` (data/deals.ts), the
- *   same source as `/deals` (live + upcoming), `/pricing#deals-offers` and the footer Deals group.
- * - "See All Offers" opens `/deals` for the full live + upcoming list.
+ *   same source as `/pricing/deals_and_offers` (live + upcoming), `/pricing#deals-offers` and the footer Deals group.
+ * - "See All Offers" opens `/pricing/deals_and_offers` for the full live + upcoming list.
  * - Clicking the floating pill opens this drawer directly (instead of hardcoding only Christmas).
  */
 export function DealsPopup() {
@@ -218,7 +218,7 @@ export function DealsPopup() {
 
   const anyDeal = hasActiveDeals || live.length > 0 || upcoming.length > 0;
 
-  // Auto-open once per browser session (if not dismissed and not on /deals or /landing_page), else show docked pill.
+  // Auto-open once per browser session (if not dismissed and not on /pricing/deals_and_offers or /landing_page), else show docked pill.
   useEffect(() => {
     if (seen()) {
       setDocked(true);
@@ -406,7 +406,7 @@ export function DealsPopup() {
                   id="deals-pop-title"
                   className="relative mt-3 pr-10 text-xl font-bold text-fg sm:text-2xl"
                 >
-                  <TC>Live Vetra Offers</TC>
+                  <TC>Live Vozango Offers</TC>
                 </h2>
                 <p id="deals-pop-desc" className="relative mt-1 text-xs leading-5 text-muted sm:text-sm">
                   {tr(
@@ -418,7 +418,7 @@ export function DealsPopup() {
 
               {/* Scrollable Offers Body */}
               <div className="min-h-0 flex-1 space-y-6 overflow-y-auto px-6 py-5 sm:px-7">
-                {/* Live offers only, evaluated against today's date (data/deals.ts). Upcoming ones live on /deals. */}
+                {/* Live offers only, evaluated against today's date (data/deals.ts). Upcoming ones live on /pricing/deals_and_offers. */}
                 <section aria-label={tr('Live Offers')}>
                   <h3 className="mb-3 flex items-center gap-2 text-xs font-bold uppercase tracking-[0.14em] text-emerald-700 dark:text-emerald-300">
                     <span className="h-2 w-2 rounded-full bg-emerald-500" aria-hidden="true" />
@@ -441,7 +441,7 @@ export function DealsPopup() {
                     </div>
                   ) : null}
                   {live.length > POPUP_MAX_OFFERS && (
-                    <button type="button" onClick={() => navigateAndDock('/deals#live-offers')}
+                    <button type="button" onClick={() => navigateAndDock('/pricing/deals_and_offers#live-offers')}
                       className="focus-ring mt-3 inline-flex items-center gap-1.5 rounded text-sm font-semibold text-brand hover:underline dark:text-indigo-300">
                       {live.length - POPUP_MAX_OFFERS === 1
                         ? tr('+1 more live offer on the Deals page')
@@ -467,7 +467,7 @@ export function DealsPopup() {
                 </button>
                 <button
                   type="button"
-                  onClick={() => navigateAndDock('/deals')}
+                  onClick={() => navigateAndDock('/pricing/deals_and_offers')}
                   className="focus-ring inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-brand to-pulse px-5 text-sm font-bold text-white shadow-lg shadow-brand/25 transition hover:brightness-110"
                 >
                   {tr('See All Offers')} <ArrowRight className="h-4 w-4" aria-hidden="true" />

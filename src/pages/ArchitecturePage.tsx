@@ -20,7 +20,7 @@ const LAYERS: { icon: IconName; title: string; tech: string; text: string }[] = 
 ];
 
 export default function ArchitecturePage() {
-  usePageMeta('Platform Architecture', 'How Vetra collects billions of events a day: edge SDKs, gateways in 42 locations, stream processing, a columnar event store, AI models and warehouse sync, explained.', { keywords: ['analytics architecture', 'event pipeline', 'stream processing', 'data warehouse sync'] });
+  usePageMeta('Platform Architecture', 'How Vozango collects billions of events a day: edge SDKs, gateways in 42 locations, stream processing, a columnar event store, AI models and warehouse sync, explained.', { keywords: ['analytics architecture', 'event pipeline', 'stream processing', 'data warehouse sync'] });
   return (
     <>
       <PageHero crumbs={[{ label: 'Architecture' }]} eyebrow="Platform Architecture" title={<>Built for <span className="text-gradient">billions of events</span></>}

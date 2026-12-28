@@ -50,7 +50,7 @@ function useSmoothScroll() {
 }
 
 /**
- * Floating "Ask Vetra" chat button above a desktop-only scroll pair, pinned bottom-right on every page
+ * Floating "Ask Vozango" chat button above a desktop-only scroll pair, pinned bottom-right on every page
  * (up glides to the top, down to the bottom). It rises above the footer copyright bar when that bar scrolls into view.
  */
 export function ScrollControls() {
@@ -94,7 +94,7 @@ export function ScrollControls() {
       onPointerEnter={() => void loadChat()}
       onFocus={() => void loadChat()}
       className={cn('chat-fab focus-ring pointer-events-auto relative mb-1 grid h-14 w-14 place-items-center rounded-full text-white', chat && 'pointer-events-none scale-75 opacity-0')}
-      aria-label="Ask Vetra: chat with our assistant"
+      aria-label="Ask Vozango: chat with our assistant"
       aria-expanded={chat}
       aria-haspopup="dialog"
       title="Ask Us Anything"

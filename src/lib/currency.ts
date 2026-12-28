@@ -80,8 +80,8 @@ export const countryCurrency = (code: string): CountryCurrency =>
 
 /* ---------- automatic detection: the visitor's country from their IP address, plus live exchange rates ---------- */
 
-const GEO_KEY = 'vetra:geo';
-const RATES_KEY = 'vetra:fx';
+const GEO_KEY = 'vozango:geo';
+const RATES_KEY = 'vozango:fx';
 const GEO_TTL = 24 * 3600_000;
 const RATES_TTL = 12 * 3600_000;
 type Json = Record<string, unknown> | null;

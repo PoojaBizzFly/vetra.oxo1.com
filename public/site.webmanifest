@@ -1,6 +1,6 @@
 {
-  "name": "Vetra Activity Analytics",
-  "short_name": "Vetra",
+  "name": "Vozango Activity Analytics",
+  "short_name": "Vozango",
   "description": "AI user activity analytics, behaviour insights and workflow automation.",
   "start_url": "/",
   "display": "standalone",

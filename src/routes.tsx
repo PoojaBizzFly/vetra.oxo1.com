@@ -33,7 +33,8 @@ const CaseStudiesPage = lazy(() => import('./pages/CaseStudiesPage'));
 const CaseStudyDetailPage = lazy(() => import('./pages/CaseStudyDetailPage'));
 const RecognitionPage = lazy(() => import('./pages/RecognitionPage'));
 const DealsPage = lazy(() => import('./pages/DealsPage'));
-const VetraLandingPage = lazy(() => import('./pages/VetraLandingPage'));
+const DealOfferPage = lazy(() => import('./pages/DealOfferPage'));
+const VozangoLandingPage = lazy(() => import('./pages/VozangoLandingPage'));
 const FairPricePage = lazy(() => import('./pages/FairPricePage'));
 const PricingComparePage = lazy(() => import('./pages/PricingComparePage'));
 const PricingCustomPage = lazy(() => import('./pages/PricingCustomPage'));
@@ -84,11 +85,12 @@ export const routes: RouteObject[] = [
       { path: 'pricing/fair-price-guarantee', element: <FairPricePage /> },
       { path: 'pricing/compare', element: <PricingComparePage /> },
       { path: 'pricing/custom', element: <PricingCustomPage /> },
-      { path: 'landing_page', element: <VetraLandingPage /> },
+      { path: 'landing_page', element: <VozangoLandingPage /> },
       { path: 'about', element: <AboutPage /> },
       { path: 'contact-us', element: <ContactPage /> },
       { path: 'book-a-demo', element: <BookDemoRoute /> },
-      { path: 'deals', element: <DealsPage /> },
+      { path: 'pricing/deals_and_offers', element: <DealsPage /> },
+      { path: 'pricing/deals_and_offers/:slug', element: <DealOfferPage /> },
       // Return from vetra.oxo1.com sign in / sign up to the page the visitor started on (not indexed).
       { path: 'auth/return', element: <AuthReturnPage /> },
       { path: 'auth/callback', element: <AuthReturnPage /> },

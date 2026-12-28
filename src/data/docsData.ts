@@ -9,7 +9,7 @@ const plain = (section: DocSection, rows: [string, string][]): Doc[] =>
   rows.map(([title, summary]) => ({ slug: slugify(title), title, section, summary }));
 
 const GETTING_STARTED = plain('Getting Started', [
-  ['Introduction to Vetra', 'What Vetra is, how the platform fits together, and where to begin.'],
+  ['Introduction to Vozango', 'What Vozango is, how the platform fits together, and where to begin.'],
   ['Quickstart in 5 Minutes', 'Install the SDK, send your first event and see it on a dashboard.'],
   ['Installation Overview', 'Choose between npm, script tag, server SDKs and mobile packages.'],
   ['Authentication & API Keys', 'Create, scope, rotate and revoke publishable and secret keys.'],
@@ -22,14 +22,14 @@ const GETTING_STARTED = plain('Getting Started', [
 ]);
 
 const SDK_GUIDES = plain('SDK Guides', [
-  ['JavaScript SDK Reference', 'Every option, method and event of @vetra/analytics-sdk.'],
-  ['React SDK Setup', 'VetraProvider, useTrack and automatic route tracking in React.'],
+  ['JavaScript SDK Reference', 'Every option, method and event of @vozango/analytics-sdk.'],
+  ['React SDK Setup', 'VozangoProvider, useTrack and automatic route tracking in React.'],
   ['Next.js SDK Setup', 'App Router, server actions and middleware tracking.'],
   ['Vue SDK Setup', 'Install the Vue plugin and use the v-track directive.'],
-  ['Angular SDK Setup', 'Provide the Vetra service and add tracking to the router.'],
+  ['Angular SDK Setup', 'Provide the Vozango service and add tracking to the router.'],
   ['Node.js SDK Setup', 'Batching, flushing and graceful shutdown on the server.'],
   ['NestJS SDK Setup', 'Module registration, interceptors and @Track decorators.'],
-  ['Python SDK Setup', 'Use Vetra from Django, FastAPI, Flask and Celery workers.'],
+  ['Python SDK Setup', 'Use Vozango from Django, FastAPI, Flask and Celery workers.'],
   ['Java Spring Boot SDK Setup', 'Starter auto-configuration and @TrackEvent annotations.'],
   ['Go SDK Setup', 'Context-aware tracking with zero allocations on the hot path.'],
   ['Flutter SDK Setup', 'Navigator observers and offline-first mobile tracking.'],
@@ -76,10 +76,10 @@ const API_REFERENCE: Doc[] = API_ROWS.map(([title, method, endpoint, summary]) =
 }));
 
 const CONCEPTS = plain('Core Concepts', [
-  ['Events & Properties', 'The basic unit of Vetra data and how properties are typed.'],
+  ['Events & Properties', 'The basic unit of Vozango data and how properties are typed.'],
   ['Sessions', 'How sessions are defined, split and merged across tabs and devices.'],
   ['Users & Identity Resolution', 'Anonymous IDs, user IDs, aliases and account groups.'],
-  ['Active vs Idle Time Model', 'The signals Vetra uses to classify engagement second by second.'],
+  ['Active vs Idle Time Model', 'The signals Vozango uses to classify engagement second by second.'],
   ['Funnels Explained', 'Ordering, conversion windows, exclusions and holding properties constant.'],
   ['Cohorts & Retention', 'Unbounded vs bracketed retention and how cohorts are computed.'],
   ['Segments', 'Static and dynamic segments and how they refresh.'],
@@ -97,7 +97,7 @@ const GUIDES = plain('Guides & Tutorials', [
   ['Export Events to Snowflake', 'Configure hourly exports and model them with dbt.'],
   ['Create a Churn Risk Dashboard', 'Combine churn scores, usage trends and account health.'],
   ['Automate Jira Tickets from Errors', 'Open issues automatically when error rates spike.'],
-  ['Self-Host the Edge Relay', 'Run the Vetra relay on Kubernetes for first-party collection.'],
+  ['Self-Host the Edge Relay', 'Run the Vozango relay on Kubernetes for first-party collection.'],
   ['Implement GDPR Consent Gates', 'Respect consent categories with zero data leakage.'],
   ['Track a React SPA End-to-End', 'From install to user journeys in a Vite + React application.'],
   ['Measure Feature Adoption After Launch', 'Define adoption, set targets and share the scorecard.'],
@@ -216,15 +216,15 @@ export function getApiDetail(d: Doc) {
 
   const curl = method === 'GET' || method === 'DELETE'
     ? `curl -X ${method} "https://api.vetra.oxo1.com${endpoint.replace('{id}', 'u_8f2a')}${method === 'GET' ? '?from=2026-12-01&limit=100' : ''}" \\
-  -H "Authorization: Bearer $VETRA_SECRET_KEY"`
+  -H "Authorization: Bearer $VOZANGO_SECRET_KEY"`
     : `curl -X ${method} "https://api.vetra.oxo1.com${endpoint.replace('{id}', 'wf_31b9')}" \\
-  -H "Authorization: Bearer $VETRA_SECRET_KEY" \\
+  -H "Authorization: Bearer $VOZANGO_SECRET_KEY" \\
   -H "Content-Type: application/json" \\
   -d '${body.replace(/\n\s*/g, ' ')}'`;
 
-  const js = `import { VetraAPI } from '@vetra/node';
+  const js = `import { VozangoAPI } from '@vozango/node';
 
-const api = new VetraAPI({ secretKey: process.env.VETRA_SECRET_KEY });
+const api = new VozangoAPI({ secretKey: process.env.VOZANGO_SECRET_KEY });
 const res = await api.request('${method}', '${endpoint}'${method === 'GET' || method === 'DELETE' ? ", { params: { limit: 100 } }" : `, ${body.split('\n').join('\n  ')}`});
 console.log(res.status, res.data);`;
 
@@ -290,11 +290,11 @@ export function getArticleDetail(d: Doc) {
   const seed = hash(d.slug);
   const related = pickMany(docsData.filter((x) => x.section === d.section && x.slug !== d.slug), 3, seed);
   const code = d.section === 'SDK Guides'
-    ? `npm install @vetra/analytics-sdk
+    ? `npm install @vozango/analytics-sdk
 
-import { Vetra } from '@vetra/analytics-sdk';
+import { Vozango } from '@vozango/analytics-sdk';
 
-const tracker = Vetra.init({
+const tracker = Vozango.init({
   apiKey: 'vt_live_xxxxxxxxxxxx',
   autoTrack: true,
   offlineBuffer: { maxEvents: 5000 },
@@ -308,7 +308,7 @@ const tracker = Vetra.init({
 
 // → POST /api/v1/events/batch  202 Accepted (4.1ms)`;
   const steps = [
-    { title: 'Prerequisites', text: 'A Vetra workspace, a project API key from Settings → API Keys, and access to your application codebase.' },
+    { title: 'Prerequisites', text: 'A Vozango workspace, a project API key from Settings → API Keys, and access to your application codebase.' },
     { title: 'Configure', text: `Apply the configuration shown below. Every option has a safe default, so you only need to set what differs for ${d.title.toLowerCase()}.` },
     { title: 'Verify', text: 'Open the Live Debugger and perform the action you are tracking. Events should appear within a second with a green “validated” badge.' },
     { title: 'Go further', text: 'Pin the resulting chart to a dashboard, add an alert, or export the data to your warehouse.' },

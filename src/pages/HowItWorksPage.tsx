@@ -21,9 +21,9 @@ const STEPS: { icon: IconName; title: string; text: string; points: string[]; co
     icon: 'code', title: 'Install & capture', link: '/docs/quickstart-in-5-minutes', lang: 'ts',
     text: 'Add the SDK once. Auto-tracking captures clicks, routes, forms and errors immediately, and you can add explicit events for business-critical actions.',
     points: ['9KB gzipped, async boot', 'Offline buffer with ordered replay', 'PII masked at the edge'],
-    code: `import { Vetra } from '@vetra/analytics-sdk';
+    code: `import { Vozango } from '@vozango/analytics-sdk';
 
-export const tracker = Vetra.init({ apiKey: 'vt_live_xxxx', autoTrack: true });
+export const tracker = Vozango.init({ apiKey: 'vt_live_xxxx', autoTrack: true });
 
 tracker.track({ action: 'SAVE_EMPLOYEE', properties: { dept: 'finance' } });`,
   },
@@ -65,17 +65,17 @@ actions:
 ];
 
 export default function HowItWorksPage() {
-  usePageMeta('How Vetra Works', 'From one line of code to automated workflows in four steps: capture, add context, analyse and act. Send a test event in the live simulator and watch it land in 4ms.', { keywords: ['how event tracking works', 'analytics pipeline', 'live event simulator'] });
+  usePageMeta('How Vozango Works', 'From one line of code to automated workflows in four steps: capture, add context, analyse and act. Send a test event in the live simulator and watch it land in 4ms.', { keywords: ['how event tracking works', 'analytics pipeline', 'live event simulator'] });
   const [active, setActive] = useState(0);
   const s = STEPS[active];
   return (
     <>
-      <PageHero crumbs={[{ label: 'How It Works' }]} eyebrow="4 Steps · Under 5 Minutes" title={<>How <span className="text-gradient">Vetra</span> works</>}
+      <PageHero crumbs={[{ label: 'How It Works' }]} eyebrow="4 Steps · Under 5 Minutes" title={<>How <span className="text-gradient">Vozango</span> works</>}
         subtitle="Capture, collect, understand and automate: a single pipeline from the first click to the workflow that acts on it." />
 
       <section className="container-x">
         <Reveal className="mx-auto max-w-5xl">
-          <Tilt3D max={4} lift={false}><div className="shine-border rounded-2xl"><MotionPlayer title="How Vetra works · 20s" /></div></Tilt3D>
+          <Tilt3D max={4} lift={false}><div className="shine-border rounded-2xl"><MotionPlayer title="How Vozango works · 20s" /></div></Tilt3D>
         </Reveal>
       </section>
 

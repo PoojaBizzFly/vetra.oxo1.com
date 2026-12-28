@@ -5,12 +5,13 @@ import { Fragment, useEffect, useRef } from "react";
    - the full text is in the server HTML and every letter keeps its space, so nothing reflows or gets cut;
    - the typing is plain CSS (see .tt-c in globals.css), so it starts on first paint without waiting for JavaScript;
    - it finishes in under a second. Only headings still below the screen wait until you scroll to them.
+   - with `replay`, a heading types again every time it scrolls back into view (up or down).
    Gradient accent words appear a word at a time so the gradient stays intact. */
 
 const TOTAL_MS = 800;
 const MAX_STEP_MS = 40;
 
-export function TypedText({ text, accent, accentClass }: { text: string; accent?: string; accentClass?: string }) {
+export function TypedText({ text, accent, accentClass, replay = false }: { text: string; accent?: string; accentClass?: string; replay?: boolean }) {
   const ref = useRef<HTMLSpanElement>(null);
   const words = text.split(" ").filter(Boolean);
   const accents = accent ? accent.split(" ").filter(Boolean) : [];
@@ -21,7 +22,15 @@ export function TypedText({ text, accent, accentClass }: { text: string; accent?
 
   useEffect(() => {
     const el = ref.current;
-    if (!el || el.getBoundingClientRect().top < window.innerHeight) return; // on screen or above: already typing
+    if (!el) return;
+    if (replay) {
+      // Replay mode: hide the letters whenever the heading leaves the screen, so it types again on the way back.
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const io = new IntersectionObserver(([e]) => el.classList.toggle('tt-wait', !e.isIntersecting));
+      io.observe(el);
+      return () => { io.disconnect(); el.classList.remove('tt-wait'); };
+    }
+    if (el.getBoundingClientRect().top < window.innerHeight) return; // on screen or above: already typing
     el.classList.add("tt-wait");
     const io = new IntersectionObserver(([e]) => {
       if (!e.isIntersecting) return;
@@ -33,7 +42,7 @@ export function TypedText({ text, accent, accentClass }: { text: string; accent?
       io.disconnect();
       el.classList.remove("tt-wait");
     };
-  }, [text, accent]);
+  }, [text, accent, replay]);
 
   return (
     <span ref={ref}>

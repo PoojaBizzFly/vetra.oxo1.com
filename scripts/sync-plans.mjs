@@ -1,4 +1,4 @@
-// Keeps the website's plans identical to the plans the Vetra app shows after Sign Up.
+// Keeps the website's plans identical to the plans the Vozango app shows after Sign Up.
 // Source of truth: the app's public catalogue, GET https://vetra.oxo1.com/api/v1/public/packages?signup=true
 // (the same endpoint its "Choose a Plan" step calls).
 //

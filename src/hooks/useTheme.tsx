@@ -6,7 +6,7 @@ interface ThemeCtx { theme: Theme; toggle: () => void; setTheme: (t: Theme) => v
 const Ctx = createContext<ThemeCtx | null>(null);
 
 /** The one storage key for the theme (also read by the inline script in index.html before first paint). */
-export const THEME_KEY = 'vetra-theme';
+export const THEME_KEY = 'vozango-theme';
 
 /**
  * Light is the strict default. Dark is used only when the visitor picked it with a theme toggle; the OS

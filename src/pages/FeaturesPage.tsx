@@ -15,7 +15,7 @@ import { isFirstPage } from '../lib/hydration';
 import { TC } from '../lib/titleCase';
 
 export default function FeaturesPage() {
-  usePageMeta('All Features', 'Explore 48 Vetra features across capture, analysis, AI intelligence, automation, governance and platform: auto-tracking, session replay, funnels, AI anomalies and more.', { keywords: ['analytics features', 'session replay', 'funnel analytics', 'ai anomaly detection'] });
+  usePageMeta('All Features', 'Explore 48 Vozango features across capture, analysis, AI intelligence, automation, governance and platform: auto-tracking, session replay, funnels, AI anomalies and more.', { keywords: ['analytics features', 'session replay', 'funnel analytics', 'ai anomaly detection'] });
   const [params, setParams] = useSearchParams();
   const [q, setQ] = useState('');
   const raw = params.get('category');

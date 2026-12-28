@@ -129,7 +129,7 @@ export const INDUSTRY_GROUPS = Object.keys(INDUSTRIES);
 export const USE_CASE_GROUPS = Object.keys(USE_CASES);
 export const getSolution = (slug: string) => solutionsData.find((s) => s.slug === slug);
 
-/** Each challenge with how Vetra answers it (shown as flip cards on the solution page). */
+/** Each challenge with how Vozango answers it (shown as flip cards on the solution page). */
 const CHALLENGES: [problem: string, fix: string][] = [
   ['Fragmented data across tools makes it impossible to see the full journey', 'One event stream joins web, app and back-office activity into a single journey per user and account.'],
   ['Manual event tagging lags behind every release and breaks silently', 'Autocapture records every interaction from day one, and schema checks flag broken events before they ship.'],

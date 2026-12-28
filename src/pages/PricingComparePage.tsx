@@ -20,7 +20,7 @@ const FAQS = [
 /** /pricing/compare: every limit and feature of the four tiers, side by side. */
 export default function PricingComparePage() {
   const t = useT();
-  usePageMeta('Compare Plans: Free vs Pro vs Custom', 'Compare Vetra’s Free, Pro and Custom plans side by side: events, users, applications, retention, AI, webhooks, SSO and support.', { keywords: ['compare analytics plans', 'analytics plan comparison', 'vetra plans'] });
+  usePageMeta('Compare Plans: Free vs Pro vs Custom', 'Compare Vozango’s Free, Pro and Custom plans side by side: events, users, applications, retention, AI, webhooks, SSO and support.', { keywords: ['compare analytics plans', 'analytics plan comparison', 'vozango plans'] });
   return (
     <>
       <PageHero

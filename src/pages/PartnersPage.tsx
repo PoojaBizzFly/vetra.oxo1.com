@@ -22,7 +22,7 @@ const TIERS = [
     bar: 'from-[#7c3aed] to-[#4f46e5]',
     perks: ['Open REST & Streaming API', 'Marketplace listing'],
     title: 'Technology Partners',
-    text: 'Build native integrations and get listed in the Vetra marketplace.',
+    text: 'Build native integrations and get listed in the Vozango marketplace.',
   },
   {
     id: 'consulting',
@@ -31,7 +31,7 @@ const TIERS = [
     bar: 'from-[#6366f1] to-[#3b82f6]',
     perks: ['Certified training', 'Deal registration'],
     title: 'Consulting Partners',
-    text: 'Implement Vetra for clients with certified training and joint selling.',
+    text: 'Implement Vozango for clients with certified training and joint selling.',
   },
   {
     id: 'startup',
@@ -47,7 +47,7 @@ const TIERS = [
 const FEATURED_SLUGS = ['snowflake', 'aws', 'slack', 'salesforce', 'okta', 'segment', 'databricks', 'vercel'];
 
 export default function PartnersPage() {
-  usePageMeta('Partner Programme', 'Join the Vetra partner network: technology integrations, consulting and agency partners, joint selling, certification and revenue share.', { keywords: ['analytics partner program', 'technology partners'] });
+  usePageMeta('Partner Programme', 'Join the Vozango partner network: technology integrations, consulting and agency partners, joint selling, certification and revenue share.', { keywords: ['analytics partner program', 'technology partners'] });
   const featured = useMemo(
     () => FEATURED_SLUGS.map((s) => integrationsData.find((i) => i.slug === s)!).filter(Boolean),
     [],

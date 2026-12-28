@@ -7,7 +7,7 @@ import { ChartTooltip, useChartTokens } from '../ui/ChartTooltip';
 import { cn } from '../../lib/utils';
 import { TC } from '../../lib/titleCase';
 
-/** Challenge cards: tap or hover to flip from the problem to how Vetra solves it. */
+/** Challenge cards: tap or hover to flip from the problem to how Vozango solves it. */
 export function ChallengeCards({ items }: { items: { problem: string; fix: string }[] }) {
   const [open, setOpen] = useState<number | null>(null);
   return (
@@ -67,7 +67,7 @@ export function OutcomeTiles({ items }: { items: { label: string; value: string 
   );
 }
 
-/** Engagement chart with a toggle to compare against the pre-Vetra baseline. */
+/** Engagement chart with a toggle to compare against the pre-Vozango baseline. */
 export function TrendChart({ data }: { data: { week: string; value: number; baseline: number }[] }) {
   const t = useChartTokens();
   const [compare, setCompare] = useState(true);
@@ -89,7 +89,7 @@ export function TrendChart({ data }: { data: { week: string; value: number; base
             <XAxis dataKey="week" stroke={t.axis} fontSize={11} tickLine={false} axisLine={false} />
             <YAxis stroke={t.axis} fontSize={11} tickLine={false} axisLine={false} />
             <Tooltip content={<ChartTooltip />} />
-            <Area dataKey="value" name="With Vetra" stroke={t.series[2]} strokeWidth={2.5} fill="url(#sol-g)" animationDuration={900} />
+            <Area dataKey="value" name="With Vozango" stroke={t.series[2]} strokeWidth={2.5} fill="url(#sol-g)" animationDuration={900} />
             {compare && <Line dataKey="baseline" name="Baseline" stroke={t.axis} strokeDasharray="5 4" strokeWidth={1.5} dot={false} animationDuration={600} />}
           </AreaChart>
         </ResponsiveContainer>

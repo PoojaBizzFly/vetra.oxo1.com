@@ -9,14 +9,14 @@ import { cn } from '../lib/utils';
 import { DeepDive } from '../components/sections/DeepDive';
 
 export default function CaseStudiesPage() {
-  usePageMeta('Customer Case Studies', 'Real results from teams using Vetra: higher activation, lower churn, fraud stopped in minutes and millions saved through behaviour analytics and automation.', { keywords: ['analytics case studies', 'customer stories', 'product analytics results'] });
+  usePageMeta('Customer Case Studies', 'Real results from teams using Vozango: higher activation, lower churn, fraud stopped in minutes and millions saved through behaviour analytics and automation.', { keywords: ['analytics case studies', 'customer stories', 'product analytics results'] });
   const [ind, setInd] = useState('All');
   const industries = ['All', ...Array.from(new Set(caseStudiesData.map((c) => c.industry)))];
   const list = useMemo(() => caseStudiesData.filter((c) => ind === 'All' || c.industry === ind), [ind]);
   return (
     <>
       <PageHero crumbs={[{ label: 'Case Studies' }]} eyebrow={`${caseStudiesData.length} Customer Stories`} title={<>Real teams. <span className="text-gradient">Measurable results.</span></>}
-        subtitle="See how companies across industries use Vetra to understand behaviour, automate operations and stay secure." />
+        subtitle="See how companies across industries use Vozango to understand behaviour, automate operations and stay secure." />
       <section className="container-x">
         <div className="scrollbar-thin flex gap-2 overflow-x-auto pb-2">
           {industries.map((i) => (

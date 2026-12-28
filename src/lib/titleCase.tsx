@@ -1,6 +1,6 @@
 /**
  * Title Case for headings: the first letter of every word is capitalised ("Try it now" → "Try It Now").
- * Words that must keep their exact form are left alone: URLs, domains, code (tracker.track, @vetra/react),
+ * Words that must keep their exact form are left alone: URLs, domains, code (tracker.track, @vozango/react),
  * and brand/tech spellings such as iOS, npm or cURL. Hyphenated words capitalise each part (Real-Time).
  */
 import { Children, cloneElement, isValidElement, type ReactElement, type ReactNode } from 'react';

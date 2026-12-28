@@ -31,14 +31,14 @@ const CONTROLS = [
 ];
 
 export default function SecurityPage() {
-  usePageMeta('Security & Compliance', 'Vetra security: SOC 2 Type II, ISO 27001, GDPR, HIPAA, PII masking on device, customer-managed keys, audit logs and US, EU or India data residency.', { keywords: ['analytics security', 'gdpr analytics', 'hipaa analytics', 'soc 2'] });
+  usePageMeta('Security & Compliance', 'Vozango security: SOC 2 Type II, ISO 27001, GDPR, HIPAA, PII masking on device, customer-managed keys, audit logs and US, EU or India data residency.', { keywords: ['analytics security', 'gdpr analytics', 'hipaa analytics', 'soc 2'] });
   const { toast } = useToast();
   const govFeatures = featuresData.filter((f) => f.category === 'Govern & Secure');
   return (
     <>
       <PageHero crumbs={[{ label: 'Security & Compliance' }]} eyebrow={<><ShieldCheck className="h-3.5 w-3.5 text-growth" /> Trust Center</>}
         title={<>Security that <span className="text-gradient">earns trust</span></>}
-        subtitle="Behaviour data is sensitive. Vetra is built with privacy by design, independently audited and designed to meet the strictest regulatory requirements."
+        subtitle="Behaviour data is sensitive. Vozango is built with privacy by design, independently audited and designed to meet the strictest regulatory requirements."
         aside={<TopicScene kind="shield" className="h-64 sm:h-80 max-h-[340px] w-full rounded-2xl border border-line" />}>
         <Button onClick={() => toast({ kind: 'success', title: 'Request received', description: 'Our security team will share the SOC 2 report under NDA.' })}>
           <Download className="h-4 w-4" /> Request SOC 2 report

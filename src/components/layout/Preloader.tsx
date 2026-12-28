@@ -13,7 +13,7 @@ import { LogoMark } from '../ui/Logo';
  * - prefers-reduced-motion: no particles or spinning; a short fade once the page has loaded.
  */
 
-const PRELOADER_KEY = 'vetra:preloaded';
+const PRELOADER_KEY = 'vozango:preloaded';
 
 const PROGRESS_MS = 3600; // 0% → 100%
 const HOLD_MS = 250; // shockwave implosion at 100%
@@ -208,7 +208,7 @@ export function Preloader() {
       lockScroll(false);
       try { sessionStorage.setItem(PRELOADER_KEY, '1'); } catch { /* storage blocked */ }
       // Lets the home hero start its GSAP entrance exactly as the iris opens.
-      window.dispatchEvent(new Event('vetra:preloader-exit'));
+      window.dispatchEvent(new Event('vozango:preloader-exit'));
       const t = window.setTimeout(() => setPhase('done'), EXIT_MS + 80); // in case animationend never fires
       return () => clearTimeout(t);
     }
@@ -221,7 +221,7 @@ export function Preloader() {
       ref={rootRef}
       className={`vp-root${phase === 'exit' ? ' vp-exit' : ''}`}
       role="status"
-      aria-label="Loading Vetra"
+      aria-label="Loading Vozango"
       onAnimationEnd={(e) => { if (e.target === rootRef.current && phase === 'exit') setPhase('done'); }}
     >
       <canvas ref={canvasRef} className="vp-canvas" aria-hidden="true" />
@@ -243,7 +243,7 @@ export function Preloader() {
             <LogoMark className="vp-mark rounded-[22%]" />
           </div>
         </div>
-        <p className="vp-word">VETRA</p>
+        <p className="vp-word">VOZANGO</p>
         <div className="vp-readout">
           <span ref={pctRef} className="vp-pct">00%</span>
           <span className="vp-eq">{[0, 1, 2, 3, 4].map((i) => <i key={i} style={{ animationDelay: `${i * -0.17}s` }} />)}</span>

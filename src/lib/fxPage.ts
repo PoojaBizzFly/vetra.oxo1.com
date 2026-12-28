@@ -14,7 +14,7 @@ export type FxPage = 'home' | 'product' | 'pricing' | 'catalog' | 'editorial' | 
 const RULES: [FxPage, RegExp][] = [
   ['home', /^\/(?:landing_page\/?)?$/],
   ['pricing', /^\/(?:pricing|fair-pricing)(?:\/|$)/],
-  ['product', /^\/(?:features|products?|how-it-works|sdks|api-integrations?|apps|apps-directory|architecture|analytics|docs|vetra)(?:\/|$)/],
+  ['product', /^\/(?:features|products?|how-it-works|sdks|api-integrations?|apps|apps-directory|architecture|analytics|docs|vozango)(?:\/|$)/],
   ['catalog', /^\/(?:solutions|integrations|resources|deals|industries|blog|guides|insights|reports|whitepapers|webinars|events|news|media|case-studies|customers|success-stories|testimonials|services|affiliates|vendors)(?:\/|$)/],
   ['editorial', /^\/(?:about|company|recognition|contact|contact-us|demo|book-a-demo|careers|investors|partners|esg|csr|sustainability|governance|brand|speak-up)(?:\/|$)/],
 ];

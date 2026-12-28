@@ -213,7 +213,7 @@ function UpcomingScheduleStrip() {
         </div>
         {/* Upcoming offers are listed on /deals (the Offers pop-up shows live offers only). */}
         <Link
-          to="/deals#upcoming-offers"
+          to="/pricing/deals_and_offers#upcoming-offers"
           className="focus-ring inline-flex items-center gap-1.5 rounded-full border border-indigo-500/30 bg-indigo-500/10 px-4 py-2 text-xs font-bold text-indigo-700 transition hover:bg-indigo-500/15 dark:border-indigo-400/30 dark:text-indigo-200"
         >
           See All Upcoming Offers <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -278,7 +278,7 @@ export function DealsOffersSection({ className }: { className?: string }) {
           <Gift className="h-3.5 w-3.5 text-brand dark:text-indigo-300" aria-hidden="true" />
           {t('Open Live Offers')}
         </button>
-        <Link to="/deals" className="focus-ring rounded font-semibold text-brand underline-offset-2 hover:underline dark:text-indigo-300">
+        <Link to="/pricing/deals_and_offers" className="focus-ring rounded font-semibold text-brand underline-offset-2 hover:underline dark:text-indigo-300">
           {t('All offers, terms and eligibility')}
         </Link>
       </div>

@@ -40,7 +40,7 @@ const MENUS: Record<string, MenuDef> = {
     label: 'About', to: '/about', match: ['/about'],
     columns: [
       { title: 'Company', links: [
-        { label: 'About Vetra', to: '/about', icon: 'building', desc: 'Our mission and team' },
+        { label: 'About Vozango', to: '/about', icon: 'building', desc: 'Our mission and team' },
         { label: 'Our Story', to: '/about/our-story', icon: 'sparkles', desc: 'Founding journey & milestones' },
         { label: 'Leadership', to: '/about/leadership', icon: 'users', desc: 'Founders & senior team' },
         { label: 'Careers', to: '/about/careers', icon: 'briefcase', desc: 'We are hiring worldwide' },
@@ -123,7 +123,7 @@ const MENUS: Record<string, MenuDef> = {
     footer: { label: 'Documentation home', to: '/docs', icon: 'book' },
   },
   Pricing: {
-    label: 'Pricing', to: '/pricing', match: ['/pricing', '/deals'],
+    label: 'Pricing', to: '/pricing', match: ['/pricing'],
     columns: [
       { title: 'Plans', links: [
         { label: 'Plans & Pricing', to: '/pricing#plans', icon: 'card', desc: 'Free, Pro and Custom' },
@@ -132,7 +132,7 @@ const MENUS: Record<string, MenuDef> = {
       ] },
       { title: 'Savings', links: [
         { label: 'Deals & Offers', to: '/pricing#deals-offers', icon: 'ticket', desc: 'Seasonal and festival offers' },
-        { label: 'Live & Upcoming Deals', to: '/deals', icon: 'sparkles', desc: 'Active promos & calendar schedule' },
+        { label: 'Live & Upcoming Deals', to: '/pricing/deals_and_offers', icon: 'sparkles', desc: 'Active promos & calendar schedule' },
         { label: 'Fair Price Guarantee', to: '/pricing/fair-price-guarantee', icon: 'globe', desc: 'Lifetime discount by country' },
       ] },
     ],

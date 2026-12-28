@@ -7,8 +7,13 @@
  * - on static hosting (scripts/prerender.mjs writes a tiny redirect page for each, so old links never 404).
  */
 
+import { DEALS_HUB, SEASONS } from '../data/deals';
+
 /** Exact legacy path → canonical path. */
 export const LEGACY_EXACT: Record<string, string> = {
+  // Deals moved under pricing: the hub, and every campaign's former /deals/* page (data/deals.ts).
+  '/deals': DEALS_HUB,
+  ...Object.fromEntries(SEASONS.filter((s) => s.legacyPath).map((s) => [s.legacyPath!, s.path])),
   '/demo': '/analytics',
   '/analytics/demo': '/analytics',
   '/how-it-works': '/analytics/how-it-works',
@@ -17,6 +22,7 @@ export const LEGACY_EXACT: Record<string, string> = {
   '/partners': '/about/partners',
   '/security': '/about/security',
   '/recognition': '/about/recognition',
+  '/about/people_and_recognition/awards_and_recognition': '/about/recognition',
   '/resources/contact-us': '/contact-us',
   '/contact': '/contact-us',
   '/status': '/resources/status',
@@ -26,7 +32,8 @@ export const LEGACY_EXACT: Record<string, string> = {
   '/api-integrations': '/sdks',
   '/apps': '/sdks',
   '/apps-directory': '/sdks',
-  '/vetra': '/landing_page',
+  '/vozango': '/landing_page',
+  '/vetra': '/landing_page', // former brand name: keeps old links working
   '/ama': '/',
   '/ama/admin': '/',
 };

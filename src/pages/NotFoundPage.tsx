@@ -7,7 +7,7 @@ import { PAGE_COPY } from '../data/pageContent';
 import { TC } from '../lib/titleCase';
 
 export default function NotFoundPage() {
-  usePageMeta('Page not found', 'The page you were looking for does not exist. Search 358 pages of Vetra features, solutions, SDKs and documentation.', { noindex: true });
+  usePageMeta('Page not found', 'The page you were looking for does not exist. Search 358 pages of Vozango features, solutions, SDKs and documentation.', { noindex: true });
   const { openSearch } = useModals();
   return (
     <>

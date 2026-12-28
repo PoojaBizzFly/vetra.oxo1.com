@@ -12,7 +12,7 @@ export const LANGUAGES = [
 export type LangCode = (typeof LANGUAGES)[number]['code'];
 export const DEFAULT_LANG: LangCode = 'en';
 /** localStorage key (also read by the inline script in index.html to set lang/dir before first paint). */
-export const LANG_KEY = 'vetra-lang';
+export const LANG_KEY = 'vozango-lang';
 
 export const isLang = (v: unknown): v is LangCode => LANGUAGES.some((l) => l.code === v);
 export const langInfo = (code: LangCode) => LANGUAGES.find((l) => l.code === code) ?? LANGUAGES[0];

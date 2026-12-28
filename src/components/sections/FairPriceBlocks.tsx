@@ -36,7 +36,7 @@ export const RULES: { icon: string; title: string; body: ReactNode }[] = [
 ];
 
 export const STEPS: { title: string; body: ReactNode }[] = [
-  { title: 'Start Free And Try Vetra', body: 'Create a free account and start your trial, or book a demo. Upgrade only when you are ready.' },
+  { title: 'Start Free And Try Vozango', body: 'Create a free account and start your trial, or book a demo. Upgrade only when you are ready.' },
   {
     title: 'Email Our Support Team',
     body: (
